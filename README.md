@@ -8,7 +8,7 @@
 - **正则搜索** — 顶部导航搜索按钮弹出面板,支持普通/正则两种模式、命中高亮与键盘导航
 - **archive 归档页** — 顶部**分类胶囊(单选,含每类篇数)**;未筛选时按年份倒序的时间线,选中某个分类后切换为瀑布流(每行 1–3 个文章块,2:3 / 3:2 / 1:1 三种图片比例,角落显示文章名与日期)
 - **Home 首页** — 全屏图柔和淡入淡出 → 置顶文章块(主图展示)
-- **about 页** — 独立的海洋蓝个人页(`AboutLayout`),含首页 / 关于 / 技能 / 作品 / 留言墙分节与锚点导航
+- **About Zes** — 首页首图右下角链接至独立个人站
 - **友链页** — 全屏淡入图 + 好友块(每行 2–3 列,左图右两行文字)
 - **RSS 订阅** — 三语各生成 RSS 2.0 订阅源,顶栏链接块提供 RSS 入口 + `<head>` 自动发现
 - **顶栏链接块** — 顶栏最左侧带「链接」文字的按钮,展开后竖向排出一列彩色图标,收纳 GitHub / 邮箱 / 云盘 / 微信 / RSS(条目可在 `SiteConfig.ts` 自由增改)
@@ -198,8 +198,7 @@ draft: false
 `zh.md` / `en.md` / `ja.md`,由 `getEntry('pages', '<lang>')` 读取后渲染 Markdown。
 
 目前仓库里只有 `welcome-site`(首页左下角欢迎块指向的介绍页)。
-`about` 页**不**走这套机制——它是 `src/pages/[lang]/about.astro` 里的独立个人页,
-使用 `AboutLayout` + `self.css`,与内容集合无关。
+原 About 单页已迁至独立的 `Web/flysea` Astro 项目，首页右下角的入口在 `SiteConfig.ts` 配置。
 
 ### 友链数据(`SiteConfig.ts` 的 `friends`)
 
@@ -251,7 +250,6 @@ draft: false
 | `/` | 直接渲染默认语言首页(不做跳转中转) |
 | `/{lang}` | 首页(全屏淡入图 + 置顶文章) |
 | `/{lang}/archive` | 归档(时间线 / 分类瀑布流) |
-| `/{lang}/about` | 关于(独立海洋蓝个人页) |
 | `/{lang}/links` | 友链 |
 | `/{lang}/posts/{slug}` | 文章页(`{slug}` 支持多级,如 `电路学笔记/一、基本电路观念`) |
 | `/{lang}/unknown` | 占位页 |
@@ -311,7 +309,7 @@ Astro 7 · TypeScript · Tailwind CSS 4 · @astrojs/rss · unified(remark-gfm / 
 ### 浏览器翻译提示
 
 语言用 URL 前缀路由,Chrome 每次切到另一种语言都会判定为"外语页"并弹翻译提示。
-`BaseLayout` / `AboutLayout` 的 `<head>` 里已加:
+`BaseLayout` 的 `<head>` 里已加:
 
 ```html
 <meta name="google" content="notranslate" />

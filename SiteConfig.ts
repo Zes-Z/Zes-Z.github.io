@@ -38,11 +38,10 @@ welcome: [
 ] satisfies { text: string; href: (lang: Language) => string }[],
 
 
-  /** 主页右下角“About Zes”文字块(后续另建个人展示站后替换 href 即可)。 */
+  /** 主页右下角独立个人站入口。 */
   aboutZes: {
     text: 'About Zes',
-    // TODO: 个人展示站上线后替换成对应地址
-    href: (lang: Language) => `/${lang}/about`,
+    href: (_lang: Language) => 'https://zes-z.github.io/SimpleMe/',
   },
 
   /** Site subtitle (supports the three languages). */

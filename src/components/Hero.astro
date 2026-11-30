@@ -176,7 +176,12 @@ const hasRightTitle = Boolean(rightTitle);
 
   {hasRightTitle &&
     (rightTitleHref ? (
-      <a class="hero-title-link hero-corner-right" href={withBase(rightTitleHref)}>{rightTitle}</a>
+      <a
+        class="hero-title-link hero-corner-right"
+        href={withBase(rightTitleHref)}
+        target={/^https?:\/\//.test(rightTitleHref) ? '_blank' : undefined}
+        rel={/^https?:\/\//.test(rightTitleHref) ? 'noopener noreferrer' : undefined}
+      >{rightTitle}</a>
     ) : (
       <span class="hero-title-link hero-corner-right">{rightTitle}</span>
     ))}
@@ -659,17 +664,22 @@ document.addEventListener('astro:page-load', bindHero);
     color: #fff;
   }
 
-  /* About Zes 在欢迎文字下方，与其水平居中 */
+  /* About Zes 固定在首页首图右下角。 */
   .hero-corner-right {
     position: absolute;
-    top: calc(50% + 6vh + 2.5rem);
-    left: 50%;
-    transform: translateX(-50%);
+    right: 5vw;
+    bottom: clamp(4rem, 9vh, 6rem);
     z-index: 4;
     max-width: 90vw;
     color: #fff;
-    text-align: center;
+    text-align: right;
     white-space: nowrap;
+  }
+
+  @media (max-width: 640px) {
+    .hero-corner-right {
+      bottom: 1.5rem;
+    }
   }
 
 

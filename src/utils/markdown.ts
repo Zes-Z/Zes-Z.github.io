@@ -152,7 +152,7 @@ function remarkResolveLinks(
        *   http://example.com
        *   mailto:test@example.com
        *   #section
-       *   /zh/about
+       *   /zh/welcome-site
        *   data:...
        */
       if (
