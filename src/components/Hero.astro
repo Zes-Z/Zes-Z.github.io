@@ -492,8 +492,6 @@ document.addEventListener('astro:page-load', bindHero);
 
 <style>
   .hero {
-    /* 对应滚动后导航栏的底边：顶部 8px + 高度 52px。 */
-    --hero-caption-bottom: 60px;
     position: relative;
     overflow: hidden;
     background: var(--surface-2);
@@ -573,7 +571,7 @@ document.addEventListener('astro:page-load', bindHero);
     align-items: flex-start;
     justify-content: flex-end;
     text-align: left;
-    padding: 2rem 5vw var(--hero-caption-bottom);
+    padding: 2rem 5vw calc(clamp(4rem, 9vh, 6rem) - 2.4rem);
   }
   .hero-overlay--bottom-left .hero-title,
   .hero-overlay--bottom-left .hero-title-link,
@@ -670,7 +668,7 @@ document.addEventListener('astro:page-load', bindHero);
   .hero-corner-right {
     position: absolute;
     right: 5vw;
-    bottom: var(--hero-caption-bottom);
+    bottom: calc(clamp(4rem, 9vh, 6rem) - 2.4rem);
     z-index: 4;
     max-width: 90vw;
     color: #fff;
@@ -679,8 +677,8 @@ document.addEventListener('astro:page-load', bindHero);
   }
 
   @media (max-width: 640px) {
-    .hero-welcome {
-      max-width: calc(90vw - 8rem);
+    .hero-corner-right {
+      bottom: 1rem;
     }
   }
 
