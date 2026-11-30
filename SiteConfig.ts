@@ -31,7 +31,7 @@ welcome: [
     href: (lang: Language) => `/${lang}/welcome-site`,
   },
   {
-    text: 'What is to come can be pursued.', 
+    text: 'What\'s past is prologue.', 
     // What lies behind is beyond recall; What lies ahead is still within reach.
     href: (lang: Language) => `/${lang}/welcome-site`,
   },
