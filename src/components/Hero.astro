@@ -571,7 +571,7 @@ document.addEventListener('astro:page-load', bindHero);
     align-items: flex-start;
     justify-content: flex-end;
     text-align: left;
-    padding: 2rem 5vw clamp(4rem, 9vh, 6rem);
+    padding: 2rem 5vw calc(clamp(4rem, 9vh, 6rem) - .75rem);
   }
   .hero-overlay--bottom-left .hero-title,
   .hero-overlay--bottom-left .hero-title-link,
@@ -668,7 +668,7 @@ document.addEventListener('astro:page-load', bindHero);
   .hero-corner-right {
     position: absolute;
     right: 5vw;
-    bottom: clamp(4rem, 9vh, 6rem);
+    bottom: calc(clamp(4rem, 9vh, 6rem) - .75rem);
     z-index: 4;
     max-width: 90vw;
     color: #fff;
@@ -678,7 +678,7 @@ document.addEventListener('astro:page-load', bindHero);
 
   @media (max-width: 640px) {
     .hero-corner-right {
-      bottom: 1.5rem;
+      bottom: 1rem;
     }
   }
 
