@@ -2,7 +2,7 @@
 title: "Useful Links"
 description: "A collection of useful links for schools, language learning, media, design, mathematics, and programming."
 pubDate: "2026-04-11"
-category: Musing
+category: "Math & Coding"
 tag: [links]
 
 postImage: "./海浪海鸥.jpg"

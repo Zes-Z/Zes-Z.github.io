@@ -2,7 +2,7 @@
 title: "リンク集"
 description: "学校、語学学習、メディア、デザイン、数学、プログラミングに役立つリンクをまとめています。"
 pubDate: "2026-04-11"
-category: Musing
+category: "Math & Coding"
 tag: [links]
 
 postImage: "./海浪海鸥.jpg"

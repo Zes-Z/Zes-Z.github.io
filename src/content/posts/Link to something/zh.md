@@ -2,7 +2,7 @@
 title: "Link to something"
 description: ""
 pubDate: "2026-04-11"
-category: Musing
+category: "Math & Coding"
 tag: [links]
 
 postImage: "./海浪海鸥.jpg"
