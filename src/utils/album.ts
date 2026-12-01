@@ -52,7 +52,7 @@ const metadataFiles = import.meta.glob<Record<string, any> | Record<string, any>
   '/src/content/album/**/*.json', { eager: true, import: 'default' },
 );
 const portfolioFiles = import.meta.glob<string>(
-  '/src/content/album/**/{zh,en,jp,ja}.md', { eager: true, query: '?raw', import: 'default' },
+  '/src/content/album/**/{zh,en,ja}.md', { eager: true, query: '?raw', import: 'default' },
 );
 const albumAssets = import.meta.glob<string>(
   '/src/content/album/**/*.{jpg,jpeg,png,webp,avif,gif,mp4,webm,mov,m4v,JPG,JPEG,PNG,WEBP,AVIF,GIF,MP4,WEBM,MOV,M4V}',
@@ -162,9 +162,7 @@ function photoExif(value: unknown): AlbumExif {
 }
 
 function portfolioMetadata(folder: string, lang: Language) {
-  const languageFile = lang === 'ja' ? 'jp' : lang;
-  const source = portfolioFiles[`${albumContentRoot}${folder}/${languageFile}.md`]
-    ?? portfolioFiles[`${albumContentRoot}${folder}/ja.md`]
+  const source = portfolioFiles[`${albumContentRoot}${folder}/${lang}.md`]
     ?? portfolioFiles[`${albumContentRoot}${folder}/zh.md`];
   if (!source) return { title: folder, category: '', description: '', related: [] as string[], draft: false, heroImage: '', body: '' };
 

@@ -9,10 +9,10 @@ export type Language = (typeof LANGUAGES)[number];
 /** A field that is either a plain string or a per-language map.
  *  Used for site config (title/description/nav/footer labels) and for friend
  *  entries, which live in the root `SiteConfig.ts` (`siteConfig.friends`).
- *  Content keys stay `eng` / `cn` / `jap`. */
+ *  Content keys stay `eng` / `cn` / `ja`. */
 export type LocalizedText =
   | string
-  | Partial<Record<'eng' | 'cn' | 'jap', string>>;
+  | Partial<Record<'eng' | 'cn' | 'ja', string>>;
 
 export type FriendItem = {
   name: LocalizedText;

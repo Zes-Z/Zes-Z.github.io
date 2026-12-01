@@ -8,9 +8,9 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "predev": "node cli/sync-gallery.mjs && node cli/optimize-public-images.mjs",
+    "predev": "node vendor/zesplayer/cli.mjs cre && node cli/sync-gallery.mjs && node cli/optimize-public-images.mjs",
     "build": "astro check && astro build",
-    "prebuild": "node cli/sync-gallery.mjs && node cli/optimize-public-images.mjs",
+    "prebuild": "node vendor/zesplayer/cli.mjs cre && node cli/sync-gallery.mjs && node cli/optimize-public-images.mjs",
     "images:prepare": "node cli/optimize-public-images.mjs",
     "preview": "astro preview",
     "astro": "astro",
@@ -18,7 +18,8 @@
     "newpost": "tsx cli/new.ts newpost",
     "newport": "tsx cli/new.ts newport",
     "gallery:sync": "node cli/sync-gallery.mjs",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "music:sync": "node vendor/zesplayer/cli.mjs cre"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.19",

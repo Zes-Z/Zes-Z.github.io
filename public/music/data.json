@@ -1,0 +1,52 @@
+{
+  "playlists": [
+    {
+      "id": "may",
+      "title": "may",
+      "tracks": [
+        {
+          "id": "may/carefree.mp3",
+          "title": "Carefree",
+          "artist": "Kevin MacLeod",
+          "url": "./may/carefree.mp3",
+          "cover": "./may/cover.svg",
+          "lrc": "./may/demo.lrc",
+          "demoCaptions": true,
+          "source": "https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400037",
+          "credit": "Kevin MacLeod (incompetech.com) · CC BY 4.0"
+        },
+        {
+          "id": "may/monkeys-at-typewriters.ogg",
+          "title": "Monkeys At Typewriters",
+          "artist": "meta.sj",
+          "url": "./may/monkeys-at-typewriters.ogg",
+          "cover": "./may/cover.svg",
+          "source": "https://commons.wikimedia.org/wiki/File:Monkeys_At_Typewriters.ogg",
+          "credit": "meta.sj · CC0 1.0"
+        }
+      ]
+    },
+    {
+      "id": "pure",
+      "title": "pure",
+      "tracks": [
+        {
+          "id": "pure/monkeys-spinning-monkeys.mp3",
+          "title": "Monkeys Spinning Monkeys",
+          "artist": "Kevin MacLeod",
+          "url": "./pure/monkeys-spinning-monkeys.mp3",
+          "source": "https://incompetech.com/music/royalty-free/?isrc=USUAN1400011",
+          "credit": "Kevin MacLeod (incompetech.com) · CC BY 4.0"
+        },
+        {
+          "id": "pure/thoughtness.ogg",
+          "title": "Thoughtness",
+          "artist": "Kian Moretz",
+          "url": "./pure/thoughtness.ogg",
+          "source": "https://commons.wikimedia.org/wiki/File:Thoughtness.ogg",
+          "credit": "Kian Moretz · CC0 1.0"
+        }
+      ]
+    }
+  ]
+}

@@ -257,7 +257,7 @@ function existingCategories(directory: string, found = new Set<string>()): strin
       } catch {
         // The gallery sync command reports invalid metadata files.
       }
-    } else if (['zh.md', 'en.md', 'jp.md', 'ja.md'].includes(entry.name) && directory !== albumDir) {
+    } else if (['zh.md', 'en.md', 'ja.md'].includes(entry.name) && directory !== albumDir) {
       try {
         const { data, content } = matter(readFileSync(path, 'utf8'));
         if (typeof data.category === 'string' && data.category.trim()) {
@@ -346,13 +346,13 @@ async function newPortfolio(initialName: string): Promise<void> {
       '---',
       '',
     ].join('\n');
-  for (const lang of ['zh', 'en', 'jp']) {
+  for (const lang of ['zh', 'en', 'ja']) {
     writeFileSync(join(folder, `${lang}.md`), frontmatter, 'utf8');
   }
   writeFileSync(join(folder, 'portfolio.json'), '{}\n', 'utf8');
 
   console.log(`Created portfolio: src/content/album/${name}/`);
-  console.log(`Created: src/content/album/${name}/{zh,en,jp}.md and portfolio.json`);
+  console.log(`Created: src/content/album/${name}/{zh,en,ja}.md and portfolio.json`);
   console.log(`Default category: ${category}`);
   console.log('Photo metadata will be synchronized into portfolio.json on dev, build, or gallery:sync.');
 }

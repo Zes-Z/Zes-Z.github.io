@@ -48,13 +48,13 @@ welcome: [
   // subtitle: {
   //   eng: 'A fresh trilingual blog theme',
   //   cn: '一个清新的三语博客主题',
-  //   jap: '爽やかな三言語ブログテーマ',
+  //   ja: '爽やかな三言語ブログテーマ',
   // } satisfies LocalizedText,
 
   description: {
     eng: 'Zes\'s blog',
     cn: '在时的博客',
-    jap: '在時のブログ',
+    ja: '在時のブログ',
   } satisfies LocalizedText,
 
   // Production site URL (RSS links, canonical URLs).
@@ -90,7 +90,7 @@ welcome: [
       label: {
         eng: 'Home',
         cn: '首页',
-        jap: 'ホーム',
+        ja: 'ホーム',
       },
       href: (lang: Language) => `/${lang}`,
       external: false,
@@ -101,7 +101,7 @@ welcome: [
       label: {
         eng: 'Friends',
         cn: '友链',
-        jap: '友達',
+        ja: '友達',
       },
       href: (lang: Language) => `/${lang}/links`,
       external: false,
@@ -112,7 +112,7 @@ welcome: [
       label: {
         eng: 'Archive',
         cn: '归档',
-        jap: 'アーカイブ',
+        ja: 'アーカイブ',
       },
       href: (lang: Language) => `/${lang}/archive`,
       external: false,
@@ -123,7 +123,7 @@ welcome: [
       label: {
         eng: 'Album',
         cn: '相册',
-        jap: '写真集',
+        ja: '写真集',
       },
       href: (lang: Language) => `/${lang}/album`,
       external: false,
@@ -133,7 +133,7 @@ welcome: [
       label: {
         eng: 'Mess',
         cn: '留言',
-        jap: '伝言',
+        ja: '伝言',
       },
       href: (lang: Language) => `/${lang}/message`,
       external: false,
@@ -146,7 +146,7 @@ welcome: [
       label: {
         eng: 'contact',
         cn: '联系',
-        jap: '連絡',
+        ja: '連絡',
       },
       icon: 'link',
       children: [
@@ -154,7 +154,7 @@ welcome: [
           label: {
           eng: 'GitHub',
           cn: 'GitHub',
-          jap: 'GitHub',
+          ja: 'GitHub',
           },
           href: 'https://github.com/Zes-Z',
           external: true,
@@ -164,7 +164,7 @@ welcome: [
           label: {
           eng: 'Email',
           cn: '邮箱',
-          jap: 'メール',
+          ja: 'メール',
           },
           href: 'mailto:zzs234@yeah.net',
           external: true,
@@ -174,7 +174,7 @@ welcome: [
         label: {
         eng: 'WeChat',
         cn: '微信',
-        jap: 'WeChat',
+        ja: 'WeChat',
         },
         wechatId: 'Zes4u2',
         href: '#',
@@ -184,7 +184,7 @@ welcome: [
         label: {
         eng: 'Cloud Drive',
         cn: '云盘',
-        jap: 'クラウドドライブ',
+        ja: 'クラウドドライブ',
         },
         // 云盘链接:换成你自己的网盘地址(如夸克/百度/蓝奏/OD 等)
         href: 'https://www.alipan.com/s/X4GEM51VBnM', // 提取码:3z3q
@@ -195,7 +195,7 @@ welcome: [
         label: {
         eng: 'RSS',
         cn: 'RSS',
-        jap: 'RSS',
+        ja: 'RSS',
         },
         href: (lang: Language) => `/${lang}/rss.xml`,
         external: true,
@@ -216,10 +216,9 @@ welcome: [
    *  可选 duration(毫秒)自定义停留时间;duration: 0 表示一直停留不自动切。 */
   heroImages: [
     // '/wallpaper/太阳-房屋-朗朗晴空.mp4',
-    '/wallpaper/樱花树风景.jpg',
     '/wallpaper/治愈田园雪山落日小桥.jpg',
     
-    '/wallpaper/山岚晴昼.jpg',
+    '/wallpaper/IMG_2440.JPG',
   ],
 
   /** 首页普通静态图片的轮播间隔(毫秒)。视频/Live Photo 按自身时长播放。 */

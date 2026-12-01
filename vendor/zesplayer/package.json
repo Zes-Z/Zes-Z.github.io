@@ -1,0 +1,35 @@
+{
+  "name": "zesplayer",
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "description": "A framework-free music player web component",
+  "exports": {
+    ".": "./src/zes-player.js"
+  },
+  "files": [
+    "src",
+    "public/record.svg",
+    "music.mjs",
+    "cli.mjs"
+  ],
+  "bin": {
+    "zesplayer-scan": "./music.mjs",
+    "zsply": "./cli.mjs"
+  },
+  "license": "MIT",
+  "keywords": [
+    "music",
+    "audio",
+    "web-component",
+    "player"
+  ],
+  "scripts": {
+    "dev": "node server.mjs",
+    "build": "node build.mjs",
+    "preview": "node server.mjs --dist",
+    "check": "node --check src/zes-player.js && node --check server.mjs && node --check build.mjs && node --check music.mjs && node --check cli.mjs"
+  }
+}

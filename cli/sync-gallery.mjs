@@ -485,7 +485,7 @@ async function syncRootDirectory(directory) {
 async function syncPortfolioDirectory(directory) {
   const jsonFile = path.join(directory, 'portfolio.json');
   const legacyMarkdown = path.join(directory, 'portfolio.md');
-  const languageFiles = ['zh', 'en', 'jp'].map((lang) => path.join(directory, `${lang}.md`));
+  const languageFiles = ['zh', 'en', 'ja'].map((lang) => path.join(directory, `${lang}.md`));
   const savedPhotos = new Map(await readJsonRecords(jsonFile));
   let legacyData = {};
   let legacyBody = '';
@@ -559,12 +559,12 @@ async function syncPortfolioDirectory(directory) {
       }
       continue;
     }
-    const lang = ['zh', 'en', 'jp'][index];
+    const lang = ['zh', 'en', 'ja'][index];
     const title = sourceData.title && typeof sourceData.title === 'object'
-      ? sourceData.title[lang === 'jp' ? 'ja' : lang] ?? folderName
+      ? sourceData.title[lang] ?? folderName
       : sourceData.title ?? folderName;
     const description = sourceData.description && typeof sourceData.description === 'object'
-      ? sourceData.description[lang === 'jp' ? 'ja' : lang] ?? ''
+      ? sourceData.description[lang] ?? ''
       : sourceData.description ?? '';
     const frontmatter = {
       ...sourceData,

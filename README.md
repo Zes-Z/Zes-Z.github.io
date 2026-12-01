@@ -29,7 +29,7 @@ pnpm newport        # 交互式新建作品集文件夹、三语 Markdown 和 po
 
 相册照片与作品集存放在 `src/content/album/`。
 
-根目录普通照片的元信息保存在 `photo-video.json`；每个作品集文件夹使用 `portfolio.json` 保存照片元信息，使用 `zh.md`、`en.md`、`jp.md` 保存三语作品集标题、分类、封面等 frontmatter 和正文（日语页面路由仍为 `/ja/`）。照片元信息以文件名为键，包含 `draft`、`type`、`category`、`tag`、`location`、`date`、`photographer`、`title: [英文, 中文, 日文]`、`description`、`text: [中文, 英文, 日文]`、`exif` 和 `related`。照片与作品集各自的 `draft` 独立控制显示；`heroImage` 为作品集封面文件名。`pnpm dev`、`pnpm build` 或 `pnpm gallery:sync` 会根据媒体文件更新 `portfolio.json`、读取 EXIF 并补齐同作品集照片的 `related`。在作品集 Markdown 正文中写 `<!-- photo:IMG_1198_1.JPG -->` 可把指定照片插入文字之间；未指定的照片会自动接在正文之后。旧 `portfolio.md` 会在首次同步时迁移到新文件结构。
+根目录普通照片的元信息保存在 `photo-video.json`；每个作品集文件夹使用 `portfolio.json` 保存照片元信息，使用 `zh.md`、`en.md`、`ja.md` 保存三语作品集标题、分类、封面等 frontmatter 和正文（日语页面路由仍为 `/ja/`）。照片元信息以文件名为键，包含 `draft`、`type`、`category`、`tag`、`location`、`date`、`photographer`、`title: [英文, 中文, 日文]`、`description`、`text: [中文, 英文, 日文]`、`exif` 和 `related`。照片与作品集各自的 `draft` 独立控制显示；`heroImage` 为作品集封面文件名。`pnpm dev`、`pnpm build` 或 `pnpm gallery:sync` 会根据媒体文件更新 `portfolio.json`、读取 EXIF 并补齐同作品集照片的 `related`。在作品集 Markdown 正文中写 `<!-- photo:IMG_1198_1.JPG -->` 可把指定照片插入文字之间；未指定的照片会自动接在正文之后。旧 `portfolio.md` 会在首次同步时迁移到新文件结构。
 
 要求 Node >= 22.12、pnpm(项目使用 pnpm 11;`pnpm-workspace.yaml` 中已放行 esbuild/sharp 构建脚本)。
 
@@ -53,12 +53,12 @@ pnpm newport        # 交互式新建作品集文件夹、三语 Markdown 和 po
 
 ```ts
 nav: [
-  { label: { cn: '首页', eng: 'Home', jap: 'ホーム' }, href: (lang) => `/${lang}`, external: false, icon: 'home' },
-  { label: { cn: '友链', eng: 'Friends', jap: '友達' }, href: (lang) => `/${lang}/links`, icon: 'friends' },
-  { label: { cn: '归档', eng: 'Archive', jap: 'アーカイブ' }, href: (lang) => `/${lang}/archive`, icon: 'database' },
+  { label: { cn: '首页', eng: 'Home', ja: 'ホーム' }, href: (lang) => `/${lang}`, external: false, icon: 'home' },
+  { label: { cn: '友链', eng: 'Friends', ja: '友達' }, href: (lang) => `/${lang}/links`, icon: 'friends' },
+  { label: { cn: '归档', eng: 'Archive', ja: 'アーカイブ' }, href: (lang) => `/${lang}/archive`, icon: 'database' },
   // 带 children 的条目 = 一个"可向下展开的块",点击在顶栏下方弹出面板
   {
-    label: { cn: '联系', eng: 'contact', jap: '連絡' },
+    label: { cn: '联系', eng: 'contact', ja: '連絡' },
     icon: 'link',
     children: [/* GitHub / Email / WeChat / 云盘 / RSS */],
   },
@@ -207,7 +207,7 @@ draft: false
 ```json
 [
   {
-    "name": { "cn": "博主", "eng": "Bloggers", "jap": "ブロガー" },
+    "name": { "cn": "博主", "eng": "Bloggers", "ja": "ブロガー" },
     "desc": { "cn": "我常读的博客。" },
     "items": [
       { "name": { "cn": "某博客" }, "desc": { "cn": "描述" }, "avatar": "https://…", "link": "https://…" }
@@ -277,7 +277,13 @@ Astro 7 · TypeScript · Tailwind CSS 4 · @astrojs/rss · unified(remark-gfm / 
 - 换图标:直接用同名文件覆盖 `public/icon/<name>.svg` 即可,不用改配置或组件;
 - 搜索 / 主题 / 汉堡 这几个功能性按钮仍内联 `currentColor` 单色 SVG,
   以便在大图 Hero 上跟随文字变白;
-- 音乐挂件同样通过 `/icon/neteasecloudmusic.svg` 引用。
+- 音乐播放器的默认唱片图保存在 `vendor/zesplayer/public/record.svg`。
+
+### 全局音乐播放器
+
+公共布局使用 `ZsPlayer.astro` 接入 `vendor/zesplayer` 的独立 Web Component，并通过全站 `ClientRouter` 和 `transition:persist="zsplayer"` 保留同一个音频实例。站内导航、返回、切换语言和搜索跳转不会重建播放器；刷新、离开博客或在新标签页打开属于新页面，会重新初始化。
+
+音频放在 `public/music/`，子文件夹作为歌单。`pnpm dev`、`pnpm build` 之前自动扫描生成 `public/music/data.json`，也可手动执行 `pnpm music:sync`。播放器跟随博客的语言和深浅主题。播放器源码随仓库保存，无需在 CI 中访问本机 `Web/zsplayer`；更新组件时替换 `vendor/zesplayer` 并保留其许可文件。
 
 ### 顶栏图标配色
 

@@ -5,7 +5,7 @@ import '../styles/katex.css';
 
 import Header from '../components/Header.astro';
 import SearchPalette from '../components/SearchPalette.astro';
-import MusicWidget from '../components/MusicWidget.astro';
+import ZsPlayer from '../components/ZsPlayer.astro';
 import ProgressiveImages from '../components/ProgressiveImages.astro';
 import SmoothScroll from '../components/SmoothScroll.astro';
 import { ClientRouter } from 'astro:transitions';
@@ -63,7 +63,7 @@ const pageDescription =
 >
   <head>
     <meta charset="UTF-8" />
-    {transitions && <ClientRouter />}
+    <ClientRouter />
     {transitions && <link rel="preload" as="image" href={withBase('/icon/album.svg')} />}
 
     <!-- Critical background colors -->
@@ -195,8 +195,7 @@ const pageDescription =
 
     <SearchPalette lang={lang} />
 
-    <!-- Restore original MusicWidget behavior -->
-    <MusicWidget />
+    <ZsPlayer lang={lang} />
     <ProgressiveImages />
     <SmoothScroll />
 

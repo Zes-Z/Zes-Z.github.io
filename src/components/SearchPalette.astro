@@ -56,6 +56,7 @@ const indexUrl = withBase(`/${lang}/search-index.json`);
 </dialog>
 
 <script>
+  import { navigate } from 'astro:transitions/client';
   interface Item {
     title: string;
     description: string;
@@ -332,7 +333,7 @@ const indexUrl = withBase(`/${lang}/search-index.json`);
     }
     if (event.key === 'Enter' && ctx.rendered[ctx.activeIndex]) {
       event.preventDefault();
-      window.location.href = ctx.rendered[ctx.activeIndex]!.href;
+      void navigate(ctx.rendered[ctx.activeIndex]!.href);
     }
   });
 

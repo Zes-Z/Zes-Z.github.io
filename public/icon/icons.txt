@@ -29,5 +29,4 @@
 # draw their SVGs inline in their own components and stay `currentColor`, so
 # they turn white over a Hero image.
 #
-# Music widget:
-#   neteasecloudmusic | /icon/neteasecloudmusic.svg | referenced by MusicWidget.astro
+# Player fallback artwork: vendor/zesplayer/public/record.svg

@@ -121,7 +121,7 @@ export function localize(field: LocalizedText | undefined, lang: Language): stri
   if (field === undefined) return '';
   if (typeof field === 'string') return field;
   const order: Language[] = [lang, siteConfig.defaultLang, 'en', 'zh', 'ja'];
-  const keyOf = (l: Language) => (l === 'en' ? 'eng' : l === 'zh' ? 'cn' : 'jap');
+  const keyOf = (l: Language) => (l === 'en' ? 'eng' : l === 'zh' ? 'cn' : 'ja');
   for (const l of order) {
     const value = field[keyOf(l)];
     if (value) return value;
