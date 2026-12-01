@@ -11,7 +11,7 @@
 https://creativecommons.org/licenses/by/4.0/
 音频原样保留，未剪辑。
 
-may/demo.lrc 是 ZesPlayer 自编测试字幕，**不是原曲歌词**；两首测试音乐均为纯音乐。
+may/demo.lrc 是 ZsPlayer 自编测试字幕，**不是原曲歌词**；两首测试音乐均为纯音乐。
 may/cover.svg 及播放器默认唱片 SVG 为本项目绘制的测试图形。
 
 ## 新增示例音频（CC0 1.0）

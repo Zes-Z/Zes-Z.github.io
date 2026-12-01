@@ -277,13 +277,13 @@ Astro 7 · TypeScript · Tailwind CSS 4 · @astrojs/rss · unified(remark-gfm / 
 - 换图标:直接用同名文件覆盖 `public/icon/<name>.svg` 即可,不用改配置或组件;
 - 搜索 / 主题 / 汉堡 这几个功能性按钮仍内联 `currentColor` 单色 SVG,
   以便在大图 Hero 上跟随文字变白;
-- 音乐播放器的默认唱片图保存在 `vendor/zesplayer/public/record.svg`。
+- 音乐播放器的默认唱片图保存在 `vendor/zsplayer/public/record.svg`。
 
 ### 全局音乐播放器
 
-公共布局使用 `ZsPlayer.astro` 接入 `vendor/zesplayer` 的独立 Web Component，并通过全站 `ClientRouter` 和 `transition:persist="zsplayer"` 保留同一个音频实例。站内导航、返回、切换语言和搜索跳转不会重建播放器；刷新、离开博客或在新标签页打开属于新页面，会重新初始化。
+公共布局使用 `ZsPlayer.astro` 接入 `vendor/zsplayer` 的独立 Web Component，并通过全站 `ClientRouter` 和 `transition:persist="zsplayer"` 保留同一个音频实例。站内导航、返回、切换语言和搜索跳转不会重建播放器；刷新、离开博客或在新标签页打开属于新页面，会重新初始化。
 
-音频放在 `public/music/`，子文件夹作为歌单。`pnpm dev`、`pnpm build` 之前自动扫描生成 `public/music/data.json`，也可手动执行 `pnpm music:sync`。播放器跟随博客的语言和深浅主题。播放器源码随仓库保存，无需在 CI 中访问本机 `Web/zsplayer`；更新组件时替换 `vendor/zesplayer` 并保留其许可文件。
+音频放在 `public/music/`，子文件夹作为歌单。`pnpm dev`、`pnpm build` 之前自动扫描生成 `public/music/data.json`，也可手动执行 `pnpm music:sync`。播放器跟随博客的语言和深浅主题。播放器源码随仓库保存，无需在 CI 中访问本机 `Web/zsplayer`；更新组件时替换 `vendor/zsplayer` 并保留其许可文件。
 
 ### 顶栏图标配色
 

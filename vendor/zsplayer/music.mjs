@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 import { readdir, readFile, mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
+import { realpathSync } from 'node:fs';
 
 const audio = /\.(mp3|m4a|aac|ogg|opus|wav|flac|webm)$/i;
 const encode = value => value.split('/').map(encodeURIComponent).join('/');
@@ -42,8 +43,8 @@ export async function writeManifest(root) {
   await writeFile(path.join(root, 'data.json'), `${JSON.stringify(manifest, null, 2)}\n`);
   return manifest;
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+if (process.argv[1] && realpathSync(fileURLToPath(import.meta.url)) === realpathSync(path.resolve(process.argv[1]))) {
   const root = path.resolve(process.argv[2] || 'public/music');
   const manifest = await writeManifest(root);
-  console.log(`ZesPlayer: ${manifest.playlists.reduce((n, p) => n + p.tracks.length, 0)} tracks indexed in ${root}`);
+  console.log(`ZsPlayer: ${manifest.playlists.reduce((n, p) => n + p.tracks.length, 0)} tracks indexed in ${root}`);
 }

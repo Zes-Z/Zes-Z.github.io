@@ -29,4 +29,4 @@
 # draw their SVGs inline in their own components and stay `currentColor`, so
 # they turn white over a Hero image.
 #
-# Player fallback artwork: vendor/zesplayer/public/record.svg
+# Player fallback artwork: vendor/zsplayer/public/record.svg

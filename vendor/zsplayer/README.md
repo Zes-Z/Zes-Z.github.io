@@ -1,4 +1,4 @@
-# ZesPlayer
+# ZsPlayer
 
 无框架、无运行时依赖的原生 Web Component 音乐播放器。音频放在使用者网站的 `public/music` 中，播放器不包含音乐资源。
 
@@ -17,21 +17,21 @@ pnpm exec zsply dele  # 确认后删除整个 public/music，包括音频和配�
 ## 在博客中使用
 
 ```sh
-pnpm add zesplayer
+pnpm add zsplayer
 ```
 
-此命令需要先将 `zesplayer` 发布到 npm；本地开发可使用 `pnpm add /组件目录/zesplayer-0.1.0.tgz` 安装打包文件。
+此命令需要先将 `zsplayer` 发布到 npm；本地开发可使用 `pnpm add /组件目录/zsplayer-0.1.0.tgz` 安装打包文件。
 
 在项目入口导入组件，然后在页面中放置标签：
 
 ```js
-import 'zesplayer';
+import 'zsplayer';
 ```
 
-在服务端渲染项目中，请仅在浏览器端加载（例如 `if (typeof window !== 'undefined') await import('zesplayer')`）。
+在服务端渲染项目中，请仅在浏览器端加载（例如 `if (typeof window !== 'undefined') await import('zsplayer')`）。
 
 ```html
-<zes-player src="/music/data.json" lang="zh"></zes-player>
+<zs-player src="/music/data.json" lang="zh"></zs-player>
 ```
 
 浏览器不能读取服务器上的目录列表，因此需要在宿主项目的开发和构建命令前扫描一次。将扫描命令放到博客自身的开发和构建命令之前。例如，使用 Vite 的项目可以这样配置（其他项目请替换为原有命令）：

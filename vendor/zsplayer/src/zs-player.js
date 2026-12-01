@@ -1,4 +1,4 @@
-const stylesheet = new URL('./zes-player.css', import.meta.url).href;
+const stylesheet = new URL('./zs-player.css', import.meta.url).href;
 const fallbackCover = new URL('../public/record.svg', import.meta.url).href;
 const icons = {
   play: '<path d="m8 5 12 7-12 7z"/>', pause: '<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>',
@@ -16,7 +16,7 @@ const labels = {
 };
 
 /** A standalone player: instantiate once and preserve this element across navigation. */
-export class ZesPlayer extends HTMLElement {
+export class ZsPlayer extends HTMLElement {
   static observedAttributes = ['lang'];
   constructor() {
     super();
@@ -30,7 +30,7 @@ export class ZesPlayer extends HTMLElement {
     this.locked = false;
     this.lyrics = [];
     this.trackGeneration = 0;
-    this.storageKey = this.getAttribute('storage-key') || 'zesplayer:v1';
+    this.storageKey = this.getAttribute('storage-key') || 'zsplayer:v1';
   }
   get strings() { return labels[this.getAttribute('lang')] ?? labels.zh; }
   get tracks() { return this.playlists[this.listIndex]?.tracks ?? []; }
@@ -166,7 +166,7 @@ export class ZesPlayer extends HTMLElement {
     if(this.track.lrc){
       fetch(this.resolve(this.track.lrc),{signal:this.lyricAbort.signal}).then((r)=>{if(!r.ok)throw new Error('LRC unavailable');return r.text();}).then((value)=>{if(generation===this.trackGeneration){this.lyrics=this.parseLrc(value);this.updateProgress();}}).catch(()=>{});
     }
-    this.dispatchEvent(new CustomEvent('zesplayer:trackchange',{detail:{track:this.track},bubbles:true,composed:true}));
+    this.dispatchEvent(new CustomEvent('zsplayer:trackchange',{detail:{track:this.track},bubbles:true,composed:true}));
     this.save();if(autoplay)await this.play();
   }
   parseLrc(source) {
@@ -246,4 +246,4 @@ export class ZesPlayer extends HTMLElement {
   closeMenu(){if(!this.$||this.$('.menu').hidden)return;this.$('.menu').hidden=true;if(!this.matches(':hover'))this.expand(false);}
   destroy(){this.audio.pause();this.abort.abort();this.lyricAbort?.abort();clearTimeout(this.leaveTimer);clearTimeout(this.pressTimer);clearTimeout(this.noticeTimer);this.ready=false;}
 }
-if(!customElements.get('zes-player'))customElements.define('zes-player',ZesPlayer);
+if(!customElements.get('zs-player'))customElements.define('zs-player',ZsPlayer);

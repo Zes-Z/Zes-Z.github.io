@@ -5,7 +5,7 @@ interface Props { lang: Language }
 const { lang } = Astro.props;
 ---
 
-<zes-player
+<zs-player
   src={withBase('/music/data.json')}
   lang={lang}
   transition:persist="zsplayer"
@@ -13,13 +13,13 @@ const { lang } = Astro.props;
 />
 
 <script>
-  import '../../vendor/zesplayer/src/zes-player.js';
+  import '../../vendor/zsplayer/src/zs-player.js';
 
   // The persisted custom element owns the same Audio instance across routes.
   // Only update presentation attributes after Astro replaces the document root.
   let observer: MutationObserver | undefined;
   function syncPlayer() {
-    const player = document.querySelector('zes-player');
+    const player = document.querySelector('zs-player');
     if (!player) return;
     const root = document.documentElement;
     player.setAttribute('lang', root.lang || 'zh');
@@ -39,7 +39,7 @@ const { lang } = Astro.props;
 </script>
 
 <style>
-  zes-player {
+  zs-player {
     z-index: 70;
     --zp-accent: var(--sky);
   }

@@ -1,5 +1,5 @@
 {
-  "name": "zesplayer",
+  "name": "zsplayer",
   "version": "0.1.0",
   "type": "module",
   "engines": {
@@ -7,7 +7,7 @@
   },
   "description": "A framework-free music player web component",
   "exports": {
-    ".": "./src/zes-player.js"
+    ".": "./src/zs-player.js"
   },
   "files": [
     "src",
@@ -16,7 +16,7 @@
     "cli.mjs"
   ],
   "bin": {
-    "zesplayer-scan": "./music.mjs",
+    "zsplayer-scan": "./music.mjs",
     "zsply": "./cli.mjs"
   },
   "license": "MIT",
@@ -27,9 +27,6 @@
     "player"
   ],
   "scripts": {
-    "dev": "node server.mjs",
-    "build": "node build.mjs",
-    "preview": "node server.mjs --dist",
-    "check": "node --check src/zes-player.js && node --check server.mjs && node --check build.mjs && node --check music.mjs && node --check cli.mjs"
+    "check": "node --check src/zs-player.js && node --check music.mjs && node --check cli.mjs"
   }
 }
