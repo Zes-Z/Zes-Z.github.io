@@ -216,7 +216,7 @@ welcome: [
    *  可选 duration(毫秒)自定义停留时间;duration: 0 表示一直停留不自动切。 */
   heroImages: [
     // '/wallpaper/太阳-房屋-朗朗晴空.mp4',
-    '/wallpaper/治愈田园雪山落日小桥.jpg',
+    '/wallpaper/IMG_2372.JPG',
     
     '/wallpaper/IMG_2440.JPG',
   ],

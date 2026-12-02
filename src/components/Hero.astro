@@ -131,7 +131,6 @@ const hasRightTitle = Boolean(rightTitle);
     })
   }
   <div class="hero-veil"></div>
-  <div class="hero-fade-top" aria-hidden="true"></div>
   <div class="hero-fade-bottom" aria-hidden="true"></div>
 
   {
@@ -532,15 +531,6 @@ document.addEventListener('astro:page-load', bindHero);
     pointer-events: none;
   }
 
-  /* 顶部渐隐:与透明导航栏融合(quietpages 式) */
-  .hero-fade-top {
-    position: absolute;
-    inset: 0 0 auto;
-    z-index: 2;
-    height: 9rem;
-    background: linear-gradient(180deg, rgba(0, 0, 0, 0.4), transparent);
-    pointer-events: none;
-  }
   /* 底部渐隐:柔和融入页面背景(弱化版) */
   .hero-fade-bottom {
     position: absolute;
