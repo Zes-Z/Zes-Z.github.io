@@ -1,0 +1,10 @@
+---
+import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import { siteConfig } from '../../siteconfig';
+import { sitePath } from '../../sitepath';
+export async function getStaticPaths(){ return (await getCollection('post', entry => entry.id.startsWith('zh/') && !entry.data.draft)).map(entry=>({ params:{slug:entry.id}, props:{entry} })); }
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+---
+<html lang="zh-CN"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>{entry.data.title} — {siteConfig.displayName}</title><link rel="stylesheet" href={sitePath('/style.css')}/><link rel="stylesheet" href={sitePath('/article.css')}/></head><body class="article-page"><a class="article-return" href={sitePath('/#notes')} aria-label="返回首页">←</a><main class="article-shell"><div class="article-kicker">{entry.data.label || 'FIELD NOTE'} / {entry.data.date.toLocaleDateString('zh-CN')}</div><h1>{entry.data.title}</h1><p class="article-description">{entry.data.description}</p>{entry.data.cover && <Image class="article-cover" src={entry.data.cover} alt={entry.data.title}/>}<article class="prose"><Content/></article></main></body></html>

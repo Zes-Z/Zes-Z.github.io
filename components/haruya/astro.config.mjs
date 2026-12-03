@@ -1,0 +1,1 @@
+../../Blog/haruya/astro.config.mjs

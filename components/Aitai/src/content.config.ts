@@ -1,0 +1,1 @@
+../../../Blog/Aitai/src/content.config.ts

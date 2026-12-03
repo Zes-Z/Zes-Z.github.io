@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "activeTheme": "Zes4U",
+  "site": {
+    "url": "https://zes-z.github.io",
+    "base": "/",
+    "outDir": "dist",
+    "port": 4327
+  },
+  "shared": {
+    "content": "content",
+    "components": "components",
+    "directoryMap": {
+      "posts": "post",
+      "projects": "project",
+      "picture": "album"
+    },
+    "contentPriority": [
+      "Zes4U",
+      "Aitai"
+    ]
+  },
+  "discovery": {
+    "enabled": true,
+    "roots": [
+      ".",
+      "Blog",
+      "vendor"
+    ],
+    "exclude": []
+  },
+  "dependencies": {
+    "storeDir": ".pnpm-store",
+    "registry": "https://registry.npmmirror.com"
+  },
+  "projects": {
+    "Zes4U": {
+      "path": "Blog/Zes4U",
+      "type": "theme",
+      "components": "src/components"
+    },
+    "Aitai": {
+      "path": "Blog/Aitai",
+      "type": "theme",
+      "components": "src/components"
+    },
+    "zsplayer": {
+      "path": "vendor/zsplayer-0.1.0.tgz",
+      "type": "package",
+      "format": "tgz",
+      "name": "zsplayer"
+    },
+    "haruya": {
+      "path": "Blog/haruya",
+      "type": "theme",
+      "components": "src/components"
+    }
+  }
+}

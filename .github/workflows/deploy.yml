@@ -1,74 +1,87 @@
-# 自动部署到 GitHub Pages
-# 触发：push 到 main / 手动触发（workflow_dispatch）
-
-name: Deploy to GitHub Pages
+name: Deploy ZesBlog to GitHub Pages
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      theme:
+        description: '可选：覆盖 blog.config.json 中的主题，例如 Zes4U 或 Aitai'
+        required: false
+        type: string
 
-# Pages 部署所需权限
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
-# 同一组部署并发时取消旧任务
 concurrency:
-  group: pages
+  group: github-pages
   cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
-
+    env:
+      BLOG_NPM_REGISTRY: https://registry.npmjs.org/
+    permissions:
+      contents: read
+      pages: read
     steps:
-      # 1. 获取仓库代码
-      - name: Checkout
-        uses: actions/checkout@v5
+      - name: Checkout workspace
+        uses: actions/checkout@v7
 
-      # 2. 安装 pnpm
-      - name: Install pnpm
-        uses: pnpm/action-setup@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
         with:
-          version: 11
+          node-version: '24'
 
-      # 3. 设置 Node.js
-      - name: Setup Node
-        uses: actions/setup-node@v5
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
         with:
-          node-version: 22
-          cache: pnpm
+          run_install: false
+          cache: true
 
-      # 4. 安装依赖
-      - name: Install dependencies
+      - name: Prepare shared workspace
+        run: node scripts/theme.mjs prepare
+
+      - name: Select requested theme
+        if: ${{ inputs.theme != '' }}
+        env:
+          REQUESTED_THEME: ${{ inputs.theme }}
+        run: node scripts/theme.mjs switch "$REQUESTED_THEME" --no-build
+
+      - name: Install workspace dependencies
         run: pnpm install --frozen-lockfile
 
-      # 5. 构建网站
-      - name: Build
-        run: pnpm build
+      - name: Check migration and shared package
+        run: |
+          pnpm test
+          pnpm verify
+          pnpm check:player
 
-      # 6. 配置 GitHub Pages
-      - name: Configure Pages
+      - name: Configure GitHub Pages
+        id: pages
         uses: actions/configure-pages@v5
 
-      # 7. 上传构建结果
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+      - name: Build selected theme
+        env:
+          BLOG_PAGES_URL: ${{ steps.pages.outputs.base_url }}
+        run: pnpm build
+
+      - name: Upload site
+        uses: actions/upload-pages-artifact@v4
         with:
           path: dist
 
   deploy:
     needs: build
     runs-on: ubuntu-latest
-
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-
     steps:
-      # 8. 部署到 GitHub Pages
-      - name: Deploy to GitHub Pages
+      - name: Deploy site
         id: deployment
         uses: actions/deploy-pages@v4

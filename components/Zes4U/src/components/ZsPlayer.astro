@@ -1,0 +1,46 @@
+---
+import type { Language } from '../types';
+import { withBase } from '../utils/paths';
+interface Props { lang: Language }
+const { lang } = Astro.props;
+---
+
+<zs-player
+  src={withBase('/music/data.json')}
+  lang={lang}
+  transition:persist="zsplayer"
+  data-lenis-prevent
+/>
+
+<script>
+  import 'zsplayer';
+
+  // The persisted custom element owns the same Audio instance across routes.
+  // Only update presentation attributes after Astro replaces the document root.
+  let observer: MutationObserver | undefined;
+  function syncPlayer() {
+    const player = document.querySelector('zs-player');
+    if (!player) return;
+    const root = document.documentElement;
+    player.setAttribute('lang', root.lang || 'zh');
+    player.setAttribute('theme', root.dataset.theme || 'light');
+  }
+  function observePresentation() {
+    observer?.disconnect();
+    syncPlayer();
+    observer = new MutationObserver(syncPlayer);
+    observer.observe(document.documentElement, {
+      attributes: true, attributeFilter: ['lang', 'data-theme'],
+    });
+  }
+  observePresentation();
+  document.addEventListener('astro:after-swap', observePresentation);
+  document.addEventListener('astro:page-load', syncPlayer);
+</script>
+
+<style>
+  zs-player {
+    z-index: 70;
+    --zp-accent: var(--sky);
+  }
+</style>

@@ -1,0 +1,21 @@
+{
+  "name": "kimura",
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "sync:photos": "node scripts/sync-photometa.mjs",
+    "predev": "pnpm sync:photos",
+    "dev": "astro dev --host 0.0.0.0",
+    "prebuild": "pnpm sync:photos",
+    "build": "astro build",
+    "preview": "astro preview --host 0.0.0.0"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^4.3.0",
+    "astro": "^5.16.0",
+    "sharp": "0.34.5"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.0"
+  }
+}
