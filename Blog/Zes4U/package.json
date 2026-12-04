@@ -8,18 +8,18 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "predev": "zsply cre && node cli/sync-gallery.mjs && node cli/optimize-public-images.mjs",
+    "predev": "node ../../scripts/sync-music-index.mjs --theme Zes4U && node ../../scripts/sync-album-metadata.mjs --theme Zes4U && node ../../scripts/prepare-public-images.mjs --theme Zes4U",
     "build": "astro check && astro build",
-    "prebuild": "zsply cre && node cli/sync-gallery.mjs && node cli/optimize-public-images.mjs",
-    "images:prepare": "node cli/optimize-public-images.mjs",
+    "prebuild": "node ../../scripts/sync-music-index.mjs --theme Zes4U && node ../../scripts/sync-album-metadata.mjs --theme Zes4U && node ../../scripts/prepare-public-images.mjs --theme Zes4U",
+    "images:prepare": "node ../../scripts/prepare-public-images.mjs --theme Zes4U",
     "preview": "astro preview",
     "astro": "astro",
     "check": "astro check",
-    "newpost": "tsx cli/new.ts newpost",
-    "newport": "tsx cli/new.ts newport",
-    "gallery:sync": "node cli/sync-gallery.mjs",
+    "newpost": "node ../../scripts/create-content.ts newpost --theme Zes4U",
+    "newport": "node ../../scripts/create-content.ts newport --theme Zes4U",
+    "gallery:sync": "node ../../scripts/sync-album-metadata.mjs --theme Zes4U",
     "format": "prettier --write .",
-    "music:sync": "zsply cre"
+    "music:sync": "node ../../scripts/sync-music-index.mjs --theme Zes4U"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.19",

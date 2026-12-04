@@ -1,11 +1,41 @@
 {
   "extends": "astro/tsconfigs/strict",
-  "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist"],
+  "include": [
+    ".astro/types.d.ts",
+    "**/*",
+    "../../components/Icon.astro"
+  ],
+  "exclude": [
+    "dist"
+  ],
   "compilerOptions": {
     "resolveJsonModule": true,
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": [
+        "./src/*"
+      ],
+      "@components/Icon.astro": [
+        "../../components/Icon.astro"
+      ],
+      "@components/Icon": [
+        "../../components/Icon.astro"
+      ],
+      "@components/*": [
+        "../../components/*"
+      ],
+      "@theme/*": [
+        "./src/*"
+      ],
+      "@theme-root/*": [
+        "./*"
+      ],
+      "@content/*": [
+        "../../content/*"
+      ],
+      "@tools/*": [
+        "../../scripts/*"
+      ]
     }
-  }
+  },
+  "compileOnSave": false
 }

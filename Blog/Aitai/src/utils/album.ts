@@ -1,3 +1,4 @@
+import { normalizeContentGlob as normalizeSharedContentGlob } from '@tools/content/normalize-content-glob.ts';
 import type { ImageMetadata } from 'astro';
 import matter from 'gray-matter';
 import { posix } from 'node:path';
@@ -50,22 +51,22 @@ export interface PortfolioCard {
   related: string[];
 }
 
-const metadataFiles = import.meta.glob<Record<string, any> | Record<string, any>[]>(
-  '/src/content/album/**/*.json', { eager: true, import: 'default' },
-);
-const portfolioFiles = import.meta.glob<string>(
-  '/src/content/album/**/portfolio.md', { eager: true, query: '?raw', import: 'default' },
-);
-const albumAssets = import.meta.glob<string>(
-  '/src/content/album/**/*.{jpg,jpeg,png,webp,avif,gif,mp4,webm,mov,m4v,JPG,JPEG,PNG,WEBP,AVIF,GIF,MP4,WEBM,MOV,M4V}',
+const metadataFiles = normalizeSharedContentGlob(import.meta.glob<Record<string, any> | Record<string, any>[]>(
+  "@content/album/**/*.json", { eager: true, import: 'default' },
+));
+const portfolioFiles = normalizeSharedContentGlob(import.meta.glob<string>(
+  "@content/album/**/portfolio.md", { eager: true, query: '?raw', import: 'default' },
+));
+const albumAssets = normalizeSharedContentGlob(import.meta.glob<string>(
+  "@content/album/**/*.{jpg,jpeg,png,webp,avif,gif,mp4,webm,mov,m4v,JPG,JPEG,PNG,WEBP,AVIF,GIF,MP4,WEBM,MOV,M4V}",
   { eager: true, query: '?url', import: 'default' },
-);
-const albumImageMetadata = import.meta.glob<ImageMetadata>(
-  '/src/content/album/**/*.{jpg,jpeg,png,webp,avif,gif,JPG,JPEG,PNG,WEBP,AVIF,GIF}',
+));
+const albumImageMetadata = normalizeSharedContentGlob(import.meta.glob<ImageMetadata>(
+  "@content/album/**/*.{jpg,jpeg,png,webp,avif,gif,JPG,JPEG,PNG,WEBP,AVIF,GIF}",
   { eager: true, import: 'default' },
-);
+));
 
-const albumContentRoot = '/src/content/album/';
+const albumContentRoot = "@content/album/";
 
 function albumPath(assetPath: string): string {
   if (typeof assetPath !== 'string' || !assetPath.trim()) {

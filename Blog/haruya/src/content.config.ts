@@ -1,9 +1,10 @@
+import { contentDirectory } from '@tools/content/content-location.mjs';
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
-import { astroPostLoader } from '../../../scripts/content/loader.ts';
+import { astroPostLoader } from "@tools/content/load-content.ts";
 const post = defineCollection({
   // Shared recursive discovery; this theme keeps Astro's native Markdown renderer.
-  loader: astroPostLoader(glob, { base: './src/content/post' }),
+  loader: astroPostLoader(glob, { base: contentDirectory("post") }),
   schema: ({ image }) => z.preprocess((value) => {
     const data = value as Record<string, unknown>;
     return { ...data, date: data.date ?? data.pubDate ?? '1970-01-01' };

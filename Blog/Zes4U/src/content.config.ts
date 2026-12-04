@@ -1,3 +1,4 @@
+import { contentDirectory } from '@tools/content/content-location.mjs';
 
 import { defineCollection } from 'astro:content';
 import { z } from 'astro/zod';
@@ -26,7 +27,7 @@ export const collections = {
 
   post: defineCollection({
     loader: zestLoader({
-      base: './src/content/post',
+      base: contentDirectory("post"),
     }),
 
     schema: z.object({
@@ -64,7 +65,7 @@ export const collections = {
 
   pages: defineCollection({
     loader: zestLoader({
-      base: './src/content/welcome-site',
+      base: contentDirectory("welcome-site"),
     }),
 
     schema: z.object({

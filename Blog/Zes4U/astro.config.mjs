@@ -1,4 +1,4 @@
-// Managed by scripts/theme.mjs; edit astro.theme.config instead.
+// Managed by scripts/manage-themes.mjs; edit astro.theme.config instead.
 import original from './astro.theme.config.mjs';
-import { withWorkspace } from '../../scripts/astro-workspace.mjs';
-export default withWorkspace(original);
+import { withWorkspace } from '../../scripts/configure-astro.mjs';
+export default withWorkspace(original, "Zes4U");

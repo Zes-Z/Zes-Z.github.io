@@ -1,3 +1,4 @@
+import { normalizeContentGlob as normalizeSharedContentGlob } from '@tools/content/normalize-content-glob.ts';
 import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import { assetHref, withBase } from './paths';
@@ -9,9 +10,9 @@ import { assetHref, withBase } from './paths';
  * Supported formats: png, jpg/jpeg (any letter case), webp, gif, svg, avif.
  */
 
-const postAssets = import.meta.glob(
-  '/src/content/post/**/*.{png,jpg,jpeg,PNG,JPG,JPEG,webp,gif,svg,avif}'
-);
+const postAssets = normalizeSharedContentGlob(import.meta.glob(
+  "@content/post/**/*.{png,jpg,jpeg,PNG,JPG,JPEG,webp,gif,svg,avif}"
+));
 
 // 不区分大小写的索引:解决照片常见的 .JPG / .PNG 大写扩展名问题
 const assetIndex = new Map<string, () => Promise<unknown>>(
@@ -26,7 +27,7 @@ export async function resolvePostAsset(
   ref: string
 ): Promise<ImageMetadata | undefined> {
   if (!ref || /^(https?:|\/|data:|#)/.test(ref)) return undefined;
-  const key = `/src/content/post/${slug}/${ref.replace(/^\.\//, '')}`.toLowerCase();
+  const key = `@content/post/${slug}/${ref.replace(/^\.\//, '')}`.toLowerCase();
   const loader = assetIndex.get(key);
   if (!loader) return undefined;
 

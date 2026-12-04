@@ -1,1 +1,0 @@
-../../../Blog/haruya/src/sitepath.ts

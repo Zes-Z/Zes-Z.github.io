@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "activeTheme": "Aitai",
+  "activeTheme": "Zes4U",
   "site": {
     "url": "https://zes-z.github.io",
     "base": "/",
@@ -30,19 +30,82 @@
     "exclude": []
   },
   "dependencies": {
-    "storeDir": ".pnpm-store",
+    "storeDir": null,
     "registry": "https://registry.npmmirror.com"
   },
   "projects": {
     "Zes4U": {
       "path": "Blog/Zes4U",
       "type": "theme",
-      "components": "src/components"
+      "components": "src/components",
+      "content": [
+        "post",
+        "album",
+        "welcome-site",
+        "friends.json"
+      ],
+      "tools": [
+        "sync-music-index.mjs",
+        "sync-album-metadata.mjs",
+        "prepare-public-images.mjs",
+        "create-content.ts"
+      ],
+      "componentMap": {
+        "AdjacentNav.astro": "AdjacentNav.astro",
+        "ArchivePanel.astro": "ArchivePanel.astro",
+        "CategoryPills.astro": "CategoryPills.astro",
+        "Header.astro": "Header.astro",
+        "Hero.astro": "Hero.astro",
+        "HomePage.astro": "HomePage.astro",
+        "LanguagePicker.astro": "LanguagePicker.astro",
+        "PinnedGrid.astro": "PinnedGrid.astro",
+        "ProgressiveImages.astro": "ProgressiveImages.astro",
+        "SearchPalette.astro": "SearchPalette.astro",
+        "SmoothScroll.astro": "SmoothScroll.astro",
+        "TableOfContents.astro": "TableOfContents.astro",
+        "ThemeToggle.astro": "ThemeToggle.astro",
+        "ZsPlayer.astro": "ZsPlayer.astro"
+      }
     },
     "Aitai": {
       "path": "Blog/Aitai",
       "type": "theme",
-      "components": "src/components"
+      "components": "src/components",
+      "content": [
+        "post",
+        "album",
+        "project",
+        "welcome-site",
+        "friends.json"
+      ],
+      "componentMap": {
+        "AvatarDock.astro": "AvatarDock.astro",
+        "BaseHead.astro": "BaseHead.astro",
+        "ContentFlow.astro": "ContentFlow.astro",
+        "Harbor.astro": "Harbor.astro",
+        "Hero.astro": "Hero.Aitai.astro",
+        "OrbArt.astro": "OrbArt.astro",
+        "PageTransition.astro": "PageTransition.astro",
+        "QuickLinkIcon.astro": "QuickLinkIcon.astro",
+        "ScrollProgress.astro": "ScrollProgress.astro",
+        "ThemeOrb.astro": "ThemeOrb.astro",
+        "ThemeTransition.astro": "ThemeTransition.astro",
+        "Toast.astro": "Toast.astro",
+        "backgrounds/Galaxy/Galaxy.css": "backgrounds/Galaxy/Galaxy.css",
+        "backgrounds/Galaxy/Galaxy.tsx": "backgrounds/Galaxy/Galaxy.tsx",
+        "backgrounds/Galaxy/GalaxyBackground.tsx": "backgrounds/Galaxy/GalaxyBackground.tsx",
+        "backgrounds/GradientWaves/GradientWaves.css": "backgrounds/GradientWaves/GradientWaves.css",
+        "backgrounds/GradientWaves/GradientWaves.tsx": "backgrounds/GradientWaves/GradientWaves.tsx",
+        "backgrounds/GradientWaves/SeaWaves.tsx": "backgrounds/GradientWaves/SeaWaves.tsx",
+        "backgrounds/SideRays/DawnRays.tsx": "backgrounds/SideRays/DawnRays.tsx",
+        "backgrounds/SideRays/SideRays.css": "backgrounds/SideRays/SideRays.css",
+        "backgrounds/SideRays/SideRays.tsx": "backgrounds/SideRays/SideRays.tsx",
+        "chroma/ChromaGrid.css": "chroma/ChromaGrid.css",
+        "chroma/ChromaGrid.tsx": "chroma/ChromaGrid.tsx",
+        "orb/CrystalizedBall/CrystalizedBall.css": "orb/CrystalizedBall/CrystalizedBall.css",
+        "orb/CrystalizedBall/CrystalizedBall.tsx": "orb/CrystalizedBall/CrystalizedBall.tsx",
+        "orb/SeaCrystalOrb.tsx": "orb/SeaCrystalOrb.tsx"
+      }
     },
     "zsplayer": {
       "path": "vendor/zsplayer-0.1.0.tgz",
@@ -53,7 +116,32 @@
     "haruya": {
       "path": "Blog/haruya",
       "type": "theme",
-      "components": "src/components"
+      "components": "src/components",
+      "content": [
+        "post",
+        "album"
+      ],
+      "tools": [
+        "sync-photo-index.mjs"
+      ],
+      "postLinkPattern": "/post/{id}/",
+      "componentMap": {
+        "Icon.astro": "Icon.astro"
+      }
+    },
+    "flysea": {
+      "path": "Blog/flysea",
+      "type": "theme",
+      "components": "src/components",
+      "content": [],
+      "toolDirectories": [],
+      "componentMap": {
+        "SmoothScroll.astro": "SmoothScroll.astro"
+      },
+      "astroConfig": "astro.theme.config.mjs"
     }
+  },
+  "io": {
+    "directory": "io-theme"
   }
 }

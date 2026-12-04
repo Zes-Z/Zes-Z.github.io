@@ -1,9 +1,9 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import TableOfContents from '../../../components/TableOfContents.astro';
-import AdjacentNav from '../../../components/AdjacentNav.astro';
+import TableOfContents from "@components/TableOfContents.astro";
+import AdjacentNav from "@components/AdjacentNav.astro";
 import { getCollection } from 'astro:content';
-import { postSourcePath, resolvePostLink as resolveContentLink } from '../../../../../../scripts/content/paths.ts';
+import { postSourcePath, resolvePostLink as resolveContentLink } from "@tools/content/resolve-content-paths.ts";
 import { siteConfig } from '../../../../SiteConfig';
 import type { Language } from '../../../types';
 import { getPublishedPosts, slugOf } from '../../../utils/posts';

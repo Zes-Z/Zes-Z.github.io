@@ -1,0 +1,72 @@
+---
+import { siteConfig } from "@theme-root/SiteConfig";
+import { t } from "@theme/i18n";
+import { withBase } from "@theme/utils/paths";
+import type { Lang } from "@theme/types";
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const tagline = siteConfig.site.tagline[lang];
+const mottoLines = siteConfig.hero.motto;
+const cv = siteConfig.identity.socials.find((social) => social.icon === 'cv');
+const resume = cv?.href ? withBase(cv.href) : undefined;
+const email = siteConfig.identity.email;
+const github = siteConfig.identity.socials.find((s) => s.icon === 'github');
+const status = siteConfig.identity.status[lang];
+const location = siteConfig.identity.location[lang];
+const timezone = siteConfig.identity.timezone;
+
+---
+
+<section id="tide" class="hero" data-section aria-labelledby="hero-title">
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <div class="hero-eyebrow eyebrow">AITAI / 会いたい</div>
+      <h1 class="sr-only">{siteConfig.site.title} · {siteConfig.site.titleJa}</h1>
+      <p class="hero-tagline">{tagline}</p>
+
+      <a
+        class="hero-motto"
+        href={withBase(`/${lang}/welcome-site/`)}
+        aria-label={`打开欢迎页：${mottoLines.join(' / ')}`}
+        data-typewriter
+        data-lines={JSON.stringify(mottoLines)}
+      >
+        <span class="sr-only">{mottoLines[0]}</span>
+        <span aria-hidden="true" data-typewriter-text>{mottoLines[0]}</span>
+        <span class="caret" aria-hidden="true"></span>
+      </a>
+
+      <div class="hero-actions">
+        {resume && <a class="btn btn-primary" href={resume} download>
+          {t('hero.downloadCv', lang)}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M12 4v11m0 0l-4-4m4 4l4-4M5 19h14" /></svg>
+        </a>}
+        <a class="btn" href={'mailto:' + email}>
+          {t('hero.email', lang)}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M4 6h16v12H4z" /><path d="M4 7l8 6 8-6" /></svg>
+        </a>
+        {github && (
+          <a class="btn" href={github.href} target="_blank" rel="noreferrer">
+            {t('hero.github', lang)}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" /></svg>
+          </a>
+        )}
+      </div>
+
+      <div class="hero-meta">
+        <span><i aria-hidden="true"></i>{status}</span>
+        <span>{location}</span>
+        <span>{timezone.replace('_', ' ')}</span>
+      </div>
+    </div>
+
+  </div>
+
+  <a class="hero-scroll" href="#content">
+    <span class="scroll-line" aria-hidden="true"></span>
+    {siteConfig.theme.order.map((theme) => (
+      <span class="hero-scroll-label" data-scroll-theme={theme}>{t(`hero.scroll.${theme}`, lang)}</span>
+    ))}
+  </a>
+</section>

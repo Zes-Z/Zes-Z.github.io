@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve, extname } from 'node:path';
 import { readdirSync } from 'node:fs';
-import { runProcess } from './process.mjs';
+import { runProcess } from './run-command.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.resolve('zsplayer'))), '..');
 const sources = directory => readdirSync(directory, { withFileTypes: true }).flatMap(entry => {

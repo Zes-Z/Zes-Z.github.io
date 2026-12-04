@@ -12,27 +12,33 @@
     "node": ">=24"
   },
   "scripts": {
-    "postinstall": "node scripts/theme.mjs record-dependencies",
-    "scan": "node scripts/theme.mjs scan",
-    "prepare:themes": "node scripts/theme.mjs prepare",
-    "theme": "node scripts/theme.mjs switch",
-    "status": "node scripts/theme.mjs status",
-    "verify": "node scripts/theme.mjs verify",
-    "dev": "node scripts/theme.mjs dev",
-    "build": "node scripts/theme.mjs build",
-    "preview": "node scripts/theme.mjs preview",
-    "check": "node scripts/theme.mjs check",
-    "test": "node --test scripts/theme.test.mjs scripts/content.test.mjs scripts/process.test.mjs",
-    "Zes4U": "node scripts/theme.mjs use 'Zes4U'",
-    "Aitai": "node scripts/theme.mjs use 'Aitai'",
-    "haruya": "node scripts/theme.mjs use 'haruya'",
-    "check:player": "node scripts/check-player.mjs"
+    "postinstall": "node scripts/manage-themes.mjs record-dependencies",
+    "scan": "node scripts/manage-themes.mjs scan",
+    "prepare:themes": "node scripts/manage-themes.mjs prepare",
+    "theme": "node scripts/manage-themes.mjs switch",
+    "status": "node scripts/manage-themes.mjs status",
+    "verify": "node scripts/manage-themes.mjs verify",
+    "dev": "node scripts/manage-themes.mjs dev",
+    "build": "node scripts/manage-themes.mjs build",
+    "preview": "node scripts/manage-themes.mjs preview",
+    "check": "node scripts/manage-themes.mjs check",
+    "test": "node --test scripts/*.test.mjs",
+    "Zes4U": "node scripts/manage-themes.mjs use 'Zes4U'",
+    "Aitai": "node scripts/manage-themes.mjs use 'Aitai'",
+    "haruya": "node scripts/manage-themes.mjs use 'haruya'",
+    "check:player": "node scripts/check-player.mjs",
+    "flysea": "node scripts/manage-themes.mjs use 'flysea'"
   },
   "dependencies": {
     "gray-matter": "^4.0.3",
-    "zsplayer": "file:vendor/zsplayer-0.1.0.tgz"
+    "zsplayer": "file:vendor/zsplayer-0.1.0.tgz",
+    "exifr": "^7.1.3",
+    "sharp": "^0.35.3"
   },
   "devDependencies": {
-    "astro": "7.4.14"
+    "astro": "7.4.14",
+    "prompts": "^2.4.2",
+    "yaml": "2.9.1",
+    "typescript": "5.9.3"
   }
 }

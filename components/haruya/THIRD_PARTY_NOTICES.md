@@ -1,1 +1,0 @@
-../../Blog/haruya/THIRD_PARTY_NOTICES.md

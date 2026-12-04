@@ -1,15 +1,135 @@
 {
   "extends": "astro/tsconfigs/strict",
-  "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist"],
+  "include": [
+    ".astro/types.d.ts",
+    "**/*",
+    "../../components/AdjacentNav.astro",
+    "../../components/ArchivePanel.astro",
+    "../../components/CategoryPills.astro",
+    "../../components/Header.astro",
+    "../../components/Hero.astro",
+    "../../components/HomePage.astro",
+    "../../components/LanguagePicker.astro",
+    "../../components/PinnedGrid.astro",
+    "../../components/ProgressiveImages.astro",
+    "../../components/SearchPalette.astro",
+    "../../components/SmoothScroll.astro",
+    "../../components/TableOfContents.astro",
+    "../../components/ThemeToggle.astro",
+    "../../components/ZsPlayer.astro"
+  ],
+  "exclude": [
+    "dist"
+  ],
   "compilerOptions": {
-    // "baseUrl": ".",
     "resolveJsonModule": true,
     "paths": {
-      "@/*": ["./src/*"]
-      // "@/*": ["src/*"]
+      "@/*": [
+        "./src/*"
+      ],
+      "lenis": [
+        "../../node_modules/.pnpm/lenis@1.3.27_react@19.3.1/node_modules/lenis/dist/lenis.d.ts"
+      ],
+      "@components/AdjacentNav.astro": [
+        "../../components/AdjacentNav.astro"
+      ],
+      "@components/AdjacentNav": [
+        "../../components/AdjacentNav.astro"
+      ],
+      "@components/ArchivePanel.astro": [
+        "../../components/ArchivePanel.astro"
+      ],
+      "@components/ArchivePanel": [
+        "../../components/ArchivePanel.astro"
+      ],
+      "@components/CategoryPills.astro": [
+        "../../components/CategoryPills.astro"
+      ],
+      "@components/CategoryPills": [
+        "../../components/CategoryPills.astro"
+      ],
+      "@components/Header.astro": [
+        "../../components/Header.astro"
+      ],
+      "@components/Header": [
+        "../../components/Header.astro"
+      ],
+      "@components/Hero.astro": [
+        "../../components/Hero.astro"
+      ],
+      "@components/Hero": [
+        "../../components/Hero.astro"
+      ],
+      "@components/HomePage.astro": [
+        "../../components/HomePage.astro"
+      ],
+      "@components/HomePage": [
+        "../../components/HomePage.astro"
+      ],
+      "@components/LanguagePicker.astro": [
+        "../../components/LanguagePicker.astro"
+      ],
+      "@components/LanguagePicker": [
+        "../../components/LanguagePicker.astro"
+      ],
+      "@components/PinnedGrid.astro": [
+        "../../components/PinnedGrid.astro"
+      ],
+      "@components/PinnedGrid": [
+        "../../components/PinnedGrid.astro"
+      ],
+      "@components/ProgressiveImages.astro": [
+        "../../components/ProgressiveImages.astro"
+      ],
+      "@components/ProgressiveImages": [
+        "../../components/ProgressiveImages.astro"
+      ],
+      "@components/SearchPalette.astro": [
+        "../../components/SearchPalette.astro"
+      ],
+      "@components/SearchPalette": [
+        "../../components/SearchPalette.astro"
+      ],
+      "@components/SmoothScroll.astro": [
+        "../../components/SmoothScroll.astro"
+      ],
+      "@components/SmoothScroll": [
+        "../../components/SmoothScroll.astro"
+      ],
+      "@components/TableOfContents.astro": [
+        "../../components/TableOfContents.astro"
+      ],
+      "@components/TableOfContents": [
+        "../../components/TableOfContents.astro"
+      ],
+      "@components/ThemeToggle.astro": [
+        "../../components/ThemeToggle.astro"
+      ],
+      "@components/ThemeToggle": [
+        "../../components/ThemeToggle.astro"
+      ],
+      "@components/ZsPlayer.astro": [
+        "../../components/ZsPlayer.astro"
+      ],
+      "@components/ZsPlayer": [
+        "../../components/ZsPlayer.astro"
+      ],
+      "@components/*": [
+        "../../components/*"
+      ],
+      "@theme/*": [
+        "./src/*"
+      ],
+      "@theme-root/*": [
+        "./*"
+      ],
+      "@content/*": [
+        "../../content/*"
+      ],
+      "@tools/*": [
+        "../../scripts/*"
+      ]
     }
-  }
+  },
+  "compileOnSave": false
 }
-
-      

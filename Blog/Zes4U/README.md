@@ -331,7 +331,7 @@ Astro 7 · TypeScript · Tailwind CSS 4 · @astrojs/rss · unified(remark-gfm / 
 - `src/utils/markdown.ts` — unified 渲染管线(指令、代码块工具栏、KaTeX、Shiki 双主题、TOC 收集)
 - `src/components/ArchivePanel.astro` — 归档页筛选与瀑布流
 - `src/pages/[lang]/album/[...path].astro` — 相册子页面路由;URL 结构仍包含分类、作品集和照片路径
-- `cli/new.ts` — `pnpm newpost` 和 `pnpm newport` 共用的交互式内容创建入口
+- `scripts/create-content.ts`（工作区根目录）— `pnpm newpost` 和 `pnpm newport` 共用的交互式内容创建入口
 
 ## 关于 `pubDate` 的注意事项
 

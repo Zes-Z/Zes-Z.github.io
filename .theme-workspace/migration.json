@@ -4573,6 +4573,516 @@
       "source": "Blog/Zes4U/public/wallpaper/IMG_2440.JPG",
       "bytes": 6844703,
       "sha256": "d617d844db455c8ad2f0cf48fbe5be17ae1a3da8d3954f1ecb84e6b1e65eec85"
+    },
+    {
+      "action": "moved",
+      "project": "flysea",
+      "kind": "components",
+      "source": "flysea/src/components/SmoothScroll.astro",
+      "target": "components/flysea/src/components/SmoothScroll.astro",
+      "bytes": 1532,
+      "sha256": "0efdea9d13f2e15fc0b1401f746c9b16252fe08afd4c57a325d83eac60b8b042"
+    },
+    {
+      "action": "archived-workflows",
+      "project": "flysea",
+      "source": "flysea/.github/workflows",
+      "preserved": ".theme-workspace/original-workflows/flysea"
+    },
+    {
+      "action": "archived-git",
+      "project": "flysea",
+      "source": "flysea/.git",
+      "preserved": ".theme-workspace/git-backups/flysea"
+    },
+    {
+      "action": "hardlinked",
+      "kind": "components",
+      "source": "components/flysea/src/components/SmoothScroll.astro",
+      "target": "components/Zes4U/src/components/SmoothScroll.astro",
+      "bytes": 1532
+    },
+    {
+      "action": "detached-unused-content",
+      "project": "flysea",
+      "source": "flysea/src/content"
+    },
+    {
+      "action": "removed-content-mount",
+      "project": "Zes4U",
+      "source": "Blog/Zes4U/src/content"
+    },
+    {
+      "action": "component-shared",
+      "project": "Zes4U",
+      "kind": "components",
+      "source": "components/Zes4U/src/components/AdjacentNav.astro",
+      "target": "components/AdjacentNav.astro",
+      "bytes": 13018,
+      "sha256": "fdcc877ab71ceb913606ed7736ca27b515db098d7b0d55e547eb9779d1f54812"
+    },
+    {
+      "action": "component-shared",
+      "project": "Zes4U",
+      "kind": "components",
+      "source": "components/Zes4U/src/components/ArchivePanel.astro",
+      "target": "components/ArchivePanel.astro",
+      "bytes": 19823,
+      "sha256": "e6dab1b2f7fc5bbf8ef3e339219612f076aa19cc0b4886adfc79e0a0bc3fce19"
+    },
+    {
+      "action": "component-shared",
+      "project": "Zes4U",
+      "kind": "components",
+      "source": "components/Zes4U/src/components/CategoryPills.astro",
+      "target": "components/CategoryPills.astro",
+      "bytes": 2034,
+      "sha256": "8808848f17cb4bbcc2092e2ae9bc249ecba74873b0bbfe3d08477cca1aa38850"
+    },
+    {
+      "action": "component-shared",
+      "project": "Zes4U",
+      "kind": "components",
+      "source": "components/Zes4U/src/components/Header.astro",
+      "target": "components/Header.astro",
+      "bytes": 20890,
+      "sha256": "9d712cab7c34676b834257dbc43516f3e9477defa98e583392b7280737f57980"
+    },
+    {
+      "action": "component-shared",
+      "project": "Zes4U",
+      "kind": "components",
+      "source": "components/Zes4U/src/components/Hero.astro",
+      "target": "components/Hero.astro",
+      "bytes": 23016,
+      "sha256": "6c7ef3381f46ab70e7ef97eb2daa08ea74de7028c690f4e087dfbf4fd752355d"
+    },
+    {
+      "action": "component-shared",
+      "project": "Zes4U",
+      "kind": "components",
+      "source": "components/Zes4U/src/components/HomePage.astro",
+      "target": "components/HomePage.astro",
+      "bytes": 2924,
+      "sha256": "83ec513f1343d1483712b2e34ad48fdf5a396978db88e8285b53628c75f9cc31"
+    },
+    {
+      "action": "component-shared",
+      "project": "Zes4U",
+      "kind": "components",
+      "source": "components/Zes4U/src/components/LanguagePicker.astro",
+      "target": "components/LanguagePicker.astro",
+      "bytes": 2365,
+      "sha256": "1a5707fbe1d54cd4052f5b172cc1d4930e1c4b5d7414a31bcb91ea7e05039d8c"
+    },
+    {
+      "action": "component-shared",
+      "project": "Zes4U",
+      "kind": "components",
+      "source": "components/Zes4U/src/components/PinnedGrid.astro",
+      "target": "components/PinnedGrid.astro",
+      "bytes": 11148,
+      "sha256": "7a8e83cd90fd3fb31e4772fc09627a775044830200de005b33c195d140a59d7c"
+    },
+    {
+      "action": "component-shared",
+      "project": "Zes4U",
+      "kind": "components",
+      "source": "components/Zes4U/src/components/ProgressiveImages.astro",
+      "target": "components/ProgressiveImages.astro",
+      "bytes": 4622,
+      "sha256": "f8f1425677f287d95ab5ac7abdce27b790491f770beadb0d4b43297c3367f6ad"
+    },
+    {
+      "action": "component-shared",
+      "project": "Zes4U",
+      "kind": "components",
+      "source": "components/Zes4U/src/components/SearchPalette.astro",
+      "target": "components/SearchPalette.astro",
+      "bytes": 15172,
+      "sha256": "929bd482b46ca7c2c7710ca0ede8bef1175a03cd6891c890ae23cd543f6fc8e9"
+    },
+    {
+      "action": "component-shared",
+      "project": "Zes4U",
+      "kind": "components",
+      "source": "components/Zes4U/src/components/SmoothScroll.astro",
+      "target": "components/SmoothScroll.astro",
+      "bytes": 1532,
+      "sha256": "0efdea9d13f2e15fc0b1401f746c9b16252fe08afd4c57a325d83eac60b8b042"
+    },
+    {
+      "action": "component-shared",
+      "project": "Zes4U",
+      "kind": "components",
+      "source": "components/Zes4U/src/components/TableOfContents.astro",
+      "target": "components/TableOfContents.astro",
+      "bytes": 4607,
+      "sha256": "127e60e6c809522f5c0fcc1d25686ba930a241f9e64b7147860741d540280f55"
+    },
+    {
+      "action": "component-shared",
+      "project": "Zes4U",
+      "kind": "components",
+      "source": "components/Zes4U/src/components/ThemeToggle.astro",
+      "target": "components/ThemeToggle.astro",
+      "bytes": 4162,
+      "sha256": "c641d36590be8ce8fcaaa48fe749968f5cef7c6cbb05c65a8d42913d63a841c3"
+    },
+    {
+      "action": "component-shared",
+      "project": "Zes4U",
+      "kind": "components",
+      "source": "components/Zes4U/src/components/ZsPlayer.astro",
+      "target": "components/ZsPlayer.astro",
+      "bytes": 1288,
+      "sha256": "89eae25d1a25b2c82ce27979200b98df5bac52dc45bf0ec1c20ca08ad30fb678"
+    },
+    {
+      "action": "removed-content-mount",
+      "project": "Aitai",
+      "source": "Blog/Aitai/src/content"
+    },
+    {
+      "action": "component-shared",
+      "project": "Aitai",
+      "kind": "components",
+      "source": "components/Aitai/src/components/AvatarDock.astro",
+      "target": "components/AvatarDock.astro",
+      "bytes": 3042,
+      "sha256": "d9a0e7eabac727036af6472603e00cea76f4fb715f624d434672dda0c5d0c803"
+    },
+    {
+      "action": "component-shared",
+      "project": "Aitai",
+      "kind": "components",
+      "source": "components/Aitai/src/components/BaseHead.astro",
+      "target": "components/BaseHead.astro",
+      "bytes": 3033,
+      "sha256": "66dfb24ca96ff03eedf6cd37e07b77d75f727b94ae881aae72d17e95fc6a8230"
+    },
+    {
+      "action": "component-shared",
+      "project": "Aitai",
+      "kind": "components",
+      "source": "components/Aitai/src/components/ContentFlow.astro",
+      "target": "components/ContentFlow.astro",
+      "bytes": 32531,
+      "sha256": "babcf1330a371f6a1ac371ce1cc046c5a0f2d5910b176e0fac73ce59f777c0fa"
+    },
+    {
+      "action": "component-shared",
+      "project": "Aitai",
+      "kind": "components",
+      "source": "components/Aitai/src/components/Harbor.astro",
+      "target": "components/Harbor.astro",
+      "bytes": 2816,
+      "sha256": "1d2ab8df4ebb14af74e9ec866fb4ffc31b2003071a031aab056c0e79f08b58cf"
+    },
+    {
+      "action": "component-shared",
+      "project": "Aitai",
+      "kind": "components",
+      "source": "components/Aitai/src/components/Hero.astro",
+      "target": "components/Hero.Aitai.astro",
+      "bytes": 2855,
+      "sha256": "f640fcdee7684725d61283a0b2a812ca173668c48894c5be8caa4ba900fe5792"
+    },
+    {
+      "action": "component-shared",
+      "project": "Aitai",
+      "kind": "components",
+      "source": "components/Aitai/src/components/OrbArt.astro",
+      "target": "components/OrbArt.astro",
+      "bytes": 551,
+      "sha256": "7d5ae5a3b97740b13829e883132e019cb09096f76b65e5da77e840edfb9f7915"
+    },
+    {
+      "action": "component-shared",
+      "project": "Aitai",
+      "kind": "components",
+      "source": "components/Aitai/src/components/PageTransition.astro",
+      "target": "components/PageTransition.astro",
+      "bytes": 185,
+      "sha256": "e84f1e5383214961d352eee7ad57bd7091f6b4ed7cbe3d559e30a516a5a1e301"
+    },
+    {
+      "action": "component-shared",
+      "project": "Aitai",
+      "kind": "components",
+      "source": "components/Aitai/src/components/QuickLinkIcon.astro",
+      "target": "components/QuickLinkIcon.astro",
+      "bytes": 2236,
+      "sha256": "68c4de709805d7ce561afd22cbbbdf402b0196eb9d8b4e28ac5b55a64af357cb"
+    },
+    {
+      "action": "component-shared",
+      "project": "Aitai",
+      "kind": "components",
+      "source": "components/Aitai/src/components/ScrollProgress.astro",
+      "target": "components/ScrollProgress.astro",
+      "bytes": 82,
+      "sha256": "12021ae5e66983f0c2fdd13ad46a0d32c12b95408b28123b2ab37224e3045405"
+    },
+    {
+      "action": "component-shared",
+      "project": "Aitai",
+      "kind": "components",
+      "source": "components/Aitai/src/components/ThemeOrb.astro",
+      "target": "components/ThemeOrb.astro",
+      "bytes": 1530,
+      "sha256": "2338aae05520f50e1331cf2dedab7cd93a27f7e0e3a68157ee157897672ea32f"
+    },
+    {
+      "action": "component-shared",
+      "project": "Aitai",
+      "kind": "components",
+      "source": "components/Aitai/src/components/ThemeTransition.astro",
+      "target": "components/ThemeTransition.astro",
+      "bytes": 78,
+      "sha256": "92b0e87d85de99fe456c219d52af3c134de117799ca6fccf695576f79238b064"
+    },
+    {
+      "action": "component-shared",
+      "project": "Aitai",
+      "kind": "components",
+      "source": "components/Aitai/src/components/Toast.astro",
+      "target": "components/Toast.astro",
+      "bytes": 70,
+      "sha256": "3eb787b28a7497e62d975b1512ef77ac3593278c016437416c4615714a25eade"
+    },
+    {
+      "action": "component-shared",
+      "project": "Aitai",
+      "kind": "components",
+      "source": "components/Aitai/src/components/backgrounds/Galaxy/Galaxy.css",
+      "target": "components/backgrounds/Galaxy/Galaxy.css",
+      "bytes": 198,
+      "sha256": "cf044acbe4e8ab9a315b972ef4d52dc4b7f2817970d2d90aef709267e3176d69"
+    },
+    {
+      "action": "component-shared",
+      "project": "Aitai",
+      "kind": "components",
+      "source": "components/Aitai/src/components/backgrounds/Galaxy/Galaxy.tsx",
+      "target": "components/backgrounds/Galaxy/Galaxy.tsx",
+      "bytes": 22779,
+      "sha256": "bc32caf81e66bc0e6c28d55a7ff4a5640cd9334892a3a78e453b9714c7440100"
+    },
+    {
+      "action": "component-shared",
+      "project": "Aitai",
+      "kind": "components",
+      "source": "components/Aitai/src/components/backgrounds/Galaxy/GalaxyBackground.tsx",
+      "target": "components/backgrounds/Galaxy/GalaxyBackground.tsx",
+      "bytes": 1113,
+      "sha256": "a60c1fbd396d00d49287be1615f37c475599c86a897d068ffaa0ac0d08421196"
+    },
+    {
+      "action": "component-shared",
+      "project": "Aitai",
+      "kind": "components",
+      "source": "components/Aitai/src/components/backgrounds/GradientWaves/GradientWaves.css",
+      "target": "components/backgrounds/GradientWaves/GradientWaves.css",
+      "bytes": 214,
+      "sha256": "db968dba0908542ea437f47b274507c4db643801aaee900bad24fc62d6bb3aed"
+    },
+    {
+      "action": "component-shared",
+      "project": "Aitai",
+      "kind": "components",
+      "source": "components/Aitai/src/components/backgrounds/GradientWaves/GradientWaves.tsx",
+      "target": "components/backgrounds/GradientWaves/GradientWaves.tsx",
+      "bytes": 22593,
+      "sha256": "27316eb619b996085f45b5b053a854c8c599fcd40d7d541dc3a0c3da9486e3b4"
+    },
+    {
+      "action": "component-shared",
+      "project": "Aitai",
+      "kind": "components",
+      "source": "components/Aitai/src/components/backgrounds/GradientWaves/SeaWaves.tsx",
+      "target": "components/backgrounds/GradientWaves/SeaWaves.tsx",
+      "bytes": 1053,
+      "sha256": "636536343050a439f7db7b7a96bc85670c25c3df991104d1a583cf9a8a5f2b4e"
+    },
+    {
+      "action": "component-shared",
+      "project": "Aitai",
+      "kind": "components",
+      "source": "components/Aitai/src/components/backgrounds/SideRays/DawnRays.tsx",
+      "target": "components/backgrounds/SideRays/DawnRays.tsx",
+      "bytes": 1861,
+      "sha256": "fe4dde9fc013ed055dac0cdeb99e9336fe6f7ae754f7e860abe44f7fdefa63a8"
+    },
+    {
+      "action": "component-shared",
+      "project": "Aitai",
+      "kind": "components",
+      "source": "components/Aitai/src/components/backgrounds/SideRays/SideRays.css",
+      "target": "components/backgrounds/SideRays/SideRays.css",
+      "bytes": 219,
+      "sha256": "a5db4e2cb32d4b27841b1fb585e8d546767d2632ca97864f077d960c3982c3eb"
+    },
+    {
+      "action": "component-shared",
+      "project": "Aitai",
+      "kind": "components",
+      "source": "components/Aitai/src/components/backgrounds/SideRays/SideRays.tsx",
+      "target": "components/backgrounds/SideRays/SideRays.tsx",
+      "bytes": 18074,
+      "sha256": "0fda6e37fb7a3839fa3b37573edfba0fd8a0499a943e3637b3a5cf5b6419386f"
+    },
+    {
+      "action": "component-shared",
+      "project": "Aitai",
+      "kind": "components",
+      "source": "components/Aitai/src/components/chroma/ChromaGrid.css",
+      "target": "components/chroma/ChromaGrid.css",
+      "bytes": 6098,
+      "sha256": "e5a1f0b74c2f0055069694ef60e3f76829b230f89f56188daa34b203d18393e3"
+    },
+    {
+      "action": "component-shared",
+      "project": "Aitai",
+      "kind": "components",
+      "source": "components/Aitai/src/components/chroma/ChromaGrid.tsx",
+      "target": "components/chroma/ChromaGrid.tsx",
+      "bytes": 13103,
+      "sha256": "deb57b5304f77af24749425314a19d6e1f8695477025a54e72f29787bc318b1d"
+    },
+    {
+      "action": "component-shared",
+      "project": "Aitai",
+      "kind": "components",
+      "source": "components/Aitai/src/components/folder/Folder.css",
+      "target": "components/folder/Folder.css",
+      "bytes": 8326,
+      "sha256": "74a8f213ad51cb946ffa66c48b9c157ad96f9e6e8a8ae78dc9b0056576fc44d6"
+    },
+    {
+      "action": "component-shared",
+      "project": "Aitai",
+      "kind": "components",
+      "source": "components/Aitai/src/components/folder/Folder.tsx",
+      "target": "components/folder/Folder.tsx",
+      "bytes": 78334,
+      "sha256": "cf901a74e8148cedeff22c1ab248e791af951491773e622b48f204f0764231d7"
+    },
+    {
+      "action": "component-shared",
+      "project": "Aitai",
+      "kind": "components",
+      "source": "components/Aitai/src/components/folder/FolderGateway.tsx",
+      "target": "components/folder/FolderGateway.tsx",
+      "bytes": 3027,
+      "sha256": "8ad7fb73b06a61b0463f4af1cf9affc6a1c4bd86a9cd087798e4c3a65112336f"
+    },
+    {
+      "action": "component-shared",
+      "project": "Aitai",
+      "kind": "components",
+      "source": "components/Aitai/src/components/orb/CrystalizedBall/CrystalizedBall.css",
+      "target": "components/orb/CrystalizedBall/CrystalizedBall.css",
+      "bytes": 95,
+      "sha256": "563ba3baa1b4e155c3345138ff2f2b80f2ccd2540edc850a9c6977f73fbe6b56"
+    },
+    {
+      "action": "component-shared",
+      "project": "Aitai",
+      "kind": "components",
+      "source": "components/Aitai/src/components/orb/CrystalizedBall/CrystalizedBall.tsx",
+      "target": "components/orb/CrystalizedBall/CrystalizedBall.tsx",
+      "bytes": 49762,
+      "sha256": "3b7a8af63a04512612f38af5464dae1897e31f1d33291bde3348c400cd1556e3"
+    },
+    {
+      "action": "component-shared",
+      "project": "Aitai",
+      "kind": "components",
+      "source": "components/Aitai/src/components/orb/SeaCrystalOrb.tsx",
+      "target": "components/orb/SeaCrystalOrb.tsx",
+      "bytes": 1114,
+      "sha256": "f588ea093d4eef005f247717c8f87f92c5a722e009d0ff85bfede89372714ac5"
+    },
+    {
+      "action": "removed-content-mount",
+      "project": "haruya",
+      "source": "Blog/haruya/src/content"
+    },
+    {
+      "action": "component-shared",
+      "project": "haruya",
+      "kind": "components",
+      "source": "components/haruya/src/components/Icon.astro",
+      "target": "components/Icon.astro",
+      "bytes": 6430,
+      "sha256": "1f7b2e952bccb03b2ef151bd88e0eb472980e867e5bc3f71facd45462d8c4daf"
+    },
+    {
+      "action": "component-reused",
+      "project": "flysea",
+      "kind": "components",
+      "source": "components/flysea/src/components/SmoothScroll.astro",
+      "target": "components/SmoothScroll.astro",
+      "bytes": 1532,
+      "sha256": "0efdea9d13f2e15fc0b1401f746c9b16252fe08afd4c57a325d83eac60b8b042"
+    },
+    {
+      "action": "removed-unused-component",
+      "kind": "components",
+      "source": "components/folder/Folder.css",
+      "owners": [
+        {
+          "project": "Aitai",
+          "logical": "folder/Folder.css",
+          "originalSource": "Aitai/src/components/folder/Folder.css"
+        }
+      ],
+      "bytes": 8326,
+      "sha256": "74a8f213ad51cb946ffa66c48b9c157ad96f9e6e8a8ae78dc9b0056576fc44d6",
+      "reason": "No import path from any registered theme page or Astro configuration; only referenced inside the unused Folder group.",
+      "at": "2026-12-04T03:35:27.734620+00:00",
+      "project": "Aitai",
+      "logical": "folder/Folder.css",
+      "originalSource": "Aitai/src/components/folder/Folder.css"
+    },
+    {
+      "action": "removed-unused-component",
+      "kind": "components",
+      "source": "components/folder/Folder.tsx",
+      "owners": [
+        {
+          "project": "Aitai",
+          "logical": "folder/Folder.tsx",
+          "originalSource": "Aitai/src/components/folder/Folder.tsx"
+        }
+      ],
+      "bytes": 78351,
+      "sha256": "cf901a74e8148cedeff22c1ab248e791af951491773e622b48f204f0764231d7",
+      "reason": "No import path from any registered theme page or Astro configuration; only referenced inside the unused Folder group.",
+      "at": "2026-12-04T03:35:27.734620+00:00",
+      "project": "Aitai",
+      "logical": "folder/Folder.tsx",
+      "originalSource": "Aitai/src/components/folder/Folder.tsx"
+    },
+    {
+      "action": "removed-unused-component",
+      "kind": "components",
+      "source": "components/folder/FolderGateway.tsx",
+      "owners": [
+        {
+          "project": "Aitai",
+          "logical": "folder/FolderGateway.tsx",
+          "originalSource": "Aitai/src/components/folder/FolderGateway.tsx"
+        }
+      ],
+      "bytes": 3044,
+      "sha256": "8ad7fb73b06a61b0463f4af1cf9affc6a1c4bd86a9cd087798e4c3a65112336f",
+      "reason": "No import path from any registered theme page or Astro configuration; only referenced inside the unused Folder group.",
+      "at": "2026-12-04T03:35:27.734620+00:00",
+      "project": "Aitai",
+      "logical": "folder/FolderGateway.tsx",
+      "originalSource": "Aitai/src/components/folder/FolderGateway.tsx"
     }
   ]
 }

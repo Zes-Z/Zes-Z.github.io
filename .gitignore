@@ -9,3 +9,7 @@ dist/
 .DS_Store
 .theme-workspace/dependencies.json
 .theme-workspace/last-build.json
+io-theme/*
+!io-theme/.gitkeep
+exports/
+.theme-workspace/import-*/

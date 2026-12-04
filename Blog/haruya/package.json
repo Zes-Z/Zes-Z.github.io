@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "sync:photos": "node scripts/sync-photometa.mjs",
+    "sync:photos": "node ../../scripts/sync-photo-index.mjs --theme haruya",
     "predev": "pnpm sync:photos",
     "dev": "astro dev --host 0.0.0.0",
     "prebuild": "pnpm sync:photos",

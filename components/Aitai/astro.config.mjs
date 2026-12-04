@@ -1,1 +1,0 @@
-../../Blog/Aitai/astro.config.mjs

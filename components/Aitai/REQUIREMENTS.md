@@ -1,1 +1,0 @@
-../../Blog/Aitai/REQUIREMENTS.md

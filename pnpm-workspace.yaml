@@ -1,16 +1,16 @@
-# Generated from blog.config.json by scripts/theme.mjs
+# Generated from blog.config.json by scripts/manage-themes.mjs
 packages:
   - "./Blog/Zes4U"
   - "./Blog/Aitai"
   - "./Blog/haruya"
+  - "./Blog/flysea"
 
-storeDir: ".pnpm-store"
 registry: "https://registry.npmmirror.com"
 sharedWorkspaceLockfile: true
 enablePrePostScripts: true
 allowBuilds:
-  esbuild: true
-  sharp: true
+  "esbuild": true
+  "sharp": true
 minimumReleaseAgeExclude:
   - '@astrojs/runtime@0.1.2'
   - 'astro@7.4.13'

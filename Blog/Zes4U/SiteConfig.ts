@@ -1,4 +1,4 @@
-import friendsData from './src/content/friends.json';
+import friendsData from "@content/friends.json";
 import type { Language, LocalizedText, FriendGroup } from './src/types';
 
 /**

@@ -1,1 +1,1 @@
-export { zestLoader } from "../../../../scripts/content/loader.ts";
+export { zestLoader } from "@tools/content/load-content.ts";

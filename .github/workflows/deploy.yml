@@ -40,17 +40,19 @@ jobs:
           run_install: false
           cache: true
 
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+        env:
+          PNPM_CONFIG_REGISTRY: https://registry.npmjs.org/
+
       - name: Prepare shared workspace
-        run: node scripts/theme.mjs prepare
+        run: node scripts/manage-themes.mjs prepare
 
       - name: Select requested theme
         if: ${{ inputs.theme != '' }}
         env:
           REQUESTED_THEME: ${{ inputs.theme }}
-        run: node scripts/theme.mjs switch "$REQUESTED_THEME" --no-build
-
-      - name: Install workspace dependencies
-        run: pnpm install --frozen-lockfile
+        run: node scripts/manage-themes.mjs switch "$REQUESTED_THEME" --no-build
 
       - name: Check migration and shared package
         run: |

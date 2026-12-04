@@ -37,7 +37,6 @@ GitHub Pages 地址为 <https://zes-z.github.io/Aitai/>。`astro.config.mjs` 会
 - **交互**：Lenis 平滑滚动、自定义光标、滚动揭示、数字滚动、轨道拖拽、复制邮箱 Toast；浏览器页面滚动条隐藏。
 - **角落长按**：控制球与左上角头像不再依赖 `setPointerCapture`，改用窗口级 `pointerup/pointercancel` + 420ms 指针抬起兜底；鼠标允许 36px 抖动、触控 18px，避免轻微移动取消长按；按钮 `touch-action: none`。
 - **首页 Hero**：标题、副标题、欢迎页引用链接、简历/写信/GitHub 操作及状态与地点信息在宽窄屏幕上居中排列。
-- **Folder 入口**：图片流上方新增三枚 ReactBits Folder（Projects / Posts / Portofio），直接复制源码，`glass` / `#e3ff7a` / `openOn=hover` / `tilt=.3` / `frost=.3` / `tabPosition=left` / `size=1.2`。三枚默认同层（`z-index:1`），打开者置顶（`z-index:20`），间距 `clamp(3rem,8vw,9rem)`。内容源：`content/project` → project Sheet；`content/post` → post Sheet；`content/album/*` → 相册 lightbox。
 - **内容流**：移植 funiki 02 Life in Frames 的 **depth field**——图片按深度散落、滚动穿越、鼠标磁性倾斜、可拖拽；reduced-motion / 无 JS 时回退到 justified 图片墙。Zes4U posts 与 album 按日期混合，无任何标题与提示。album 单图 / 视频点击打开 funiki lightbox 风格查看器；post 点击后用全屏 Sheet 原地渲染主 md + 所有子章节，不跳转页面。缩略图统一生成 **AVIF 质量 90 / 900px**，点击查看器再加载原始 JPG。
 - **主题球**：46px 控制球；单击切换语言（按主题选择 Frame / Curtain / Slices），长按 460ms 按「朝凪 → 海月 → 星空」循环主题；键盘 Space / ↓ 切主题，Enter 切语言。朝凪恢复 CSS 太阳（从 12px 放大到 20px），去掉球内轨道圆圈，太阳沿 7 个关键点的闭合路径绕球心游走；海月直接使用 ReactBits Crystalized Ball（`eclipse` / `#DDEBFA` / 3 strands / 500 particles，按 46px 容器把 size 调到 0.9）；星空是 WebGL 三维光线追踪的黑洞与吸积盘。朝凪是轻量 CSS，海月是 ogl，星空是持久化 WebGL。
 - **Markdown**：`utils/markdown.ts` 从 Zes4U 移植 unified 管线，支持 GFM、KaTeX、directive 特殊块、defList、GitHub alert、Shiki 高亮、代码复制；相关 prose / directive / code-block 样式逐条移植，已移除首字下沉。
@@ -49,13 +48,15 @@ GitHub Pages 地址为 <https://zes-z.github.io/Aitai/>。`astro.config.mjs` 会
 
 ## 结构
 
+当前处于 ZesBlog 工作区：组件实际位于根 `components/`，内容实际位于根 `content/`；下方为导出独立主题时的逻辑结构。`folder/` 已确认无入口调用并清理，`chroma/` 和 `orb/` 继续使用。
+
 ```
 src/
-  components/      AvatarDock, ThemeOrb, Hero, ContentFlow, FolderGateway, Harbor, PageTransition..., folder/ (ReactBits Folder), backgrounds/Galaxy + SideRays + GradientWaves, orb/CrystalizedBall (React + ogl)
+  components/      AvatarDock, ThemeOrb, Hero, ContentFlow, Harbor, PageTransition..., chroma/ (内容卡片网格), backgrounds/Galaxy + SideRays + GradientWaves, orb/CrystalizedBall (React + ogl)
   content/post/           md posts/<slug>/{zh,en,ja}.md + 子章节
   content/project/       项目 md（project Sheet 数据源）
   content/welcome-site/  Zes4U welcome markdown
-  content/album/         相册媒体 + 子文件夹 portfolio（Portofio Folder 数据源）
+  content/album/         相册媒体 + 子文件夹 portfolio（相册内容源）
   content/friends.json   友链数据
   loaders/               zest.ts（post 目录 loader）
   utils/                 markdown.ts（LaTeX/directive/Shiki）、album.ts
