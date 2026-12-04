@@ -1,3 +1,13 @@
+---
+title: "线性变换"
+description:
+date: "2026-11-02"
+category: "Math & Coding"
+tag: []
+image:
+pined: 0
+draft: false
+---
 
 
 ## 线性变换

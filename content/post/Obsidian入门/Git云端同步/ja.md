@@ -1,3 +1,13 @@
+---
+title: "Obsidian Gitでノートを同期する"
+description:
+date: "2026-11-02"
+category: "Math & Coding"
+tag: ["obsidian","introduction"]
+image:
+pined: 0
+draft: false
+---
 ## Obsidian Gitでノートを同期する
 ### 1. GitHubリポジトリを作成する
 まずGitHubにログインします。  

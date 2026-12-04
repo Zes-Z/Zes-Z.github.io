@@ -173,7 +173,7 @@ const preparedPosts = await Promise.all(
           : undefined;
 
       const date = entry.data.pubDate
-        ? entry.data.pubDate.toISOString().slice(0, 10).replaceAll('-', "@components/")
+        ? entry.data.pubDate.toISOString().slice(0, 10).replaceAll('-', ".")
         : '';
 
       let thumb: string | undefined;
@@ -744,7 +744,7 @@ const grids = [
   document.addEventListener('click', (event) => {
     const btn = event.target instanceof Element ? event.target.closest('[data-copy-code]') : null;
     if (!(btn instanceof HTMLButtonElement)) return;
-    const code = btn.closest("@components/.code-block")?.querySelector('pre code');
+    const code = btn.closest(".code-block")?.querySelector('pre code');
     if (!code) return;
     const text = code.textContent ?? '';
     const done = () => {

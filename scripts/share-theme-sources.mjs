@@ -54,7 +54,8 @@ export function rewriteThemeSource(source, { root, themeRoot, componentRoot, fro
     if (cli && value.startsWith('@content/')) return relativeSpecifier(to, resolve(contentRoot, value.slice(9)));
     if (value.startsWith('/src/content/')) return '@content/' + value.slice('/src/content/'.length);
     if (value.startsWith('@content/') || value.startsWith('@components/') || value.startsWith('@theme/') || value.startsWith('@theme-root/') || value.startsWith('@tools/')) return value;
-    const path = value.startsWith('.') ? resolve(dirname(from), value) : resolveAlias(value);
+    if (!moduleLike && !url && ['.', '..', './', '../'].includes(value)) return value;
+    const path = /^(?:\.\.?\/)/.test(value) || value === '.' || value === '..' ? resolve(dirname(from), value) : resolveAlias(value);
     if (!path) return value;
     if (below(componentRoot, path)) return '@components/' + portable(relative(componentRoot, path)) + (value.endsWith('/') ? '/' : '');
     const logicalContent = resolve(themeRoot, 'src/content');

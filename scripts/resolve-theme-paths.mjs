@@ -4,9 +4,16 @@ import { fileURLToPath } from 'node:url';
 
 let root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 while (!existsSync(resolve(root, 'package.json')) && dirname(root) !== root) root = dirname(root);
-const contextFile = resolve(root, '.theme-context.json');
-const context = existsSync(contextFile) ? JSON.parse(readFileSync(contextFile, 'utf8')) : undefined;
-if (context) root = resolve(root, context.workspace);
+let inferredTheme;
+const localRoot = root;
+for (let parent = dirname(root); dirname(parent) !== parent; parent = dirname(parent)) {
+  const file = resolve(parent, 'blog.config.json');
+  if (!existsSync(file)) continue;
+  const candidate = JSON.parse(readFileSync(file, 'utf8'));
+  inferredTheme = Object.keys(candidate.projects).find(id => resolve(parent, candidate.projects[id].path) === localRoot);
+  if (inferredTheme) root = parent;
+  break;
+}
 
 /** Resolve tool inputs in the workspace and in an exported standalone theme. */
 export function resolveThemePaths(argv = process.argv.slice(2)) {
@@ -23,9 +30,9 @@ export function resolveThemePaths(argv = process.argv.slice(2)) {
     return { root, themeRoot: root, contentRoot: resolve(root, 'src/content'), publicDir: resolve(root, 'public'), shared: false, args };
   }
   const config = JSON.parse(readFileSync(configFile, 'utf8'));
-  const id = Object.keys(config.projects).find(id => id.toLowerCase() === (requested || context?.theme || config.activeTheme).toLowerCase());
+  const id = Object.keys(config.projects).find(id => id.toLowerCase() === (requested || inferredTheme || config.activeTheme).toLowerCase());
   const project = config.projects[id];
-  if (project?.type !== 'theme') throw new Error(`未知主题：${requested || context?.theme || config.activeTheme}`);
+  if (project?.type !== 'theme') throw new Error(`未知主题：${requested || inferredTheme || config.activeTheme}`);
   const within = value => {
     const path = resolve(root, value);
     if (isAbsolute(value) || path === root || !path.startsWith(root + sep)) throw new Error(`脚本路径越界：${value}`);

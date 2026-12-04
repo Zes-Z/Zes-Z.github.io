@@ -1,3 +1,13 @@
+---
+title: "节点电压法 (N<B)"
+description:
+date: "2026-11-02"
+category: "Math & Coding"
+tag: ["电路"]
+image:
+pined: 0
+draft: false
+---
 
 
 

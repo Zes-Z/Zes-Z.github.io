@@ -52,7 +52,7 @@ jobs:
         if: ${{ inputs.theme != '' }}
         env:
           REQUESTED_THEME: ${{ inputs.theme }}
-        run: node scripts/manage-themes.mjs switch "$REQUESTED_THEME" --no-build
+        run: pnpm select "$REQUESTED_THEME"
 
       - name: Check migration and shared package
         run: |

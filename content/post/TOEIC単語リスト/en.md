@@ -1,12 +1,11 @@
 ---
-title: TOEIC単語リスト
-pubDate: "2026-04-19"
+title: "TOEIC単語リスト"
 description: "Some words extracted from TOEIC L&R OFFICIAL VOCABULARY BOOK"
-category: Ling.
-tag: [toeic]
-postImage: " "
-homepined: false
-pinedOrder: 0
+date: "2026-04-19"
+category: "Ling."
+tag: ["toeic"]
+image:
+pined: 0
 draft: false
 ---
 

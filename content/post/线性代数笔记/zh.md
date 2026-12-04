@@ -1,12 +1,11 @@
 ---
 title: "线性代数笔记"
-description: ""
-pubDate: "2025-09-21"
+description:
+date: "2025-09-21"
 category: "Math & Coding"
 tag: []
-postImage: "./列车窗外的海风景.jpg"
-homepined: true
-pinedOrder: 3
+image: "./列车窗外的海风景.jpg"
+pined: 3
 draft: false
 ---
 

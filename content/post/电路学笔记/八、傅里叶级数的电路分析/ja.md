@@ -1,3 +1,13 @@
+---
+title: "フーリエ級数の目的・形式・物理的意味"
+description:
+date: "2026-11-19"
+category: "Math & Coding"
+tag: ["电路"]
+image:
+pined: 0
+draft: false
+---
 
 ## フーリエ級数の目的・形式・物理的意味
 ### フーリエ級数の目的

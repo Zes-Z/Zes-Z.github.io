@@ -202,7 +202,7 @@ draft: false
 
 ### 友链数据(`SiteConfig.ts` 的 `friends`)
 
-友链分组配置在 `SiteConfig.ts` 的 `friends` 数组里;好友条目数据从 `src/content/friends.json` 读取:
+友链分组配置在 `SiteConfig.ts` 的 `friends` 数组里;好友条目数据从 `src/content/friend.json` 读取:
 
 ```json
 [
@@ -326,7 +326,7 @@ Astro 7 · TypeScript · Tailwind CSS 4 · @astrojs/rss · unified(remark-gfm / 
 
 ## 项目结构要点
 
-- `SiteConfig.ts` — 站点级配置(nav / menu / hero 图 / 主题背景色 …);友链数据在 `src/content/friends.json`
+- `SiteConfig.ts` — 站点级配置(nav / menu / hero 图 / 主题背景色 …);友链数据在 `src/content/friend.json`
 - `src/loaders/zest.ts` — 自定义内容 loader:文件夹多语结构 → `id = <lang>/<slug>`,自动判定子文档与 `pubDate`
 - `src/utils/markdown.ts` — unified 渲染管线(指令、代码块工具栏、KaTeX、Shiki 双主题、TOC 收集)
 - `src/components/ArchivePanel.astro` — 归档页筛选与瀑布流

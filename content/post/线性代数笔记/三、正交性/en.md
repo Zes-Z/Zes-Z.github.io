@@ -1,3 +1,13 @@
+---
+title: "Orthogonality of the Four Fundamental Subspaces"
+description:
+date: "2026-11-02"
+category: "Math & Coding"
+tag: []
+image:
+pined: 0
+draft: false
+---
 
 
 ## Orthogonality of the Four Fundamental Subspaces

@@ -1,3 +1,13 @@
+---
+title: "Syncing Notes with Obsidian Git"
+description:
+date: "2026-11-02"
+category: "Math & Coding"
+tag: ["obsidian","introduction"]
+image:
+pined: 0
+draft: false
+---
 ## Syncing Notes with Obsidian Git
 ### 1. Create a GitHub repository
 First, sign in to GitHub.  

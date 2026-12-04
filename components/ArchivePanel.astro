@@ -102,13 +102,13 @@ const years = [...timeline.keys()].sort((a, b) => b - a);
     // 分类按钮
     const categoryLinks = [
       ...panel.querySelectorAll<HTMLAnchorElement>(
-        "@components/.archive-categories .category-pill"
+        ".archive-categories .category-pill"
       )
     ];
 
     // 年份区块
     const yearSections = [
-      ...panel.querySelectorAll<HTMLElement>("@components/.timeline-year")
+      ...panel.querySelectorAll<HTMLElement>(".timeline-year")
     ];
 
     const knownCategories = new Set(
@@ -334,7 +334,7 @@ const years = [...timeline.keys()].sort((a, b) => b - a);
 
       yearSections.forEach((section) => {
         const items = [
-          ...section.querySelectorAll<HTMLLIElement>("@components/.timeline-item")
+          ...section.querySelectorAll<HTMLLIElement>(".timeline-item")
         ];
 
         const visibleItems = items.filter(shouldShowItem);
@@ -365,7 +365,7 @@ const years = [...timeline.keys()].sort((a, b) => b - a);
         cancelAnimations(section);
 
         section
-          .querySelectorAll<HTMLLIElement>("@components/.timeline-item")
+          .querySelectorAll<HTMLLIElement>(".timeline-item")
           .forEach((item) => cancelAnimations(item));
       });
 
@@ -373,7 +373,7 @@ const years = [...timeline.keys()].sort((a, b) => b - a);
 
       for (const section of yearSections) {
         const sectionItems = [
-          ...section.querySelectorAll<HTMLLIElement>("@components/.timeline-item")
+          ...section.querySelectorAll<HTMLLIElement>(".timeline-item")
         ];
 
         const matchingItems = sectionItems.filter(shouldShowItem);
@@ -453,7 +453,7 @@ const years = [...timeline.keys()].sort((a, b) => b - a);
       // 最终校准状态
       yearSections.forEach((section) => {
         const sectionItems = [
-          ...section.querySelectorAll<HTMLLIElement>("@components/.timeline-item")
+          ...section.querySelectorAll<HTMLLIElement>(".timeline-item")
         ];
 
         const visibleItems = sectionItems.filter(shouldShowItem);

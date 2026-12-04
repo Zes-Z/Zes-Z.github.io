@@ -1,72 +1,53 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { copyFileSync, existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { dirname, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import { tmpdir } from 'node:os';
-import { registerThemeCommands } from './register-theme-commands.mjs';
+import { themeCommandManifest, THEME_COMMANDS } from './register-theme-commands.mjs';
+import { themeInvocation } from './manage-themes.mjs';
 
-function fixture(t) {
-  const root = mkdtempSync(resolve(tmpdir(), 'zesblog-command-registration-'));
+const config = { activeTheme: 'Blue', projects: { Blue: { type: 'theme' }, Red: { type: 'theme' }, Player: { type: 'package' } } };
+
+test('操作参数支持默认主题、大小写与选项值，未知主题只允许导入', () => {
+  assert.deepEqual(themeInvocation([], config), { theme: 'Blue', args: [] });
+  assert.deepEqual(themeInvocation(['rEd', '--host', '0.0.0.0'], config), { theme: 'Red', args: ['--host', '0.0.0.0'] });
+  assert.deepEqual(themeInvocation(['--host', '0.0.0.0'], config), { theme: 'Blue', args: ['--host', '0.0.0.0'] });
+  assert.deepEqual(themeInvocation(['--source-only', '--out', 'io-theme/copy'], config), { theme: 'Blue', args: ['--source-only', '--out', 'io-theme/copy'] });
+  assert.deepEqual(themeInvocation(['NewTheme', '--name', 'Copy'], config, true), { theme: 'NewTheme', args: ['--name', 'Copy'] });
+  assert.throws(() => themeInvocation(['Missing'], config), /未知主题/);
+  assert.throws(() => themeInvocation(['Player'], config), /未知主题/);
+});
+
+test('固定操作清单移除旧主题入口，保留工作区命令且与主题数量无关', t => {
+  const root = mkdtempSync(resolve(tmpdir(), 'zesblog-actions-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  const put = (name, text) => { const file = resolve(root, name); mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, text); };
-  const read = name => readFileSync(resolve(root, name), 'utf8');
-  const config = { io: { directory: 'io-theme' }, discovery: { enabled: true, roots: ['.', 'Blog'] }, shared: { content: 'content', components: 'components' }, site: { outDir: 'dist' }, projects: {} };
-  put('blog.config.json', JSON.stringify(config));
-  put('package.json', JSON.stringify({ name: 'command-registration-test', private: true, type: 'module', scripts: {} }));
-  put('pnpm-workspace.yaml', 'packages: []\nverifyDepsBeforeRun: false\n');
-  return { root, config, put, read };
-}
-
-test('命令发现仅登记入口，不迁移交换区和未接入主题，不重复改写清单', t => {
-  const { root, config, put, read } = fixture(t);
-  put('io-theme/FreshTheme/package.json', JSON.stringify({ dependencies: { astro: '7.4.14' } }));
-  put('io-theme/FreshTheme/src/pages/index.astro', '<p>untouched</p>');
-  put('Blog/AnotherTheme/package.json', JSON.stringify({ devDependencies: { astro: '7.4.14' } }));
-  put('content/package.json', JSON.stringify({ dependencies: { astro: '7.4.14' } }));
-  put('notes/package.json', JSON.stringify({ name: 'plain-package' }));
-  const before = read('blog.config.json');
-  assert.equal(registerThemeCommands(root), true);
-  const scripts = JSON.parse(read('package.json')).scripts;
-  assert.equal(scripts.FreshTheme, "node scripts/manage-themes.mjs use 'FreshTheme'");
-  assert.equal(scripts.AnotherTheme, "node scripts/manage-themes.mjs use 'AnotherTheme'");
-  for (const name of ['notes', 'content', 'in', 'out']) assert.equal(scripts[name], undefined);
-  assert.equal(read('blog.config.json'), before);
-  assert.equal(read('io-theme/FreshTheme/src/pages/index.astro'), '<p>untouched</p>');
-  assert.equal(existsSync(resolve(root, 'Blog/FreshTheme')), false);
-  const manifest = read('package.json');
-  assert.equal(registerThemeCommands(root), false);
-  assert.equal(read('package.json'), manifest);
-  rmSync(resolve(root, 'io-theme/FreshTheme'), { recursive: true });
-  assert.equal(registerThemeCommands(root), true);
-  assert.equal(JSON.parse(read('package.json')).scripts.FreshTheme, undefined);
+  const file = resolve(root, 'package.json');
+  writeFileSync(file, JSON.stringify({ scripts: { Blue: "node scripts/manage-themes.mjs use 'Blue'", theme: 'node scripts/manage-themes.mjs switch', test: 'keep tests', scan: 'keep scan' } }));
+  const manifest = themeCommandManifest(root, config);
+  assert.equal(manifest.scripts.Blue, undefined);
+  assert.equal(manifest.scripts.theme, undefined);
+  assert.equal(manifest.scripts.test, 'keep tests');
+  assert.equal(manifest.scripts.scan, 'keep scan');
+  for (const action of THEME_COMMANDS) assert.equal(manifest.scripts[action], `node scripts/manage-themes.mjs ${action}`);
+  writeFileSync(file, JSON.stringify(manifest));
+  assert.deepEqual(themeCommandManifest(root), manifest);
 });
 
-test('自定义命令、保留名称和扫描边界受到保护', t => {
-  const { root, config, put, read } = fixture(t);
-  put('package.json', JSON.stringify({ scripts: { build: 'echo keep' } }));
-  put('io-theme/build/package.json', JSON.stringify({ dependencies: { astro: '7.4.14' } }));
-  const before = read('package.json');
-  assert.throws(() => registerThemeCommands(root), /命令冲突/);
-  assert.equal(read('package.json'), before);
-  rmSync(resolve(root, 'io-theme/build'), { recursive: true });
-  config.discovery.roots = ['../outside'];
-  put('blog.config.json', JSON.stringify(config));
-  assert.throws(() => registerThemeCommands(root), /边界|越过/);
-});
-
-test('pnpm 首次调用未知主题名时自动发现并将 in 参数交给脚本，无需 prepare', t => {
-  const { root, put, read } = fixture(t);
-  put('io-theme/BrandNew/package.json', JSON.stringify({ dependencies: { astro: '7.4.14' } }));
-  put('io-theme/BrandNew/src/pages/index.astro', '<p>keep input</p>');
-  put('scripts/manage-themes.mjs', "console.log('DISPATCHED ' + JSON.stringify(process.argv.slice(2)));\n");
-  copyFileSync(new URL('./register-theme-commands.mjs', import.meta.url), resolve(root, 'scripts/register-theme-commands.mjs'));
-  put('.pnpmfile.mjs', "export { hooks } from './scripts/register-theme-commands.mjs';\n");
-  assert.equal(JSON.parse(read('package.json')).scripts.BrandNew, undefined);
-  const output = execFileSync('pnpm', ['BrandNew', 'in'], { cwd: root, encoding: 'utf8', timeout: 15000 });
-  assert.match(output, /DISPATCHED \["use","BrandNew","in"\]/);
-  assert.equal(JSON.parse(read('blog.config.json')).projects.BrandNew, undefined);
-  assert.equal(read('io-theme/BrandNew/src/pages/index.astro'), '<p>keep input</p>');
-  assert.equal(existsSync(resolve(root, 'Blog/BrandNew')), false);
-  assert.equal(readdirSync(root).some(name => name.includes('.commands-')), false);
+test('真实 pnpm 参数顺序：操作在前、可省略主题、首次导入无需注册', t => {
+  const root = mkdtempSync(resolve(tmpdir(), 'zesblog-pnpm-actions-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(resolve(root, 'scripts'));
+  writeFileSync(resolve(root, 'package.json'), JSON.stringify({ name: 'actions-test', private: true, type: 'module', scripts: {} }));
+  writeFileSync(resolve(root, 'pnpm-workspace.yaml'), 'packages: []\nverifyDepsBeforeRun: false\n');
+  writeFileSync(resolve(root, 'package.json'), JSON.stringify(themeCommandManifest(root)));
+  const module = new URL('./manage-themes.mjs', import.meta.url).href;
+  writeFileSync(resolve(root, 'scripts/manage-themes.mjs'), `import { normalizeCommand, themeInvocation } from ${JSON.stringify(module)}; const {command,args}=normalizeCommand(process.argv.slice(2)); console.log('DISPATCHED '+JSON.stringify({command,...themeInvocation(args,${JSON.stringify(config)},command==='in')}));`);
+  for (const args of [['dev', 'Red', '--host', '127.0.0.1'], ['build'], ['preview', 'Blue', '--port', '4328'], ['out', '--source-only'], ['in', 'BrandNew'], ['select', 'Red'], ['check'], ['gallery:sync', 'Blue']]) {
+    const output = execFileSync('pnpm', args, { cwd: root, encoding: 'utf8', timeout: 15000 });
+    const record = JSON.parse(output.match(/DISPATCHED (.+)/)[1]);
+    assert.equal(record.command, args[0]);
+    assert.equal(record.theme, args[0] === 'in' ? 'BrandNew' : args[1] === 'Red' ? 'Red' : 'Blue');
+  }
+  assert.equal(JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')).scripts.BrandNew, undefined);
 });

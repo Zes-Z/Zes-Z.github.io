@@ -1,12 +1,11 @@
 ---
 title: "Install and Customize MeCab"
-description: 'Three ways to use MeCab, a Japanese morphological analyzer.'
-pubDate: "2026-04-02"
+description: "Three ways to use MeCab, a Japanese morphological analyzer."
+date: "2026-04-02"
 category: "Ling."
-tag: [mecab,分词]
-postImage: " "
-homepined: false
-pinedOrder: 0
+tag: ["mecab","分词"]
+image:
+pined: 0
 draft: false
 ---
 # About MeCab

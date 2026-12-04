@@ -199,7 +199,7 @@ function bindHero() {
   const hero = document.querySelector<HTMLElement>('[data-hero]');
   if (hero && !hero.dataset.ready) {
     hero.dataset.ready = 'true';
-    const media = [...hero.querySelectorAll<HTMLElement>("@components/.hero-image")];
+    const media = [...hero.querySelectorAll<HTMLElement>(".hero-image")];
     const videos = media.filter((el): el is HTMLVideoElement => el instanceof HTMLVideoElement);
     const rawInterval = Number(hero.dataset.heroInterval ?? 6000);
     const interval = Number.isFinite(rawInterval) && rawInterval > 0 ? rawInterval : 6000;
@@ -378,7 +378,7 @@ function bindHero() {
   if (arrow && !arrow.dataset.scrollReady) {
     arrow.dataset.scrollReady = 'true';
     arrow.addEventListener('click', () => {
-      const heroEl = arrow.closest<HTMLElement>("@components/.hero");
+      const heroEl = arrow.closest<HTMLElement>(".hero");
       const top = heroEl ? heroEl.getBoundingClientRect().top + window.scrollY + heroEl.offsetHeight : 0;
       window.scrollTo({ top: top + 1, behavior: 'smooth' });
     });

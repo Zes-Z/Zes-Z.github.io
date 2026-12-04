@@ -1,3 +1,13 @@
+---
+title: "Phasor Analysis"
+description:
+date: "2026-11-19"
+category: "Math & Coding"
+tag: ["电路"]
+image:
+pined: 0
+draft: false
+---
 ## Phasor Analysis
 ### Trigonometric Prerequisites 
 :::tip[正弦、余弦互化与叠加]

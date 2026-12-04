@@ -1,12 +1,11 @@
 ---
 title: "微积分笔记"
-description: ""
-pubDate: "2025-03-21"
+description:
+date: "2025-03-21"
 category: "Math & Coding"
 tag: []
-postImage:
-homepined: false
-pinedOrder: 0
+image:
+pined: 0
 draft: false
 ---
 

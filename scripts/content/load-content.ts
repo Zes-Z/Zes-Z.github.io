@@ -3,7 +3,8 @@ import { readFile, realpath, stat, glob as fsGlob } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { isAbsolute, join, relative } from 'node:path';
 import matter from 'gray-matter';
-import { POST_PATTERN, describePostPath } from './resolve-content-paths.ts';
+import { CONTENT_DEFAULTS, contentField, contentTags, contentImage, normalizeProjectData, postPin } from './content-contract.ts';
+import { POST_PATTERN, describeProjectPath, describePostPath } from './resolve-content-paths.ts';
 
 export function relativeContentPath(base: string, canonical: string, file: string): string | undefined {
   for (const root of [base, canonical]) {
@@ -29,21 +30,12 @@ async function parseZestFile(
   return { frontmatter: await normalizePostData(parsed.data ?? {}, filePath), body: parsed.content };
 }
 
-async function normalizePostData(frontmatter: Record<string, unknown>, filePath: string) {
+export async function normalizePostData(frontmatter: Record<string, unknown>, filePath: string) {
 
-  const rawTag = frontmatter.tag ?? frontmatter.tags;
-
-  const tag = Array.isArray(rawTag)
-    ? rawTag.map((t) => String(t).trim()).filter(Boolean)
-    : typeof rawTag === 'string'
-      ? rawTag
-          .split(',')
-          .map((t) => t.trim())
-          .filter(Boolean)
-      : [];
+  const tag = contentTags(contentField(frontmatter, 'tag', 'tags'));
 
   let pubDate: Date | undefined;
-  const rawDate = frontmatter.pubDate ?? frontmatter.date;
+  const rawDate = contentField(frontmatter, 'date', 'pubDate');
 
   if (rawDate instanceof Date) {
     pubDate = rawDate;
@@ -64,12 +56,21 @@ async function normalizePostData(frontmatter: Record<string, unknown>, filePath:
     }
   }
 
+  const pined = postPin(frontmatter);
+  const image = contentImage(contentField(frontmatter, 'image', Object.hasOwn(frontmatter, 'postImage') ? 'postImage' : 'cover'));
   return {
     ...frontmatter,
     tag,
+    date: pubDate,
+    image,
+    pined,
     pubDate,
-    category: frontmatter.category || frontmatter.label || '随笔',
-    postImage: frontmatter.postImage ?? frontmatter.cover,
+    category: contentField(frontmatter, 'category', 'label') || CONTENT_DEFAULTS.category,
+    postImage: image,
+    description: contentField(frontmatter, 'description', 'excerpt') ?? undefined,
+    draft: frontmatter.draft ?? CONTENT_DEFAULTS.draft,
+    homepined: pined > 0,
+    pinedOrder: pined,
   };
 }
 
@@ -115,6 +116,17 @@ export function astroPostLoader<C extends NativeContext>(
       });
     },
   };
+}
+
+/** Shared project identity, normalization, and filling before a theme validates data. */
+export function astroProjectLoader<C extends NativeContext>(
+  glob: (options: { pattern: string; base: string; generateId: (entry: { entry: string }) => string }) => { name: string; load(context: C): Promise<void> },
+  options: { base: string },
+): { name: string; load(context: C): Promise<void> } {
+  const native = glob({ base: options.base, pattern: POST_PATTERN, generateId: ({ entry }) => describeProjectPath(entry).id });
+  return { ...native, name: 'zesblog-project-loader', async load(context) {
+    await native.load({ ...context, async parseData<T extends Record<string, unknown>>({ id, data, filePath }: { id: string; data: T; filePath?: string }) { return context.parseData<T>({ id, data: { ...data, ...normalizeProjectData(data) }, filePath }); } });
+  } };
 }
 
 /**

@@ -214,7 +214,7 @@ export const ChromaGrid = ({
     };
 
     const onFocus = (event: FocusEvent) => {
-      const card = event.target instanceof Element ? event.target.closest("@components/chroma/.chroma-card") : null;
+      const card = event.target instanceof Element ? event.target.closest(".chroma-card") : null;
       if (!(card instanceof HTMLElement)) return;
       const box = root.getBoundingClientRect();
       const rect = card.getBoundingClientRect();

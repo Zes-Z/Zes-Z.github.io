@@ -211,9 +211,9 @@ const navItems = (siteConfig.nav as readonly RawItem[]).map((item) => {
   };
 
   const syncOverHero = () => {
-    const header = document.querySelector<HTMLElement>("@components/.site-header");
+    const header = document.querySelector<HTMLElement>(".site-header");
     if (!header) return;
-    const hero = document.querySelector<HTMLElement>("@components/.hero");
+    const hero = document.querySelector<HTMLElement>(".hero");
     if (!hero) {
       header.classList.remove('is-over-hero');
       return;
@@ -225,7 +225,7 @@ const navItems = (siteConfig.nav as readonly RawItem[]).map((item) => {
   };
 
   const syncScroll = () => {
-    const header = document.querySelector<HTMLElement>("@components/.site-header");
+    const header = document.querySelector<HTMLElement>(".site-header");
     if (!header) return;
     header.classList.toggle('not-top', window.scrollY > 20);
     if (window.scrollY > 20 && groupButtons().some((button) => button.getAttribute('aria-expanded') === 'true')) {
@@ -235,7 +235,7 @@ const navItems = (siteConfig.nav as readonly RawItem[]).map((item) => {
   };
 
   const bindHeader = () => {
-    const header = document.querySelector<HTMLElement>("@components/.site-header");
+    const header = document.querySelector<HTMLElement>(".site-header");
     const toggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]');
     const nav = document.querySelector<HTMLElement>('[data-nav]');
 
@@ -282,7 +282,7 @@ const navItems = (siteConfig.nav as readonly RawItem[]).map((item) => {
       closeGroups();
       return;
     }
-    if (!target.closest("@components/.has-children")) closeGroups();
+    if (!target.closest(".has-children")) closeGroups();
   });
 
   document.addEventListener('keydown', (event) => {

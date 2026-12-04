@@ -25,7 +25,7 @@ const writeJSON = (file, data) => writeFileSync(file, JSON.stringify(data, null,
 
 export function parseExportArgs(args) {
   const options = { theme: args[0], sourceOnly: false, offline: false };
-  if (!options.theme || options.theme.startsWith('--')) throw new Error('用法：pnpm <主题名> out [--out <目录>] [--source-only] [--offline]');
+  if (!options.theme || options.theme.startsWith('--')) throw new Error('用法：pnpm out [主题名] [--out <目录>] [--source-only] [--offline]');
   for (let i = 1; i < args.length; i++) {
     if (args[i] === '--out') {
       if (!args[i + 1] || args[i + 1].startsWith('--')) throw new Error('--out 后需要导出目录。');
@@ -45,7 +45,7 @@ export function standaloneLockfile(source, projectPath, manifest, fileMappings =
   const index = data.findLastIndex(doc => doc?.importers?.[projectPath]);
   if (index < 0) throw new Error(`锁文件缺少 ${projectPath}，请先在工作区运行 pnpm install。`);
   let lock = structuredClone(data[index]);
-  // The workspace pnpmfile only registers commands and is absent from standalone themes.
+  // Do not retain historical workspace pnpmfile checksums in standalone themes.
   delete lock.pnpmfileChecksum;
   delete lock.pnpmfileChecksums;
   if (fileMappings.length) {

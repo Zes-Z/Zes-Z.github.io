@@ -89,7 +89,8 @@ test('普通 Astro 项目导入后共享内容、组件和工具，原项目与�
   assert.equal(existsSync(resolve(root, 'Blog/Simple/src/content')), false);
   assert.equal(existsSync(resolve(root, 'Blog/Simple/src/components')), false);
   assert.equal(read('components/' + config.projects.Simple.componentMap['Header.astro']), '<h1>Simple</h1>');
-  assert.equal(realpathSync(resolve(root, 'Blog/Simple/scripts')), resolve(root, 'scripts/themes/Simple/scripts'));
+  assert.equal(lstatSync(resolve(root, 'Blog/Simple/scripts')).isSymbolicLink(), false);
+  assert.equal(existsSync(resolve(root, 'scripts/themes')), false);
   assert.match(read('Blog/Simple/src/content.config.ts'), /collections = \{ post: defineCollection/);
   assert.match(read('Blog/Simple/src/pages/index.astro'), /getCollection\('post'\)/);
   assert.equal(existsSync(resolve(root, 'content/posts')), false);
@@ -99,7 +100,7 @@ test('普通 Astro 项目导入后共享内容、组件和工具，原项目与�
   assert.match(read('.theme-workspace/original-workflows/Simple/deploy.yml'), /original deploy/);
   assert.match(read('pnpm-workspace.yaml'), /better-sqlite3/);
   assert.doesNotMatch(read('pnpm-workspace.yaml'), /storeDir:|io-theme/);
-  assert.equal(JSON.parse(read('package.json')).scripts.Simple, "node scripts/manage-themes.mjs use 'Simple'");
+  assert.equal(JSON.parse(read('package.json')).scripts.Simple, undefined);
   const paths = JSON.parse(execFileSync(process.execPath, ['Blog/Simple/scripts/where.mjs'], { cwd: root, encoding: 'utf8' }));
   assert.equal(paths.id, 'Simple');
   assert.equal(paths.contentRoot, resolve(root, 'content'));
@@ -145,12 +146,11 @@ test('导入本地 tgz 时重用相同包、为不同包避让文件名，vendor
   assert.ok(readdirSync(resolve(root, 'vendor')).every(name => name.endsWith('.tgz')));
 });
 
-test('同名、越界输入、命令冲突、旧内容配置与 workspace 链接在写入前明确报错', async t => {
+test('同名、越界输入、旧内容配置与 workspace 链接在写入前明确报错', async t => {
   const { root, put, read, incoming } = fixture(t);
   const config = read('blog.config.json');
   await assert.rejects(importTheme(root, 'Simple', { name: 'base', prepareOnly: true }), /已存在/);
   await assert.rejects(importTheme(root, '../Blog/Base', { prepareOnly: true }), /交换|独立 Astro/);
-  await assert.rejects(importTheme(root, 'Simple', { name: 'build', prepareOnly: true }), /命令冲突/);
   put('io-theme/Simple/src/content/config.ts', 'export const collections = {};');
   await assert.rejects(importTheme(root, 'Simple', { prepareOnly: true }), /src\/content.config/);
   rmSync(resolve(root, 'io-theme/Simple/src/content/config.ts'));
@@ -217,7 +217,7 @@ test('根目录单页项目可直接 in 并重复验证，不挂载内容且保�
   assert.equal(loadConfig(root).projects.Landing.path, 'Landing');
   assert.equal(loadConfig(root).activeTheme, 'Base');
   assert.equal(read('content/post/shared.md'), 'shared original');
-  assert.equal(JSON.parse(read('package.json')).scripts.Landing, "node scripts/manage-themes.mjs use 'Landing'");
+  assert.equal(JSON.parse(read('package.json')).scripts.Landing, undefined);
   assert.equal(verify(root).projects, 2);
   const before = read('.theme-workspace/migration.json');
   await importTheme(root, 'Landing', { prepareOnly: true });
@@ -327,4 +327,25 @@ test('其他 workspace 成员与无效 packages 设置在迁移前被拒绝', as
     assert.equal(existsSync(resolve(root, 'Blog/Simple')), false);
     assert.equal(read('io-theme/Simple/src/content/posts/book/chapter.md'), 'nested chapter');
   });
+});
+
+
+test('旧专属工具镜像可恢复到主题原目录，并清除上下文链接', async t => {
+  const { root, put, read } = fixture(t);
+  await importTheme(root, 'Simple', { prepareOnly: true });
+  const legacy = resolve(root, 'scripts/themes/Simple');
+  mkdirSync(legacy, { recursive: true });
+  renameSync(resolve(root, 'Blog/Simple/scripts'), resolve(legacy, 'scripts'));
+  symlinkSync('../../scripts/themes/Simple/scripts', resolve(root, 'Blog/Simple/scripts'));
+  put('scripts/themes/Simple/.theme-context.json', JSON.stringify({ workspace: '../../..', theme: 'Simple' }));
+  symlinkSync('../../../Blog/Simple/package.json', resolve(legacy, 'package.json'));
+  const config = loadConfig(root);config.projects.Simple.toolDirectories = ['scripts'];
+  put('blog.config.json', JSON.stringify(config));
+  prepare(root, { quiet: true });
+  assert.equal(lstatSync(resolve(root, 'Blog/Simple/scripts')).isSymbolicLink(), false);
+  assert.equal(existsSync(resolve(root, 'scripts/themes')), false);
+  assert.equal(loadConfig(root).projects.Simple.toolDirectories, undefined);
+  const paths = JSON.parse(execFileSync(process.execPath, ['Blog/Simple/scripts/where.mjs'], { cwd: root, encoding: 'utf8' }));
+  assert.equal(paths.id, 'Simple');
+  assert.equal(prepare(root, { quiet: true }).changed, 0);
 });

@@ -106,7 +106,7 @@ test('资源 glob 的 Astro 5/7 路径统一为内容别名，索引和值保持
   }
 });
 
-test('prepare 为交换区新主题生成同名命令且不导入，旧 export 操作被明确拒绝', t => {
+test('prepare 保留固定操作入口且不导入交换区新主题，旧 export 操作被明确拒绝', t => {
   const { root, config, put, read } = fixture(t);
   put('Blog/One/src/content/post/a.md', 'canonical');
   put('Blog/One/src/components/Title.astro', '<p>title</p>');
@@ -118,15 +118,29 @@ test('prepare 为交换区新主题生成同名命令且不导入，旧 export �
   assert.equal(existsSync(resolve(root, 'Blog/NewTheme')), false);
   assert.equal(read('io-theme/NewTheme/src/content/post/input.md'), 'keep original');
   const commands = JSON.parse(read('package.json')).scripts;
-  assert.equal(commands.NewTheme, "node scripts/manage-themes.mjs use 'NewTheme'");
-  for (const old of ['in', 'out', 'import:theme', 'export:theme']) assert.equal(commands[old], undefined);
+  assert.equal(commands.NewTheme, undefined);
+  for (const action of ['in', 'out']) assert.equal(commands[action], `node scripts/manage-themes.mjs ${action}`);
+  for (const old of ['import:theme', 'export:theme']) assert.equal(commands[old], undefined);
   assert.equal(prepare(root, { quiet: true }).changed, 0);
   for (const id of ['One', 'Two']) for (const object of ['content', 'components']) assert.equal(existsSync(resolve(root, 'Blog', id, 'src', object)), false);
-  assert.deepEqual(normalizeCommand(['use', 'One', 'in']), { command: 'in', args: ['One'] });
-  assert.deepEqual(normalizeCommand(['use', 'One', 'out']), { command: 'out', args: ['One'] });
-  assert.throws(() => normalizeCommand(['use', 'One', 'export']), /未知主题操作/);
+  assert.deepEqual(normalizeCommand(['in', 'One']), { command: 'in', args: ['One'] });
+  assert.deepEqual(normalizeCommand(['out', 'One']), { command: 'out', args: ['One'] });
+  assert.throws(() => normalizeCommand(['use', 'One', 'export']), /pnpm <操作>/);
   const invalid = loadConfig(root);
   invalid.projects.One.componentMap['../../outside'] = 'Title.astro';
   put('blog.config.json', JSON.stringify(invalid));
   assert.throws(() => loadConfig(root), /边界/);
+});
+
+
+test('迁移组件保留 CSS 选择器、小数和日期分隔符，只改写真正的相对路径', () => {
+  const source = `import Header from './Header.astro';
+const selector = document.querySelector('.hero .card');
+const date = value.replaceAll('-', '.');
+const decimal = '.5';`;
+  const result = rewriteThemeSource(source, { root: '/workspace', themeRoot: '/workspace/Blog/One', componentRoot: '/workspace/Blog/One/src/components', from: '/workspace/Blog/One/src/components/Home.ts', component: true });
+  assert.match(result, /from "@components\/Header.astro"/);
+  assert.match(result, /querySelector\('\.hero \.card'\)/);
+  assert.match(result, /replaceAll\('-', '\.'\)/);
+  assert.match(result, /const decimal = '\.5'/);
 });

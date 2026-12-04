@@ -1,3 +1,13 @@
+---
+title: "使用 Obsidian Git 同步笔记"
+description:
+date: "2026-11-02"
+category: "Math & Coding"
+tag: ["obsidian","introduction"]
+image:
+pined: 0
+draft: false
+---
 
 ## 使用 Obsidian Git 同步笔记
 ### 1. 创建 GitHub 仓库

@@ -4,14 +4,14 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { resolve, dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { zestLoader, astroPostLoader, relativeContentPath } from './content/load-content.ts';
-import { describePostPath, resolvePostLink, postSourcePath, remarkPostLinks } from './content/resolve-content-paths.ts';
+import { zestLoader, astroPostLoader, relativeContentPath, normalizePostData } from './content/load-content.ts';
+import { describeProjectPath, describePostPath, resolvePostLink, postSourcePath, remarkPostLinks } from './content/resolve-content-paths.ts';
 
 test('公共加载器兼容 index.md、日期和标签，并保留多语子文档与欢迎页标识', async t => {
   const root = mkdtempSync(resolve(tmpdir(), 'zesblog-content-'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const put = (path, body) => { const file = resolve(root, path); mkdirSync(dirname(file), { recursive: true }); writeFileSync(file, body); };
-  put('content/post/note/index.md', '---\ntitle: A note\ndate: 2026-01-01\ntags: [shared]\ncover: ./cover.svg\nlabel: Notes\n---\nBody');
+  put('content/post/note/index.md', '---\ntitle: A note\ndate: 2026-01-01\ntags: [shared]\ncover: ./cover.svg\nlabel: Notes\nexcerpt: Legacy summary\n---\nBody');
   put('content/post/book/chapter/zh.md', '# Chapter body');
   put('content/welcome-site/zh.md', '---\ntitle: Welcome\n---\nHello');
   const entries = new Map();
@@ -26,6 +26,7 @@ test('公共加载器兼容 index.md、日期和标签，并保留多语子文�
   assert.equal(note.data.pubDate.toISOString().slice(0, 10), '2026-01-01');
   assert.deepEqual(note.data.tag, ['shared']);
   assert.equal(note.data.postImage, './cover.svg');
+  assert.equal(note.data.description, 'Legacy summary');
   assert.equal(note.data.category, 'Notes');
   assert.equal(entries.get('zh/book/chapter').data.isSubpage, true);
   assert.equal(entries.get('zh/book/chapter').data.title, 'chapter');
@@ -96,4 +97,43 @@ test('原生 Markdown 的章节与引用式链接使用同一解析器，并遵�
   assert.equal(links[1].url, '/blog/post/zh/other/?q=1');
   assert.equal(links[2].url, 'https://example.com/a.md');
   assert.equal(links[3].url, './picture.jpg');
+});
+
+
+test('项目目录归一为 slug/语言，兼容同名 Markdown 与 index.md', () => {
+  assert.equal(describeProjectPath('aitai/ja.md').id, 'aitai/ja');
+  assert.equal(describeProjectPath('slow-tools/slow-tools.md').id, 'slow-tools/zh');
+  assert.equal(describeProjectPath('paper/index.md').id, 'paper/zh');
+});
+
+
+test('文章新字段优先，date/image/pined 统一转换为主题读取值', async () => {
+  const source = { date: '2026-04-11', pubDate: '2000-01-01', image: './海浪海鸥.jpg', postImage: './old.jpg', pined: 2, homepined: false, pinedOrder: 3, description: null, tag: ['links'] };
+  const data = await normalizePostData(source, '');
+  assert.equal(data.pubDate.toISOString().slice(0, 10), '2026-04-11');
+  assert.equal(data.date, data.pubDate);
+  assert.equal(data.postImage, './海浪海鸥.jpg');
+  assert.equal(data.image, data.postImage);
+  assert.equal(data.homepined, true);
+  assert.equal(data.pinedOrder, 2);
+  assert.equal(data.pined, 2);
+  assert.equal(data.description, undefined);
+  assert.equal(source.homepined, false);
+});
+
+test('空 image 和 pined: 0 明确关闭旧封面与置顶，非法顺序报错', async () => {
+  const data = await normalizePostData({ date: '2026-04-11', image: null, postImage: './old.jpg', cover: './other.jpg', pined: 0, homepined: true, pinedOrder: 2 }, '');
+  assert.equal(data.image, undefined);
+  assert.equal(data.postImage, undefined);
+  assert.equal(data.homepined, false);
+  assert.equal(data.pinedOrder, 0);
+  for (const pined of [-1, 4, 1.5, '2', null]) {
+    await assert.rejects(normalizePostData({ pined }, ''), /integer from 0 to 3/);
+  }
+});
+
+test('旧文章的置顶开关与零序号转换为第一位置，未置顶保持零', async () => {
+  assert.equal((await normalizePostData({ homepined: true, pinedOrder: 0 }, '')).pined, 1);
+  assert.equal((await normalizePostData({ homepined: true, pinedOrder: 3 }, '')).pined, 3);
+  assert.equal((await normalizePostData({ homepined: false, pinedOrder: 2 }, '')).pined, 0);
 });

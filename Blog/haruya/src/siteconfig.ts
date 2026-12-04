@@ -1,7 +1,7 @@
 /** Replace the sample identity, links and homepage media here before publishing. */
 type HeroMedia = {
   type: 'image' | 'video';
-  /** Relative to src/content/picture, or an absolute public/remote URL. */
+  /** Relative to the album content directory, or an absolute public/remote URL. */
   src: string;
   alt: string;
   /** A still image shown while a video loads and when motion is reduced. */
@@ -11,14 +11,14 @@ type HeroMedia = {
 
 const heroMedia: HeroMedia = {
   type: 'image',
-  src: './50f0086ed4e87e1f8f728d5ff4f78f18.jpg',
-  alt: '山峦与晨光的示例画面',
-  objectPosition: 'center 44%',
+  src: './IMG_2440.JPG',
+  alt: '蓝天下的秋日枝叶与浅色矮墙',
+  objectPosition: 'center 60%',
 };
 
 export const siteConfig = {
-  name: 'KIMURA',
-  displayName: 'Kimura',
+  name: 'haruya',
+  displayName: 'haruya',
   age: '—',
   location: 'Somewhere, Earth',
   domain: 'your-site.example',

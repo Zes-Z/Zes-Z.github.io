@@ -1,13 +1,12 @@
 
-import { readdir, readFile, realpath, unlink, writeFile } from 'node:fs/promises';
+import { readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { resolveThemePaths } from './resolve-theme-paths.mjs';
 import matter from 'gray-matter';
 import exifr from 'exifr';
 
-const { contentRoot, shared } = resolveThemePaths();
+const { contentRoot } = resolveThemePaths();
 const root = path.join(contentRoot, 'album');
-const sharedContent = shared || (await realpath(root)) !== root;
 
 const mediaPattern = /\.(jpe?g|png|webp|avif|gif|mp4|webm|mov|m4v)$/i;
 const videoPattern = /\.(mp4|webm|mov|m4v)$/i;
@@ -484,7 +483,6 @@ async function syncRootDirectory(directory) {
 async function syncPortfolioDirectory(directory) {
   const jsonFile = path.join(directory, 'portfolio.json');
   const legacyMarkdown = path.join(directory, 'portfolio.md');
-  const languageFiles = ['zh', 'en', 'ja'].map((lang) => path.join(directory, `${lang}.md`));
   const savedPhotos = new Map(await readJsonRecords(jsonFile));
   let legacyData = {};
   let legacyBody = '';
@@ -505,16 +503,7 @@ async function syncPortfolioDirectory(directory) {
     if (error.code !== 'ENOENT') throw error;
   }
 
-  const existingMarkdown = [];
-  for (const file of languageFiles) {
-    try {
-      existingMarkdown.push(matter(await readFile(file, 'utf8')));
-    } catch (error) {
-      if (error.code !== 'ENOENT') throw error;
-      existingMarkdown.push(null);
-    }
-  }
-  const sourceData = existingMarkdown.find(Boolean)?.data ?? legacyData;
+  const sourceData = legacyData;
   const folderName = path.basename(directory);
   const files = await mediaFiles(directory);
   const category = typeof sourceData.category === 'string' ? sourceData.category : '';
@@ -539,49 +528,28 @@ async function syncPortfolioDirectory(directory) {
   await writeFile(jsonFile, `${JSON.stringify(photos, null, 2)}\n`, 'utf8');
 
   let legacyProse = legacyBody;
-  for (const entry of embeddedPhotoEntries(legacyBody).reverse()) {
+  const embedded = embeddedPhotoEntries(legacyBody);
+  for (const entry of embedded.reverse()) {
     legacyProse = `${legacyProse.slice(0, entry.start)}${legacyProse.slice(entry.end)}`;
   }
-  legacyProse = legacyProse
-    .replace(/^\s*\[/u, '')
-    .replace(/\]\s*$/u, '')
-    .replace(/^\s*,\s*$/gmu, '')
-    .replace(/,\s*$/gmu, '')
-    .trim();
+  if (embedded.length) legacyProse = legacyProse.replace(/^\s*[\[\],]+\s*$/gmu, '');
+  legacyProse = legacyProse.trim();
   const fallbackCover = files.find((name) => photoPattern.test(name) && !photos[name]?.draft) ?? ' ';
-  for (const [index, file] of languageFiles.entries()) {
-    if (existingMarkdown[index]) {
-      const current = existingMarkdown[index];
-      const cover = typeof current.data.heroImage === 'string' ? current.data.heroImage.trim() : '';
-      if (!files.includes(cover) || !photoPattern.test(cover) || photos[cover]?.draft) {
-        await writeFile(file, matter.stringify(current.content, { ...current.data, heroImage: fallbackCover }), 'utf8');
-      }
-      continue;
-    }
-    const lang = ['zh', 'en', 'ja'][index];
-    const title = sourceData.title && typeof sourceData.title === 'object'
-      ? sourceData.title[lang] ?? folderName
-      : sourceData.title ?? folderName;
-    const description = sourceData.description && typeof sourceData.description === 'object'
-      ? sourceData.description[lang] ?? ''
-      : sourceData.description ?? '';
-    const frontmatter = {
-      ...sourceData,
-      title,
-      description,
-      pubDate: sourceData.pubDate ?? new Date().toISOString().slice(0, 10),
-      category,
-      tag: Array.isArray(sourceData.tag) ? sourceData.tag : [],
-      heroImage: typeof sourceData.heroImage === 'string' && photoPattern.test(sourceData.heroImage.trim()) && files.includes(sourceData.heroImage.trim())
-        ? sourceData.heroImage.trim()
-        : fallbackCover,
-      draft: sourceData.draft === true,
-    };
-    delete frontmatter.photos;
-    await writeFile(file, matter.stringify(index === 0 && legacyProse ? `\n${legacyProse}\n` : '\n', frontmatter), 'utf8');
-  }
-  // A shared workspace can have themes that still read portfolio.md directly.
-  if ((legacyBody || Object.keys(legacyData).length) && !sharedContent) await unlink(legacyMarkdown);
+  // One document describes the collection; photo records live in portfolio.json.
+  const frontmatter = {
+    ...sourceData,
+    title: sourceData.title ?? folderName,
+    description: sourceData.description ?? '',
+    pubDate: sourceData.pubDate ?? new Date().toISOString().slice(0, 10),
+    category,
+    tag: Array.isArray(sourceData.tag) ? sourceData.tag : [],
+    heroImage: typeof sourceData.heroImage === 'string' && files.includes(sourceData.heroImage.trim())
+      && photoPattern.test(sourceData.heroImage.trim()) && !photos[sourceData.heroImage.trim()]?.draft
+      ? sourceData.heroImage.trim() : fallbackCover,
+    draft: sourceData.draft === true,
+  };
+  delete frontmatter.photos;
+  await writeFile(legacyMarkdown, matter.stringify(legacyProse ? `\n${legacyProse}\n` : '\n', frontmatter), 'utf8');
   console.log(`Updated ${path.relative(root, jsonFile)} (${files.length} photos)`);
 }
 async function walk(directory, isRoot = false) {

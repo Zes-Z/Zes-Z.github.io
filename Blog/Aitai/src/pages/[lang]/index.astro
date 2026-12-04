@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Hero from "@components/Hero.astro";
+import FriendLinks from "@components/FriendLinks.astro";
 import ContentFlow from "@components/ContentFlow.astro";
 import Harbor from "@components/Harbor.astro";
 import { siteConfig } from '../../../SiteConfig';
@@ -15,6 +16,7 @@ const { lang } = Astro.params as { lang: Lang };
 
 <BaseLayout lang={lang} page="home" description={siteConfig.site.description[lang]}>
   <Hero lang={lang} />
+  <FriendLinks appearance="aitai" lang={lang} />
   <ContentFlow lang={lang} />
   <Harbor lang={lang} />
 </BaseLayout>

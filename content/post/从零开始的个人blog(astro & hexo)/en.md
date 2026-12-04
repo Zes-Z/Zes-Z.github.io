@@ -1,12 +1,11 @@
 ---
 title: "Build a Personal Blog from Scratch (Astro & Hexo)"
 description: "A step-by-step guide to creating and publishing personal blogs with Astro or Hexo."
-pubDate: "2026-03-15"
+date: "2026-03-15"
 category: "Math & Coding"
-tag: [blog,astro,hexo,introduction]
-postImage:
-homepined: false
-pinedOrder: 0
+tag: ["blog","astro","hexo","introduction"]
+image:
+pined: 0
 draft: false
 ---
 

@@ -1,3 +1,13 @@
+---
+title: "フェーザ解析"
+description:
+date: "2026-11-19"
+category: "Math & Coding"
+tag: ["电路"]
+image:
+pined: 0
+draft: false
+---
 ## フェーザ解析
 ### 三角関数の基礎知識 
 :::tip[正弦、余弦互化与叠加]

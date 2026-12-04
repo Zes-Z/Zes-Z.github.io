@@ -29,7 +29,7 @@ GitHub Pages 地址为 <https://zes-z.github.io/Aitai/>。`astro.config.mjs` 会
 - **头像菜单**：读取 `SiteConfig.identity.socials`，点击在右下方 90° 区域内等角度展开，基础半径 80px；长按 460ms 回到当前页面顶部，Space / Home 回顶，↓ 打开链接，Escape 关闭。GitHub / 邮件 / CV 图标沿用 funiki 的 SVG 风格。自定义图标用 `iconSrc`，空链接显示为不可点击的占位；CV 使用 `{ label: 'CV', href: '/kim cv.pdf', icon: 'cv' }`，头像、首屏、漂流物和尾幅的下载入口共用这条配置。
 - **对称边界**：头像按钮与主题球都是 46px，顶部与左右边缘使用相等的安全区边距。所有页面的内容留白由按钮内侧边界推导；窄屏标题、列表和相册随内容宽度排版。
 - **三语**：`/[lang]/`，zh / en / ja；一个键 × 三语的 `messages`；`hreflang` 与三语路由。
-- **内容集合**：`src/content/post/<slug>/{zh,en,ja}.md` 为 md 文章，`<slug>/<chapter>/{zh,en,ja}.md` 为子章节；`zestLoader` 自动标记 `isSubpage`。另保留 `content/project`（项目 md）、`content/album`、`welcome-site`、`friends.json`。
+- **内容集合**：`src/content/post/<slug>/{zh,en,ja}.md` 为 md 文章，`<slug>/<chapter>/{zh,en,ja}.md` 为子章节；`zestLoader` 自动标记 `isSubpage`。另保留 `content/project`（项目 md）、`content/album`、`welcome-site`、`friend.json`。
 - **相册**：`src/content/album` 整体复制，`utils/album.ts` 直接读取 `photo-video.json`、`portfolio.md` 和文件夹资源；相册条目不进 content collection，与 Zes4U 的 gallery 管线一致。
 - **页面转场**：Tide / Constellate / Develop / Veil 四种；ClientRouter 负责导航，自研 overlay + Web Animations API 负责「封面 + 揭示」；支持返回、中断、reduced-motion；Astro 默认转场已关闭。
 - **语言切换**：不再播放主题内转场（Frame / Curtain / Slices 已停用）。通过 ClientRouter 原地换页，页面不刷新、不闪白、不锁定滚动；切换后保留当前滚动位置，URL 更新到目标语言路径。
@@ -57,7 +57,7 @@ src/
   content/project/       项目 md（project Sheet 数据源）
   content/welcome-site/  Zes4U welcome markdown
   content/album/         相册媒体 + 子文件夹 portfolio（相册内容源）
-  content/friends.json   友链数据
+  content/friend.json   友链数据
   loaders/               zest.ts（post 目录 loader）
   utils/                 markdown.ts（LaTeX/directive/Shiki）、album.ts
   data/sample.ts         技能示例数据

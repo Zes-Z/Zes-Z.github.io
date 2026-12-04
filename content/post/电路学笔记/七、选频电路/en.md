@@ -1,3 +1,13 @@
+---
+title: "Fundamentals and Types of Passive Filters"
+description:
+date: "2026-11-19"
+category: "Math & Coding"
+tag: ["电路"]
+image:
+pined: 0
+draft: false
+---
 
 ## Fundamentals and Types of Passive Filters
 

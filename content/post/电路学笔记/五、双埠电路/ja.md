@@ -1,3 +1,13 @@
+---
+title: "基本概念"
+description:
+date: "2026-11-19"
+category: "Math & Coding"
+tag: ["电路"]
+image:
+pined: 0
+draft: false
+---
 
 ## 基本概念
 ### ポート

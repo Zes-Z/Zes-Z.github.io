@@ -1,3 +1,13 @@
+---
+title: "奇异值分解的基本概念"
+description:
+date: "2026-11-02"
+category: "Math & Coding"
+tag: []
+image:
+pined: 0
+draft: false
+---
 
 ## 奇异值分解的基本概念
 

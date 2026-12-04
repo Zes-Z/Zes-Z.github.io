@@ -2,8 +2,8 @@
  * Content creation CLI.
  *
  * Usage:
- *   pnpm newpost "post name"
- *   pnpm newport [portfolio name]
+ *   pnpm newpost <theme> "post name"
+ *   pnpm newport [theme] [portfolio name]
  */
 
 import prompts from 'prompts';
@@ -36,13 +36,13 @@ function today(): string {
 }
 
 function usage(): never {
-  console.error('Usage:\n  pnpm newpost "post name"\n  pnpm newport [portfolio name]');
+  console.error('Usage:\n  pnpm newpost <theme> "post name"\n  pnpm newport [theme] [portfolio name]');
   process.exit(1);
 }
 
 async function newPost(name: string): Promise<void> {
   if (!name) {
-    console.error('Usage: pnpm newpost "post name"');
+    console.error('Usage: pnpm newpost <theme> "post name"');
     process.exit(1);
   }
 
@@ -100,7 +100,7 @@ async function newPost(name: string): Promise<void> {
         type: 'toggle',
         name: 'draft',
         message: 'Draft?',
-        initial: true,
+        initial: false,
         active: 'yes',
         inactive: 'no',
       },
@@ -127,12 +127,11 @@ async function newPost(name: string): Promise<void> {
   const tags = response.tags.split(',').map((tag) => tag.trim()).filter(Boolean);
   const common = [
     `description: ${JSON.stringify(response.description)}`,
-    `pubDate: "${today()}"`,
+    `date: "${today()}"`,
     `category: ${JSON.stringify(category)}`,
     tags.length ? `tag: [${tags.map((tag) => JSON.stringify(tag)).join(', ')}]` : 'tag: []',
-    'postImage:',
-    'homepined: false',
-    'pinedOrder: 0',
+    'image:',
+    'pined: 0',
     `draft: ${response.draft}`,
   ].join('\n');
   const body = `## 
@@ -168,10 +167,9 @@ async function newPost(name: string): Promise<void> {
 
   console.log(`\nCreated post folder: src/content/post/${name}/\n`);
   console.log('Default values:');
-  console.log(`  pubDate: ${today()}`);
-  console.log('  postImage:');
-  console.log('  homepined: false');
-  console.log('  pinedOrder: 0');
+  console.log(`  date: ${today()}`);
+  console.log('  image:');
+  console.log('  pined: 0 (1–3 to pin in order)');
   console.log(`  draft: ${response.draft}`);
 }
 
@@ -257,7 +255,7 @@ function existingCategories(directory: string, found = new Set<string>()): strin
       } catch {
         // The gallery sync command reports invalid metadata files.
       }
-    } else if (['zh.md', 'en.md', 'ja.md'].includes(entry.name) && directory !== albumDir) {
+    } else if (entry.name === 'portfolio.md' && directory !== albumDir) {
       try {
         const { data, content } = matter(readFileSync(path, 'utf8'));
         if (typeof data.category === 'string' && data.category.trim()) {
@@ -346,13 +344,11 @@ async function newPortfolio(initialName: string): Promise<void> {
       '---',
       '',
     ].join('\n');
-  for (const lang of ['zh', 'en', 'ja']) {
-    writeFileSync(join(folder, `${lang}.md`), frontmatter, 'utf8');
-  }
+  writeFileSync(join(folder, 'portfolio.md'), frontmatter, 'utf8');
   writeFileSync(join(folder, 'portfolio.json'), '{}\n', 'utf8');
 
   console.log(`Created portfolio: src/content/album/${name}/`);
-  console.log(`Created: src/content/album/${name}/{zh,en,ja}.md and portfolio.json`);
+  console.log(`Created: src/content/album/${name}/portfolio.md and portfolio.json`);
   console.log(`Default category: ${category}`);
   console.log('Photo metadata will be synchronized into portfolio.json on dev, build, or gallery:sync.');
 }

@@ -1,12 +1,11 @@
 ---
 title: "三角法"
-description: ""
-pubDate: "2026-09-28"
+description:
+date: "2026-09-28"
 category: "Math & Coding"
 tag: []
-postImage:
-homepined: false
-pinedOrder: 0
+image:
+pined: 0
 draft: true
 ---
 

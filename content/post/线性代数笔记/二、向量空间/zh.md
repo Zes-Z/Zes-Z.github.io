@@ -1,3 +1,13 @@
+---
+title: "向量空间与子空间"
+description:
+date: "2026-11-02"
+category: "Math & Coding"
+tag: []
+image:
+pined: 0
+draft: false
+---
 
 ## 向量空间与子空间
 

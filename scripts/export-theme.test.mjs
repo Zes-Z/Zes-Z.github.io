@@ -137,8 +137,8 @@ test('独立锁文件保留 peer 和可选依赖，剔除其他主题的依赖�
 });
 
 test('导出入口支持主题简写和显式参数，并拒绝含糊的参数', () => {
-  assert.deepEqual(normalizeCommand(['use', 'Aitai', 'out', '--source-only']), { command: 'out', args: ['Aitai', '--source-only'] });
-  assert.throws(() => normalizeCommand(['use', 'Aitai', 'export']), /未知主题操作/);
+  assert.deepEqual(normalizeCommand(['out', 'Aitai', '--source-only']), { command: 'out', args: ['Aitai', '--source-only'] });
+  assert.throws(() => normalizeCommand(['use', 'Aitai', 'export']), /pnpm <操作>/);
   assert.deepEqual(parseExportArgs(['Aitai', '--out', '/tmp/theme', '--source-only', '--offline']), { theme: 'Aitai', out: '/tmp/theme', sourceOnly: true, offline: true });
   assert.throws(() => parseExportArgs(['Aitai', '--out']), /导出目录/);
   assert.throws(() => parseExportArgs(['Aitai', '--force']), /未知导出参数/);

@@ -1,14 +1,11 @@
 ---
 title: "SQL (Structured Query Language): Installation and Usage"
-description: 'Install PostgreSQL, learn SQL fundamentals and joins, and connect to PostgreSQL from Python with psycopg2.'
-pubDate: "2026-04-19"
-updatedDate: "2026-06-22"
+description: "Install PostgreSQL, learn SQL fundamentals and joins, and connect to PostgreSQL from Python with psycopg2."
+date: "2026-04-19"
 category: "Math & Coding"
-tag: [sql,PostgreSQL]
-heroImage: ""
-homeFeatured: false   # 用于指定在首页 Read 区优先大图片展示
-# homeHeroOrder:      # Set the pinned post order below the home intro; add pinned posts in MyBlogsrcpagesindex.astro at line 27
-# homeOrder:          # Set the order in the All Posts section on the home page
+tag: ["sql","PostgreSQL"]
+image:
+pined: 0
 draft: false
 ---
 

@@ -1,12 +1,11 @@
 ---
 title: "MeCabのインストールとカスタマイズ"
-description: '日本語形態素解析器MeCabの3つの利用方法を紹介します。'
-pubDate: "2026-04-02"
+description: "日本語形態素解析器MeCabの3つの利用方法を紹介します。"
+date: "2026-04-02"
 category: "Ling."
-tag: [mecab,分词]
-postImage: " "
-homepined: false
-pinedOrder: 0
+tag: ["mecab","分词"]
+image:
+pined: 0
 draft: false
 ---
 # MeCabについて

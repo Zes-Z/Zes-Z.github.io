@@ -1,14 +1,12 @@
 ---
 title: "Introduction to Obsidian"
-category: Math & Coding
 description: "A powerful, local-first knowledge base and note-taking app built on Markdown and running directly on your device. Obsidian helps you organize your thoughts, build a personal knowledge network, and create a digital “second brain”."
-pubDate: "2026-06-11"
-tag: [obsidian,introduction]
-postImage:
-homepined: true
-pinedOrder: 0
+date: "2026-06-11"
+category: "Math & Coding"
+tag: ["obsidian","introduction"]
+image:
+pined: 1
 draft: true
-
 ---
 
 

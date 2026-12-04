@@ -6,7 +6,9 @@ import type { ImageMetadata } from 'astro';
 import { siteConfig as site } from '../siteconfig';
 import Icon from "@components/Icon.astro";
 import { sitePath } from '../sitepath';
-import photos from "@content/album/photometa.json";
+import albumIndex from '@content/album/photo-video.json';
+import { normalizeAlbumIndex } from '@tools/content/normalize-shared-content.ts';
+const photos = normalizeAlbumIndex(JSON.stringify(albumIndex)).map(photo => ({ ...photo, src: photo.image, type: photo.type === 'photo' || photo.type === 'live' ? 'image' : 'video' }));
 
 const pictureAssets = normalizeSharedContentGlob(import.meta.glob("@content/album/**/*.{svg,png,jpg,jpeg,webp,avif,gif,mp4,webm,mov,SVG,PNG,JPG,JPEG,WEBP,AVIF,GIF,MP4,WEBM,MOV}", {
   eager: true, query: '?url', import: 'default',
@@ -22,8 +24,8 @@ function pictureSource(source: string): string {
   if (!url) throw new Error(`Missing picture asset: ${key}`);
   return url;
 }
-const posts = (await getCollection('post', entry => entry.id.startsWith('zh/') && !entry.data.draft && !entry.data.isSubpage)).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
-const journeyPhotos = photos.filter(photo => photo.type === 'image').map(photo => {
+const posts = (await getCollection('post', entry => entry.id.startsWith('zh/') && !entry.data.draft && !entry.data.isSubpage)).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const journeyPhotos = photos.filter(photo => photo.type === 'image' && pictureMetadata[`@content/album/${photo.src.replace(/^\.\//, '')}`]).map(photo => {
   const key = `@content/album/${photo.src.replace(/^\.\//, '')}`;
   const metadata = pictureMetadata[key];
   if (!metadata) throw new Error(`Missing journey image metadata: ${key}`);
@@ -123,9 +125,9 @@ const heroPoster = site.heroMedia.poster ? pictureSource(site.heroMedia.poster) 
         {posts.map((post, index) => <article class="tear-ticket" style={`--ticket-rotate:${index % 3 === 0 ? '-3deg' : index % 3 === 1 ? '2deg' : '-1deg'}`}>
           <div class="tear-ticket-plane">
             <a class="tear-ticket-body" href={sitePath(`/post/${post.id}/`)} aria-label={`阅读随想：${post.data.title}`}>
-              {post.data.cover ? <Image src={post.data.cover} alt="" loading="lazy" draggable="false" /> : <img src={sitePath(site.avatar)} alt="" loading="lazy" draggable="false" />}
+              {post.data.postImage ? <Image src={post.data.postImage} alt="" loading="lazy" draggable="false" /> : <img src={sitePath(site.avatar)} alt="" loading="lazy" draggable="false" />}
               <span class="tear-ticket-scrim" aria-hidden="true"></span>
-              <span class="tear-ticket-copy"><small>{post.data.label || 'FIELD NOTE'}</small><strong>{post.data.title}</strong><time datetime={post.data.date.toISOString().slice(0, 10)}>{post.data.date.toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' })}</time><span>{post.data.description}</span></span>
+              <span class="tear-ticket-copy"><small>{post.data.category || 'FIELD NOTE'}</small><strong>{post.data.title}</strong><time datetime={post.data.pubDate.toISOString().slice(0, 10)}>{post.data.pubDate.toLocaleDateString('zh-CN', { year: 'numeric', month: '2-digit', day: '2-digit' })}</time><span>{post.data.description}</span></span>
             </a>
             <span class="tear-ticket-fibres" aria-hidden="true">{Array.from({ length: 9 }, () => <i></i>)}</span>
             <button class="tear-ticket-stub" type="button" aria-label={`撕下「${post.data.title}」的票根`}><span class="tear-ticket-stub-top">KIMURA<br />ARCHIVE</span><span class="tear-ticket-stub-index">{String(index + 1).padStart(3, '0')}</span><span class="tear-ticket-stub-bottom">TEAR<br />HERE <b aria-hidden="true">↗</b></span></button>

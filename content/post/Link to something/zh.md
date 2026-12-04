@@ -1,13 +1,11 @@
 ---
 title: "Link to something"
-description: ""
-pubDate: "2026-04-11"
+description:
+date: "2026-04-11"
 category: "Math & Coding"
-tag: [links]
-
-postImage: "./海浪海鸥.jpg"
-homepined: true
-pinedOrder: 0
+tag: ["links"]
+image: "./海浪海鸥.jpg"
+pined: 1
 draft: false
 ---
 

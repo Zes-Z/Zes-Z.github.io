@@ -217,19 +217,19 @@ test('public 资源保持主题独立，即使与公共内容相同也不去重'
 });
 
 test('主题简写明确区分开发预览、构建和仅选择主题', () => {
-  assert.deepEqual(normalizeCommand(['use', 'Aitai', 'dev', '--host', '127.0.0.1']), { command: 'switch', args: ['Aitai', '--dev', '--host', '127.0.0.1'] });
-  assert.deepEqual(normalizeCommand(['use', 'Aitai', 'build']), { command: 'switch', args: ['Aitai'] });
-  assert.deepEqual(normalizeCommand(['use', 'Aitai', 'select']), { command: 'switch', args: ['Aitai', '--no-build'] });
-  assert.throws(() => normalizeCommand(['use', 'Aitai', 'unknown']), /未知主题操作/);
+  assert.deepEqual(normalizeCommand(['dev', 'Aitai', '--host', '127.0.0.1']), { command: 'dev', args: ['Aitai', '--host', '127.0.0.1'] });
+  assert.deepEqual(normalizeCommand(['build', 'Aitai']), { command: 'build', args: ['Aitai'] });
+  assert.deepEqual(normalizeCommand(['select', 'Aitai']), { command: 'select', args: ['Aitai'] });
+  assert.throws(() => normalizeCommand(['use', 'Aitai', 'unknown']), /pnpm <操作>/);
 });
 
-test('自动生成主题入口并保留现有命令，主题重命名后移除旧入口', (t) => {
+test('统一生成操作入口，主题重命名不产生同名命令', (t) => {
   const { root, put, read } = fixture(t);
   put('package.json', JSON.stringify({ name: 'workspace', scripts: { dev: 'node scripts/manage-themes.mjs dev' } }));
   prepare(root, { quiet: true });
   const scripts = JSON.parse(read('package.json')).scripts;
-  assert.equal(scripts.Large, "node scripts/manage-themes.mjs use 'Large'");
-  assert.equal(scripts.Small, "node scripts/manage-themes.mjs use 'Small'");
+  assert.equal(scripts.Large, undefined);
+  assert.equal(scripts.Small, undefined);
   assert.equal(scripts.dev, 'node scripts/manage-themes.mjs dev');
   const config = loadConfig(root);
   config.projects.Compact = config.projects.Small;
@@ -241,11 +241,11 @@ test('自动生成主题入口并保留现有命令，主题重命名后移除�
   assert.equal(JSON.parse(read('package.json')).scripts.Small, undefined);
 });
 
-test('主题命令冲突时在迁移前报错，不覆盖用户命令', (t) => {
+test('操作命令冲突时在迁移前报错，不覆盖用户命令', (t) => {
   const { root, put, read } = fixture(t);
-  put('package.json', JSON.stringify({ scripts: { Large: 'echo custom command' } }));
+  put('package.json', JSON.stringify({ scripts: { dev: 'echo custom command' } }));
   assert.throws(() => prepare(root, { quiet: true }), /命令冲突/);
-  assert.equal(JSON.parse(read('package.json')).scripts.Large, 'echo custom command');
+  assert.equal(JSON.parse(read('package.json')).scripts.dev, 'echo custom command');
   assert.ok(existsSync(resolve(root, 'Large/src/content/posts/hello/zh.md')));
 });
 
@@ -301,8 +301,8 @@ test('交换目录不能占用 Git、工具、主题容器或通过链接写入�
 });
 
 test('主题简写支持 in/out 并保持所有导入导出参数', () => {
-  assert.deepEqual(normalizeCommand(['use', 'flysea', 'in', '--prepare-only']), { command: 'in', args: ['flysea', '--prepare-only'] });
-  assert.deepEqual(normalizeCommand(['use', 'flysea', 'out', '--source-only', '--out', 'io-theme/flysea-copy']), { command: 'out', args: ['flysea', '--source-only', '--out', 'io-theme/flysea-copy'] });
+  assert.deepEqual(normalizeCommand(['in', 'flysea', '--prepare-only']), { command: 'in', args: ['flysea', '--prepare-only'] });
+  assert.deepEqual(normalizeCommand(['out', 'flysea', '--source-only', '--out', 'io-theme/flysea-copy']), { command: 'out', args: ['flysea', '--source-only', '--out', 'io-theme/flysea-copy'] });
 });
 
 test('自动发现无内容项目时标记 content 空数组，关闭已有挂载也不会删除共享文件', t => {

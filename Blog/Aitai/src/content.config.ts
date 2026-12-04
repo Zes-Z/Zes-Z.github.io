@@ -2,6 +2,7 @@ import { contentDirectory } from '@tools/content/content-location.mjs';
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { astroProjectLoader } from '@tools/content/load-content.ts';
 import { zestLoader } from './loaders/zest';
 
 /**
@@ -18,7 +19,7 @@ const palette = z.array(z.string()).length(3);
 
 export const collections = {
   project: defineCollection({
-    loader: glob({ pattern: '**/*.md', base: contentDirectory("project") }),
+    loader: astroProjectLoader(glob, { base: contentDirectory("project") }),
     schema: z.object({
       title: z.string(),
       index: z.string(),

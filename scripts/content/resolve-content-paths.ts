@@ -14,6 +14,14 @@ export function describePostPath(file: string) {
   return { id: slug ? `${language}/${slug}` : language, language, slug, isSubpage: slug.includes('/') };
 }
 
+/** Projects use a language suffix; repeated folder/file names describe one project. */
+export function describeProjectPath(file: string) {
+  const { language, slug } = describePostPath(file);
+  const parts = slug.split('/');
+  if (parts.length > 1 && parts.at(-1) === parts.at(-2)) parts.pop();
+  return { id: parts.join('/') + '/' + language, language, slug: parts.join('/') };
+}
+
 export function postSourcePath(filePath: string | undefined): string | undefined {
   return filePath?.replaceAll('\\', '/').match(/(?:^|\/)content\/post\/(.+)$/)?.[1];
 }

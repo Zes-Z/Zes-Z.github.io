@@ -1,14 +1,12 @@
 ---
 title: "Obsidian入門"
-category: Math & Coding
 description: "Obsidianは、Markdownをベースにした強力なローカルファーストのナレッジベース兼ノートアプリで、端末上で直接動作します。思考を整理し、個人の知識ネットワークを構築し、デジタルな「第二の脳」を作るのに役立ちます。"
-pubDate: "2026-06-11"
-tag: [obsidian,introduction]
-postImage:
-homepined: false
-pinedOrder: 0
+date: "2026-06-11"
+category: "Math & Coding"
+tag: ["obsidian","introduction"]
+image:
+pined: 0
 draft: true
-
 ---
 
 

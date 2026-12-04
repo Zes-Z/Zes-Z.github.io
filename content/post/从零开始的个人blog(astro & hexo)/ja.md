@@ -1,12 +1,11 @@
 ---
 title: "ゼロから個人ブログを作る（Astro・Hexo）"
 description: "AstroまたはHexoで個人ブログを作成し、公開するまでの手順を紹介します。"
-pubDate: "2026-03-15"
+date: "2026-03-15"
 category: "Math & Coding"
-tag: [blog,astro,hexo,introduction]
-postImage:
-homepined: false
-pinedOrder: 0
+tag: ["blog","astro","hexo","introduction"]
+image:
+pined: 0
 draft: false
 ---
 

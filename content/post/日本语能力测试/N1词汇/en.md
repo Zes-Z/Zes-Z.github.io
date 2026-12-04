@@ -1,12 +1,11 @@
 ---
 title: "N1 vocabulary"
-description: ""
-pubDate: "2026-11-17"
+description:
+date: "2026-11-17"
 category: "Ling."
-tag: [N1,vocabulary]
-postImage:
-homepined: false
-pinedOrder: 0
+tag: ["N1","vocabulary"]
+image:
+pined: 0
 draft: false
 ---
 

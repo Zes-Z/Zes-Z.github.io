@@ -1,13 +1,11 @@
 ---
 title: "Markdown構文クイックリファレンス"
-description: 'Markdownの見出し、書式、リスト、引用、表、リンク、メディア、脚注、コードブロックをまとめたリファレンスです。'
-pubDate: "2026-03-04"
+description: "Markdownの見出し、書式、リスト、引用、表、リンク、メディア、脚注、コードブロックをまとめたリファレンスです。"
+date: "2026-03-04"
 category: "Math & Coding"
-tag: [markdown,introduction]
-
-postImage: "./码头木桥.jpg"
-homepined: true
-pinedまたはder: 2
+tag: ["markdown","introduction"]
+image: "./码头木桥.jpg"
+pined: 2
 draft: false
 ---
 

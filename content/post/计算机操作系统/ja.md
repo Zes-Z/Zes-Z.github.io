@@ -1,12 +1,11 @@
 ---
 title: "オペレーティングシステム"
 description: "オペレーティングシステム"
-pubDate: "2026-10-06"
+date: "2026-10-06"
 category: "Math & Coding"
 tag: []
-postImage:
-homepined: false
-pinedOrder: 0
+image:
+pined: 0
 draft: false
 ---
 

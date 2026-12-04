@@ -1,13 +1,11 @@
 ---
 title: "Zoteroの容量を25 GB増やす"
-description: 'クラウドストレージのWebDAV機能を使って、Zoteroの容量を無料で25 GBに拡張する方法を紹介します。'
-pubDate: "2026-04-03"
+description: "クラウドストレージのWebDAV機能を使って、Zoteroの容量を無料で25 GBに拡張する方法を紹介します。"
+date: "2026-04-03"
 category: "Math & Coding"
-tag: [zotero,webdav]
-# updatedDate: "2026-06-23"
-postImage: " "
-homepined: false
-pinedOrder: 0
+tag: ["zotero","webdav"]
+image:
+pined: 0
 draft: false
 ---
 

@@ -31,7 +31,11 @@
   },
   "dependencies": {
     "storeDir": null,
-    "registry": "https://registry.npmmirror.com"
+    "registry": "https://registry.npmmirror.com",
+    "allowBuilds": {
+      "esbuild": true,
+      "sharp": true
+    }
   },
   "projects": {
     "Zes4U": {
@@ -42,7 +46,7 @@
         "post",
         "album",
         "welcome-site",
-        "friends.json"
+        "friend.json"
       ],
       "tools": [
         "sync-music-index.mjs",
@@ -76,7 +80,7 @@
         "album",
         "project",
         "welcome-site",
-        "friends.json"
+        "friend.json"
       ],
       "componentMap": {
         "AvatarDock.astro": "AvatarDock.astro",
@@ -104,7 +108,8 @@
         "chroma/ChromaGrid.tsx": "chroma/ChromaGrid.tsx",
         "orb/CrystalizedBall/CrystalizedBall.css": "orb/CrystalizedBall/CrystalizedBall.css",
         "orb/CrystalizedBall/CrystalizedBall.tsx": "orb/CrystalizedBall/CrystalizedBall.tsx",
-        "orb/SeaCrystalOrb.tsx": "orb/SeaCrystalOrb.tsx"
+        "orb/SeaCrystalOrb.tsx": "orb/SeaCrystalOrb.tsx",
+        "FriendLinks.astro": "FriendLinks.astro"
       }
     },
     "zsplayer": {
@@ -121,9 +126,6 @@
         "post",
         "album"
       ],
-      "tools": [
-        "sync-photo-index.mjs"
-      ],
       "postLinkPattern": "/post/{id}/",
       "componentMap": {
         "Icon.astro": "Icon.astro"
@@ -134,11 +136,34 @@
       "type": "theme",
       "components": "src/components",
       "content": [],
-      "toolDirectories": [],
       "componentMap": {
         "SmoothScroll.astro": "SmoothScroll.astro"
       },
       "astroConfig": "astro.theme.config.mjs"
+    },
+    "funiki": {
+      "path": "Blog/funiki",
+      "type": "theme",
+      "components": "src/components",
+      "content": [
+        "album",
+        "post",
+        "project",
+        "friend.json"
+      ],
+      "astroConfig": "astro.theme.config.mjs",
+      "componentMap": {
+        "Dock.astro": "Dock.astro",
+        "Hero.astro": "Hero.funiki.astro",
+        "Icon.astro": "Icon.astro",
+        "LifeWall.astro": "LifeWall.astro",
+        "ProjectsRail.astro": "ProjectsRail.astro",
+        "Sheet.astro": "Sheet.astro",
+        "Tail.astro": "Tail.astro",
+        "ThoughtsWall.astro": "ThoughtsWall.astro",
+        "FriendLinks.astro": "FriendLinks.astro"
+      },
+      "postLinkPattern": "/#post:{id}"
     }
   },
   "io": {

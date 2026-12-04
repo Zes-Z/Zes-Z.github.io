@@ -1,3 +1,13 @@
+---
+title: "电路变量的定义"
+description:
+date: "2026-11-02"
+category: "Math & Coding"
+tag: ["电路"]
+image:
+pined: 0
+draft: false
+---
 <!-- ---
 title: "基本电路观念"
 description: ""

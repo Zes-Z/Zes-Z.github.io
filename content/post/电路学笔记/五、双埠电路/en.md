@@ -1,3 +1,13 @@
+---
+title: "Basic Concepts"
+description:
+date: "2026-11-19"
+category: "Math & Coding"
+tag: ["电路"]
+image:
+pined: 0
+draft: false
+---
 
 ## Basic Concepts
 ### Port

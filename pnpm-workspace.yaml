@@ -4,6 +4,7 @@ packages:
   - "./Blog/Aitai"
   - "./Blog/haruya"
   - "./Blog/flysea"
+  - "./Blog/funiki"
 
 registry: "https://registry.npmmirror.com"
 sharedWorkspaceLockfile: true

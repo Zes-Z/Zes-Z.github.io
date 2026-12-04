@@ -1,3 +1,13 @@
+---
+title: "向量分析"
+description:
+date: "2026-11-02"
+category: "Math & Coding"
+tag: ["电路"]
+image:
+pined: 0
+draft: false
+---
 ## 向量分析
 ### 前置三角函数知识 
 :::tip[正弦、余弦互化与叠加]

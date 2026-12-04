@@ -1,3 +1,13 @@
+---
+title: "操作系统的定义"
+description:
+date: "2026-11-02"
+category: "Math & Coding"
+tag: []
+image:
+pined: 0
+draft: false
+---
 
 ## 操作系统的定义
 :::defi

@@ -1,14 +1,11 @@
 ---
 title: "SQL（構造化照会言語）：インストールと使い方"
-description: 'PostgreSQLのインストール、SQLの基礎やJOIN、psycopg2を使ったPythonからの接続方法を解説します。'
-pubDate: "2026-04-19"
-updatedDate: "2026-06-22"
+description: "PostgreSQLのインストール、SQLの基礎やJOIN、psycopg2を使ったPythonからの接続方法を解説します。"
+date: "2026-04-19"
 category: "Math & Coding"
-tag: [sql,PostgreSQL]
-heroImage: ""
-homeFeatured: false   # 用于指定在首页 Read 区优先大图片展示
-# homeHeroOrder:      # ホーム紹介文の下に固定表示する記事の順序。MyBlogsrcpagesindex.astroの27行目で記事を追加
-# homeOrder:          # ホームのAll Posts欄の順序を指定
+tag: ["sql","PostgreSQL"]
+image:
+pined: 0
 draft: false
 ---
 

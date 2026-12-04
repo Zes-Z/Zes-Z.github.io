@@ -1,12 +1,11 @@
 ---
 title: "电路学笔记"
-description: ""
-pubDate: "2026-09-14"
+description:
+date: "2026-09-14"
 category: "Math & Coding"
 tag: ["电路"]
-postImage:
-homepined: false
-pinedOrder: 0
+image:
+pined: 0
 draft: false
 ---
 

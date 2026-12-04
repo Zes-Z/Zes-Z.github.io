@@ -28,7 +28,8 @@
     "../../components/chroma/ChromaGrid.tsx",
     "../../components/orb/CrystalizedBall/CrystalizedBall.css",
     "../../components/orb/CrystalizedBall/CrystalizedBall.tsx",
-    "../../components/orb/SeaCrystalOrb.tsx"
+    "../../components/orb/SeaCrystalOrb.tsx",
+    "../../components/FriendLinks.astro"
   ],
   "exclude": [
     "dist"
@@ -188,6 +189,12 @@
       ],
       "@components/orb/SeaCrystalOrb": [
         "../../components/orb/SeaCrystalOrb.tsx"
+      ],
+      "@components/FriendLinks.astro": [
+        "../../components/FriendLinks.astro"
+      ],
+      "@components/FriendLinks": [
+        "../../components/FriendLinks.astro"
       ],
       "@components/*": [
         "../../components/*"

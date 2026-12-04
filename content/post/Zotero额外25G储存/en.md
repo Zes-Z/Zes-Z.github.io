@@ -1,13 +1,11 @@
 ---
 title: "Add 25 GB of Zotero Storage"
-description: 'Use a cloud drive’s WebDAV feature to expand Zotero storage to 25 GB at no cost.'
-pubDate: "2026-04-03"
+description: "Use a cloud drive’s WebDAV feature to expand Zotero storage to 25 GB at no cost."
+date: "2026-04-03"
 category: "Math & Coding"
-tag: [zotero,webdav]
-# updatedDate: "2026-06-23"
-postImage: " "
-homepined: false
-pinedOrder: 0
+tag: ["zotero","webdav"]
+image:
+pined: 0
 draft: false
 ---
 

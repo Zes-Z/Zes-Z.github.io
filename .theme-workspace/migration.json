@@ -5083,6 +5083,530 @@
       "project": "Aitai",
       "logical": "folder/FolderGateway.tsx",
       "originalSource": "Aitai/src/components/folder/FolderGateway.tsx"
+    },
+    {
+      "action": "conflict",
+      "project": "funiki",
+      "kind": "content",
+      "source": "Blog/funiki/src/content/album/photometa.json",
+      "target": "content/album/photometa.json",
+      "preserved": ".theme-workspace/conflicts/funiki/content/album/photometa.json",
+      "bytes": 6190,
+      "sha256": "765a22bd0c94dadd8ac904bc98996eaccb98cfa2b76142d075f4b4b4818299ff"
+    },
+    {
+      "action": "moved",
+      "project": "funiki",
+      "kind": "content",
+      "source": "Blog/funiki/src/content/album/photos/life-01.jpg",
+      "target": "content/album/photos/life-01.jpg",
+      "bytes": 362844,
+      "sha256": "4790b3e1c3e5ad67fc61fdfe513f5d331ba94a15efb44b748632ab74095fed9a"
+    },
+    {
+      "action": "moved",
+      "project": "funiki",
+      "kind": "content",
+      "source": "Blog/funiki/src/content/album/photos/life-02.jpg",
+      "target": "content/album/photos/life-02.jpg",
+      "bytes": 140770,
+      "sha256": "8ba83b16077ef38432dbee9f94a6a66b873fe0d9ee49ac967928d5965018ac2b"
+    },
+    {
+      "action": "moved",
+      "project": "funiki",
+      "kind": "content",
+      "source": "Blog/funiki/src/content/album/photos/life-03.jpg",
+      "target": "content/album/photos/life-03.jpg",
+      "bytes": 409674,
+      "sha256": "e7daa92b629d56e7fc21932937b5330da1e9adadeabb91df9f2e7db175033b5c"
+    },
+    {
+      "action": "moved",
+      "project": "funiki",
+      "kind": "content",
+      "source": "Blog/funiki/src/content/album/photos/life-04.jpg",
+      "target": "content/album/photos/life-04.jpg",
+      "bytes": 276477,
+      "sha256": "b6c93e12b7bac9d5a158771f6eb852caf82f4cbdd0628376cf02fcba9c664a88"
+    },
+    {
+      "action": "moved",
+      "project": "funiki",
+      "kind": "content",
+      "source": "Blog/funiki/src/content/album/photos/life-05.jpg",
+      "target": "content/album/photos/life-05.jpg",
+      "bytes": 198065,
+      "sha256": "c8e0f5313b502034d7b116aabee37c4c6e0728fe923de735402962fe7d4656f7"
+    },
+    {
+      "action": "moved",
+      "project": "funiki",
+      "kind": "content",
+      "source": "Blog/funiki/src/content/album/photos/life-06.jpg",
+      "target": "content/album/photos/life-06.jpg",
+      "bytes": 209855,
+      "sha256": "f6280decda542996f41fc84d03030c492a3984bcfc4bc4e96eb33b8998578afc"
+    },
+    {
+      "action": "moved",
+      "project": "funiki",
+      "kind": "content",
+      "source": "Blog/funiki/src/content/album/photos/life-07.jpg",
+      "target": "content/album/photos/life-07.jpg",
+      "bytes": 168282,
+      "sha256": "7fcf3133e16e8be49b3a2224342f7d4d052f25fd8970a2e825a97cfcfee68c78"
+    },
+    {
+      "action": "moved",
+      "project": "funiki",
+      "kind": "content",
+      "source": "Blog/funiki/src/content/album/photos/life-08.jpg",
+      "target": "content/album/photos/life-08.jpg",
+      "bytes": 218346,
+      "sha256": "eb60578897dd4348f419bfddb45a771c06b7d70accc8c93f44ec995a8f99ea63"
+    },
+    {
+      "action": "moved",
+      "project": "funiki",
+      "kind": "content",
+      "source": "Blog/funiki/src/content/album/photos/life-09.jpg",
+      "target": "content/album/photos/life-09.jpg",
+      "bytes": 154702,
+      "sha256": "e113c6749aea464746befd2a7365bb2b52b03bbb5c5e425d45092a3d1c2f0b80"
+    },
+    {
+      "action": "moved",
+      "project": "funiki",
+      "kind": "content",
+      "source": "Blog/funiki/src/content/album/photos/life-10.jpg",
+      "target": "content/album/photos/life-10.jpg",
+      "bytes": 135358,
+      "sha256": "477642021b9bf42b404e419d47198d094b528bb4ac8567c3435366f79a149002"
+    },
+    {
+      "action": "moved",
+      "project": "funiki",
+      "kind": "content",
+      "source": "Blog/funiki/src/content/album/photos/life-11.jpg",
+      "target": "content/album/photos/life-11.jpg",
+      "bytes": 227154,
+      "sha256": "88713aee30b9266884a95043c7e56c91dfe81ccdb470279d8afcfe1367fdfb07"
+    },
+    {
+      "action": "moved",
+      "project": "funiki",
+      "kind": "content",
+      "source": "Blog/funiki/src/content/album/photos/life-12.jpg",
+      "target": "content/album/photos/life-12.jpg",
+      "bytes": 131284,
+      "sha256": "66b52f75cd67e465b2359dfbde5d34f23dfe40ed01a281b4074123ffc4715a01"
+    },
+    {
+      "action": "moved",
+      "project": "funiki",
+      "kind": "content",
+      "source": "Blog/funiki/src/content/album/photos/life-13.jpg",
+      "target": "content/album/photos/life-13.jpg",
+      "bytes": 146477,
+      "sha256": "f424ed610712fe3ef63a078e274a49e2c923175dcb0bf04620cd171e2f94904c"
+    },
+    {
+      "action": "moved",
+      "project": "funiki",
+      "kind": "content",
+      "source": "Blog/funiki/src/content/album/photos/life-14.jpg",
+      "target": "content/album/photos/life-14.jpg",
+      "bytes": 150213,
+      "sha256": "9cabe8b53999afa015e67951051b2e61597cc4fbdfc071020b72bfa35407bd10"
+    },
+    {
+      "action": "moved",
+      "project": "funiki",
+      "kind": "content",
+      "source": "Blog/funiki/src/content/album/photos/life-15.jpg",
+      "target": "content/album/photos/life-15.jpg",
+      "bytes": 536894,
+      "sha256": "5514cd5fa0b63160ea49a4bd090bc1632ef355738a2bd9eb0c7ae81ad49d3743"
+    },
+    {
+      "action": "moved",
+      "project": "funiki",
+      "kind": "content",
+      "source": "Blog/funiki/src/content/album/photos/life-16.jpg",
+      "target": "content/album/photos/life-16.jpg",
+      "bytes": 405427,
+      "sha256": "b7277691abd1e5d7ce3d75858e7601e38b9abdebc7a0c0a7c3814a4d47e2cfb7"
+    },
+    {
+      "action": "moved",
+      "project": "funiki",
+      "kind": "content",
+      "source": "Blog/funiki/src/content/album/photos/life-17.jpg",
+      "target": "content/album/photos/life-17.jpg",
+      "bytes": 290961,
+      "sha256": "0ed7f4fa12797b0b411aae7e4d672a78aaa3bead4c80800304fb5e1f969cbd65"
+    },
+    {
+      "action": "moved",
+      "project": "funiki",
+      "kind": "content",
+      "source": "Blog/funiki/src/content/album/photos/life-18.jpg",
+      "target": "content/album/photos/life-18.jpg",
+      "bytes": 148002,
+      "sha256": "d27b7e3c78dcdcb9fc59355bcfeef4ebbf67bcd3b34dff4e6300c21ede7c6d8c"
+    },
+    {
+      "action": "moved",
+      "project": "funiki",
+      "kind": "content",
+      "source": "Blog/funiki/src/content/album/photos/life-19.jpg",
+      "target": "content/album/photos/life-19.jpg",
+      "bytes": 203192,
+      "sha256": "6cab19235cb37ffebd0f9c7d060c2903e63bde342c46301bbea6653c6cf27583"
+    },
+    {
+      "action": "moved",
+      "project": "funiki",
+      "kind": "content",
+      "source": "Blog/funiki/src/content/album/photos/life-20.jpg",
+      "target": "content/album/photos/life-20.jpg",
+      "bytes": 223978,
+      "sha256": "d409fbd786fdbd04f188957322cb7ba80925e4886a33bfe025c5dfec5219f61d"
+    },
+    {
+      "action": "moved",
+      "project": "funiki",
+      "kind": "content",
+      "source": "Blog/funiki/src/content/album/videos/live-01.mp4",
+      "target": "content/album/videos/live-01.mp4",
+      "bytes": 374143,
+      "sha256": "bf1157d9b3755a84dd84b448f59b9b55980caba2a45a7fb8f2cc64ff5dd6d668"
+    },
+    {
+      "action": "moved",
+      "project": "funiki",
+      "kind": "content",
+      "source": "Blog/funiki/src/content/album/videos/live-02.mp4",
+      "target": "content/album/videos/live-02.mp4",
+      "bytes": 261921,
+      "sha256": "e4f5069d2ad1997bbd9e5e02b984924dbd1482e5b503db9da8b839d0d6218415"
+    },
+    {
+      "action": "moved",
+      "project": "funiki",
+      "kind": "content",
+      "source": "Blog/funiki/src/content/album/videos/live-03.mp4",
+      "target": "content/album/videos/live-03.mp4",
+      "bytes": 334002,
+      "sha256": "85ee7ecda984db6886e6652fe76360e430feede07482e6eca27713231485eafb"
+    },
+    {
+      "action": "moved",
+      "project": "funiki",
+      "kind": "content",
+      "source": "Blog/funiki/src/content/post/a-walk-in-rain/cover.jpg",
+      "target": "content/post/a-walk-in-rain/cover.jpg",
+      "bytes": 262523,
+      "sha256": "9cdab150ab76e57578e4f3d54090d6bbff3b293f9c6e967e9d7438e76bcc5da2"
+    },
+    {
+      "action": "moved",
+      "project": "funiki",
+      "kind": "content",
+      "source": "Blog/funiki/src/content/post/a-walk-in-rain/index.md",
+      "target": "content/post/a-walk-in-rain/index.md",
+      "bytes": 802,
+      "sha256": "11bf16a0e72ac665db03b0f6949ddb4b7b09d87858b213a0b3249098c2360eae"
+    },
+    {
+      "action": "moved",
+      "project": "funiki",
+      "kind": "content",
+      "source": "Blog/funiki/src/content/post/film-not-digital/cover.jpg",
+      "target": "content/post/film-not-digital/cover.jpg",
+      "bytes": 127078,
+      "sha256": "2005db63974c2e02187ec44d11263f5a10a5ac87e6b34bf0ddaf76b46bd523fe"
+    },
+    {
+      "action": "moved",
+      "project": "funiki",
+      "kind": "content",
+      "source": "Blog/funiki/src/content/post/film-not-digital/index.md",
+      "target": "content/post/film-not-digital/index.md",
+      "bytes": 873,
+      "sha256": "77db16c48a49f552f160e94339eb363ccab6cb3671678c7412c7a066862f1dee"
+    },
+    {
+      "action": "moved",
+      "project": "funiki",
+      "kind": "content",
+      "source": "Blog/funiki/src/content/post/keep-a-notebook/cover.jpg",
+      "target": "content/post/keep-a-notebook/cover.jpg",
+      "bytes": 257893,
+      "sha256": "b7b56eb952b19a0e51a8822ddc12781e4695cccc0f193b199045784977ad2054"
+    },
+    {
+      "action": "moved",
+      "project": "funiki",
+      "kind": "content",
+      "source": "Blog/funiki/src/content/post/keep-a-notebook/index.md",
+      "target": "content/post/keep-a-notebook/index.md",
+      "bytes": 851,
+      "sha256": "8d24dd035f6e9f630719b8ed6a66b7a556a7829822b0cdfbf68bf52971763efd"
+    },
+    {
+      "action": "moved",
+      "project": "funiki",
+      "kind": "content",
+      "source": "Blog/funiki/src/content/project/paper-plain/cover.jpg",
+      "target": "content/project/paper-plain/cover.jpg",
+      "bytes": 199071,
+      "sha256": "2e5abcdb47cb38f07f03850bf24701d528f03bed89f678325d63222950c0123b"
+    },
+    {
+      "action": "moved",
+      "project": "funiki",
+      "kind": "content",
+      "source": "Blog/funiki/src/content/project/paper-plain/gallery-01.jpg",
+      "target": "content/project/paper-plain/gallery-01.jpg",
+      "bytes": 219458,
+      "sha256": "4cdb07a1078e76757407cdb08ad9a73918e0437c28b040f8c524ca2cd752656c"
+    },
+    {
+      "action": "moved",
+      "project": "funiki",
+      "kind": "content",
+      "source": "Blog/funiki/src/content/project/paper-plain/gallery-02.jpg",
+      "target": "content/project/paper-plain/gallery-02.jpg",
+      "bytes": 122671,
+      "sha256": "c358fffdc6ae23845a43181e2d9d811e2283186e074f8e5dbcb24cbed701f673"
+    },
+    {
+      "action": "moved",
+      "project": "funiki",
+      "kind": "content",
+      "source": "Blog/funiki/src/content/project/paper-plain/paper-plain.md",
+      "target": "content/project/paper-plain/paper-plain.md",
+      "bytes": 1324,
+      "sha256": "1406cccb1a1c1e6604e34b4875121324bdc925ae1bfed4ce16b477f5e4574a40"
+    },
+    {
+      "action": "moved",
+      "project": "funiki",
+      "kind": "content",
+      "source": "Blog/funiki/src/content/project/shanwu/cover.jpg",
+      "target": "content/project/shanwu/cover.jpg",
+      "bytes": 296202,
+      "sha256": "7b636fceb893aab377150cfd2603ab4f49f22a9b9b63dd0e20632ef45e7a44d7"
+    },
+    {
+      "action": "moved",
+      "project": "funiki",
+      "kind": "content",
+      "source": "Blog/funiki/src/content/project/shanwu/gallery-01.jpg",
+      "target": "content/project/shanwu/gallery-01.jpg",
+      "bytes": 301677,
+      "sha256": "3c8664b735ec768b8bc2cc6b25633c3195ed4dab9285fd8703642dcf81e09741"
+    },
+    {
+      "action": "moved",
+      "project": "funiki",
+      "kind": "content",
+      "source": "Blog/funiki/src/content/project/shanwu/gallery-02.jpg",
+      "target": "content/project/shanwu/gallery-02.jpg",
+      "bytes": 168691,
+      "sha256": "f783db57bf29fc8e2b03afc380abce062b549f31c0bdfea76a36738a0d35df08"
+    },
+    {
+      "action": "moved",
+      "project": "funiki",
+      "kind": "content",
+      "source": "Blog/funiki/src/content/project/shanwu/shanwu.md",
+      "target": "content/project/shanwu/shanwu.md",
+      "bytes": 1495,
+      "sha256": "ac82f6c47ac4fc3b510ab80553fc3dbf1a10938be8e3e9c6a3f838164883177a"
+    },
+    {
+      "action": "moved",
+      "project": "funiki",
+      "kind": "content",
+      "source": "Blog/funiki/src/content/project/slow-tools/cover.jpg",
+      "target": "content/project/slow-tools/cover.jpg",
+      "bytes": 348204,
+      "sha256": "b23c73d11acf393a3ca858fe77886e90d570f2924e37940f7a887297aae0b668"
+    },
+    {
+      "action": "moved",
+      "project": "funiki",
+      "kind": "content",
+      "source": "Blog/funiki/src/content/project/slow-tools/gallery-01.jpg",
+      "target": "content/project/slow-tools/gallery-01.jpg",
+      "bytes": 410645,
+      "sha256": "a3b141b8540f7eef48ce373d81cc68bd411603ea5c00a9a36aa3fa1112deef76"
+    },
+    {
+      "action": "moved",
+      "project": "funiki",
+      "kind": "content",
+      "source": "Blog/funiki/src/content/project/slow-tools/gallery-02.jpg",
+      "target": "content/project/slow-tools/gallery-02.jpg",
+      "bytes": 230515,
+      "sha256": "9bb3ec96de4380103a0aaf73b65ee187dd1a92afa5b96c61c5d8d2a5f6e207b7"
+    },
+    {
+      "action": "moved",
+      "project": "funiki",
+      "kind": "content",
+      "source": "Blog/funiki/src/content/project/slow-tools/slow-tools.md",
+      "target": "content/project/slow-tools/slow-tools.md",
+      "bytes": 1468,
+      "sha256": "2280d737572bf63897e8ec984ee0850d790b99a827f1b35ce5c7ac23b0a889dd"
+    },
+    {
+      "action": "component-shared",
+      "project": "funiki",
+      "kind": "components",
+      "logical": "Dock.astro",
+      "originalSource": "Blog/funiki/src/components/Dock.astro",
+      "source": "Blog/funiki/src/components/Dock.astro",
+      "target": "components/Dock.astro",
+      "bytes": 6460,
+      "sha256": "49e59d9004748b349a377a9a864ea9548a7c53a8941483b77292ba799356bf1b"
+    },
+    {
+      "action": "component-shared",
+      "project": "funiki",
+      "kind": "components",
+      "logical": "Hero.astro",
+      "originalSource": "Blog/funiki/src/components/Hero.astro",
+      "source": "Blog/funiki/src/components/Hero.astro",
+      "target": "components/Hero.funiki.astro",
+      "bytes": 9946,
+      "sha256": "dca324db33cc5d14225fb733116620cd49b8757209d84c7083310820c88080af"
+    },
+    {
+      "action": "component-reused",
+      "project": "funiki",
+      "kind": "components",
+      "logical": "Icon.astro",
+      "originalSource": "Blog/funiki/src/components/Icon.astro",
+      "source": "Blog/funiki/src/components/Icon.astro",
+      "target": "components/Icon.astro",
+      "bytes": 6430,
+      "sha256": "1f7b2e952bccb03b2ef151bd88e0eb472980e867e5bc3f71facd45462d8c4daf"
+    },
+    {
+      "action": "component-shared",
+      "project": "funiki",
+      "kind": "components",
+      "logical": "LifeWall.astro",
+      "originalSource": "Blog/funiki/src/components/LifeWall.astro",
+      "source": "Blog/funiki/src/components/LifeWall.astro",
+      "target": "components/LifeWall.astro",
+      "bytes": 13625,
+      "sha256": "6508eedd8813b30cd449b42d4dda88b99e558c220292a55cd1b8849811a1814d"
+    },
+    {
+      "action": "component-shared",
+      "project": "funiki",
+      "kind": "components",
+      "logical": "ProjectsRail.astro",
+      "originalSource": "Blog/funiki/src/components/ProjectsRail.astro",
+      "source": "Blog/funiki/src/components/ProjectsRail.astro",
+      "target": "components/ProjectsRail.astro",
+      "bytes": 10654,
+      "sha256": "9e29f2582972394d24e3c25f90271e06816fb76958f9800f31fc0b8c0ae6cf48"
+    },
+    {
+      "action": "component-shared",
+      "project": "funiki",
+      "kind": "components",
+      "logical": "Sheet.astro",
+      "originalSource": "Blog/funiki/src/components/Sheet.astro",
+      "source": "Blog/funiki/src/components/Sheet.astro",
+      "target": "components/Sheet.astro",
+      "bytes": 3407,
+      "sha256": "06d7349a285b10d33699fb75324b92f51a0b5b89d38adc7f1ee10adac44deebf"
+    },
+    {
+      "action": "component-shared",
+      "project": "funiki",
+      "kind": "components",
+      "logical": "Tail.astro",
+      "originalSource": "Blog/funiki/src/components/Tail.astro",
+      "source": "Blog/funiki/src/components/Tail.astro",
+      "target": "components/Tail.astro",
+      "bytes": 11851,
+      "sha256": "d42c51e146fe49a627aec45ccfe0574572a93864035cb6bb20ec725b5d94ccbc"
+    },
+    {
+      "action": "component-shared",
+      "project": "funiki",
+      "kind": "components",
+      "logical": "ThoughtsWall.astro",
+      "originalSource": "Blog/funiki/src/components/ThoughtsWall.astro",
+      "source": "Blog/funiki/src/components/ThoughtsWall.astro",
+      "target": "components/ThoughtsWall.astro",
+      "bytes": 14243,
+      "sha256": "895d1a0293a946d3ee8b00bba50669c7c7dacf0ac250fe8abe6971682c9c271c"
+    },
+    {
+      "action": "moved",
+      "project": "funiki",
+      "kind": "tools-scripts",
+      "source": "Blog/funiki/scripts/__pycache__/generate-assets.cpython-312.pyc",
+      "target": "scripts/themes/funiki/scripts/__pycache__/generate-assets.cpython-312.pyc",
+      "bytes": 32619,
+      "sha256": "c5ced6b6572d97315c240eafd1a6408a3b654cda7248029c9100e2c8738c909d"
+    },
+    {
+      "action": "moved",
+      "project": "funiki",
+      "kind": "tools-scripts",
+      "source": "Blog/funiki/scripts/asset-credits.md",
+      "target": "scripts/themes/funiki/scripts/asset-credits.md",
+      "bytes": 6724,
+      "sha256": "6376a30c16a77d2caf1210fa50342d91fe59d06da1e951cf97f24b6563db4cf7"
+    },
+    {
+      "action": "moved",
+      "project": "funiki",
+      "kind": "tools-scripts",
+      "source": "Blog/funiki/scripts/generate-assets.py",
+      "target": "scripts/themes/funiki/scripts/generate-assets.py",
+      "bytes": 25587,
+      "sha256": "f59f65104155cf11911d7f13c324196a56f19dac1e3c26a0b658c95ffc895119"
+    },
+    {
+      "action": "moved",
+      "project": "funiki",
+      "kind": "tools-scripts",
+      "source": "Blog/funiki/scripts/test-depth.mjs",
+      "target": "scripts/themes/funiki/scripts/test-depth.mjs",
+      "bytes": 23962,
+      "sha256": "da8d50e4feaf270ba6e1123ab0a38640c3dc0ec1c65f9b430b0cebec5d191596"
+    },
+    {
+      "action": "archived-workflows",
+      "project": "funiki",
+      "source": "Blog/funiki/.github/workflows",
+      "preserved": ".theme-workspace/original-workflows/funiki"
+    },
+    {
+      "action": "restored-theme-tools",
+      "project": "funiki",
+      "source": "scripts/themes/funiki/scripts",
+      "target": "Blog/funiki/scripts"
+    },
+    {
+      "action": "removed-obsolete-index-generator",
+      "project": "haruya",
+      "source": "scripts/sync-photo-index.mjs",
+      "bytes": 1705,
+      "sha256": "a3bfefb8e95f3194a8e41e18cbffc3255a09a176f020fe12b70bc4e582415156",
+      "replacement": "content/album/photo-video.json",
+      "reason": "Use the project-wide album index; do not generate a theme-specific index."
     }
   ]
 }

@@ -1,13 +1,11 @@
 ---
 title: "リンク集"
 description: "学校、語学学習、メディア、デザイン、数学、プログラミングに役立つリンクをまとめています。"
-pubDate: "2026-04-11"
+date: "2026-04-11"
 category: "Math & Coding"
-tag: [links]
-
-postImage: "./海浪海鸥.jpg"
-homepined: true
-pinedOrder: 0
+tag: ["links"]
+image: "./海浪海鸥.jpg"
+pined: 1
 draft: false
 ---
 

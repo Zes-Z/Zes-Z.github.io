@@ -1,14 +1,17 @@
 ---
 title: "Daily Up"
-index: "01"
+index: "04"
 year: "2026"
-role: "设计 + 前端"
-summary: "一个每天推你一把的小工具。把“明天再说”变成“现在做一点”。"
-tags: ["Astro","GSAP","Supabase"]
-palette: ["#0b1026","#243a8f","#8fb3ff"]
-draft: true
+role: "设计与开发"
+summary: "本地存储的桌面每日任务清单，让每天的进度清晰可见。"
+tags: ["Qt 6", "QML", "C++", "SQLite"]
+cover: "./IMG_1199_1.JPG"
+palette: ["#0b1026", "#243a8f", "#8fb3ff"]
+draft: false
+link: "https://github.com/Zes-Z/QtCreator/tree/main/DailyUp"
+linkLabel: "GitHub"
 ---
 
-一个每天推你一把的小工具。把“明天再说”变成“现在做一点”。
+按日期管理任务，支持打卡、置顶、编辑与跨日继承，并提供主题和自定义配色。使用 Qt Quick 构建界面、SQLite 保存数据，无需账号或云端服务。
 
-过程记录还在整理。先看看它现在的样子，以及它是怎么被做出来的。
+[项目源码](https://github.com/Zes-Z/QtCreator/tree/main/DailyUp)

@@ -30,7 +30,7 @@ function validateSingleProjectWorkspace(settings) {
 
 export function parseImportArgs(args) {
   const options = { theme: args[0], prepareOnly: false, offline: false };
-  if (!options.theme || options.theme.startsWith('--')) throw new Error('用法：pnpm <主题名> in [--name <新主题名>] [--prepare-only] [--offline]');
+  if (!options.theme || options.theme.startsWith('--')) throw new Error('用法：pnpm in [主题名] [--name <新主题名>] [--prepare-only] [--offline]');
   for (let i = 1; i < args.length; i++) {
     if (args[i] === '--name') {
       if (!args[i + 1] || args[i + 1].startsWith('--')) throw new Error('--name 后需要主题名称。');
@@ -54,7 +54,7 @@ async function validateImportedTheme(root, id, project, options) {
       await runProcess('pnpm', ['--dir', destination, 'run', 'build'], { cwd: root, stdio: 'inherit', env });
       if (!existsSync(resolve(root, output))) throw new Error('主题 build 没有生成约定的 Astro 输出目录，请检查自定义构建脚本。');
     } catch (error) {
-      if (!(error instanceof InterruptedError)) error.message += `\n${id} 已接入工作区，当前主题与正式 dist 未切换。请在 ${project.path} 修正依赖或内容 schema 后运行 pnpm install，再运行 pnpm ${id} build。`;
+      if (!(error instanceof InterruptedError)) error.message += `\n${id} 已接入工作区，当前主题与正式 dist 未切换。请在 ${project.path} 修正依赖或内容 schema 后运行 pnpm install，再运行 pnpm build ${id}。`;
       throw error;
     } finally { rmSync(resolve(root, output), { recursive: true, force: true }); }
     console.log(`接入后的主题构建通过：${id}`);
@@ -87,7 +87,6 @@ async function connectDirectTheme(root, config, requested, options) {
     project.content = existsSync(contentSource) ? [...new Set(readdirSync(contentSource).filter(name => !name.startsWith('.')).map(name => config.shared.directoryMap?.[name] || name))] : [];
   }
   project.components ||= existsSync(resolve(source, 'src/component')) ? 'src/component' : 'src/components';
-  project.toolDirectories ||= ['scripts', 'cli', 'tools'].filter(name => existsSync(resolve(source, name)) && lstatSync(resolve(source, name)).isDirectory());
   config.projects[id] = project;
   themeCommandManifest(root, config);
   writeJSON(resolve(root, 'blog.config.json'), config);
@@ -107,7 +106,7 @@ export async function importTheme(root = ROOT, requested, options = {}) {
     const connected = await connectDirectTheme(root, config, requested, options);
     if (connected) return connected;
   }
-  if (dirname(source) !== io || !existsSync(source) || !lstatSync(source).isDirectory() || realpathSync(source) !== resolve(realpathSync(io), basename(source))) throw new Error(`请将独立 Astro 项目放在 ${config.io?.directory || 'io-theme'}/<目录名>，也可以将项目直接放到根目录或 Blog/ 后执行 pnpm <主题名> in；不能导入工作区外目录或目录链接。`);
+  if (dirname(source) !== io || !existsSync(source) || !lstatSync(source).isDirectory() || realpathSync(source) !== resolve(realpathSync(io), basename(source))) throw new Error(`请将独立 Astro 项目放在 ${config.io?.directory || 'io-theme'}/<目录名>，也可以将项目直接放到根目录或 Blog/ 后执行 pnpm in [主题名]；不能导入工作区外目录或目录链接。`);
   let id = options.name || basename(source);
   if (!/^[\p{L}\p{N}_-][\p{L}\p{N}_.-]*$/u.test(id) || ['__proto__', 'constructor', 'prototype'].includes(id)) throw new Error('主题名只能包含字母、数字、下划线、短横线和点，且不能以点开头。');
   const existing = Object.entries(config.projects).find(([name]) => name.toLowerCase() === id.toLowerCase());
@@ -120,7 +119,7 @@ export async function importTheme(root = ROOT, requested, options = {}) {
   if (existing && !relocated) throw new Error(`主题或项目 ${id} 已存在；使用 --name <新主题名> 导入另一份主题。`);
   if (relocated) id = existing[0];
   const destination = inside(root, 'Blog/' + id);
-  const auxiliaryPaths = [resolve(root, 'scripts/themes', id), resolve(root, '.theme-workspace/conflicts', id), resolve(root, '.theme-workspace/original-workflows', id), resolve(root, '.theme-workspace/original-dependency-configs/Blog', id)];
+  const auxiliaryPaths = [resolve(root, '.theme-workspace/conflicts', id), resolve(root, '.theme-workspace/original-workflows', id), resolve(root, '.theme-workspace/original-dependency-configs/Blog', id)];
   if (present(destination) || !relocated && auxiliaryPaths.some(present)) throw new Error(`主题 ${id} 的目标目录或归档已存在，拒绝覆盖。`);
   // Existing archives of a relocated workspace theme remain owned by that theme.
   const contextPaths = [destination, ...auxiliaryPaths.filter(path => !present(path))];
@@ -143,7 +142,6 @@ export async function importTheme(root = ROOT, requested, options = {}) {
   for (const [name, value] of Object.entries(allowed)) if (typeof value !== 'boolean') throw new Error(`无法导入依赖构建许可：${name}`);
   const contentSource = resolve(source, 'src/content');
   const content = relocated ? existing[1].content : existsSync(contentSource) ? [...new Set(readdirSync(contentSource).filter(name => !name.startsWith('.')).map(name => config.shared.directoryMap?.[name] || name))].sort() : [];
-  const toolDirectories = ['scripts', 'cli', 'tools'].filter(name => existsSync(resolve(source, name)) && lstatSync(resolve(source, name)).isDirectory());
   const archives = [];
   const plannedArchives = new Map();
   // Resolve local packages before making any change to the workspace.
@@ -177,7 +175,6 @@ export async function importTheme(root = ROOT, requested, options = {}) {
     project.astroConfig ||= readdirSync(source).find(name => /^astro\.theme\.config\.[cm]?[jt]s$/.test(name));
     if (!project.astroConfig || !existsSync(resolve(source, project.astroConfig))) throw new Error('迁移过的主题缺少原 Astro 配置，请从独立导出副本导入。');
   }
-  if (toolDirectories.length) project.toolDirectories = toolDirectories;
   config.projects[id] = project;
   config.discovery ||= { enabled: true };
   config.discovery.roots = [...new Set([...(config.discovery.roots || ['.']), 'Blog', 'vendor'])];

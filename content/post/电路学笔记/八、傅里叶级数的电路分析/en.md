@@ -1,3 +1,13 @@
+---
+title: "Purpose, Forms, and Physical Meaning of Fourier Series"
+description:
+date: "2026-11-19"
+category: "Math & Coding"
+tag: ["电路"]
+image:
+pined: 0
+draft: false
+---
 
 ## Purpose, Forms, and Physical Meaning of Fourier Series
 ### Purpose of Fourier Series

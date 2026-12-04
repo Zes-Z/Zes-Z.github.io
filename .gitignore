@@ -13,3 +13,5 @@ io-theme/*
 !io-theme/.gitkeep
 exports/
 .theme-workspace/import-*/
+__pycache__/
+*.py[cod]
