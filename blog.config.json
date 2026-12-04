@@ -118,29 +118,6 @@
       "format": "tgz",
       "name": "zsplayer"
     },
-    "haruya": {
-      "path": "Blog/haruya",
-      "type": "theme",
-      "components": "src/components",
-      "content": [
-        "post",
-        "album"
-      ],
-      "postLinkPattern": "/post/{id}/",
-      "componentMap": {
-        "Icon.astro": "Icon.astro"
-      }
-    },
-    "flysea": {
-      "path": "Blog/flysea",
-      "type": "theme",
-      "components": "src/components",
-      "content": [],
-      "componentMap": {
-        "SmoothScroll.astro": "SmoothScroll.astro"
-      },
-      "astroConfig": "astro.theme.config.mjs"
-    },
     "funiki": {
       "path": "Blog/funiki",
       "type": "theme",
