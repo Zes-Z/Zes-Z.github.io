@@ -1,0 +1,40 @@
+---
+import type { Lang } from "@theme/types";
+import "@theme/styles/reader.css";
+
+interface Props {
+  lang: Lang;
+  title: string;
+  subtitle?: string;
+  description?: string;
+  date?: Date | string;
+  dateText?: string;
+  category?: string;
+  tags?: readonly string[];
+  html: string;
+}
+const { lang, title, subtitle, description, date, dateText, category, tags = [], html } = Astro.props;
+const published = date ? new Date(date) : undefined;
+const validDate = published && !Number.isNaN(published.getTime()) ? published : undefined;
+const tocLabel = { zh: '目录', en: 'On this page', ja: '目次' }[lang];
+const formattedDate = dateText ?? (validDate ? `${validDate.getFullYear()}/${validDate.getMonth() + 1}/${validDate.getDate()}` : '');
+---
+
+<div class="zes-reader reader-layout" lang={lang} data-reader-layout>
+  <nav class="reader-toc" data-reader-toc data-lenis-prevent aria-label={tocLabel} hidden>
+    <ol class="reader-toc-list" data-reader-toc-list></ol>
+  </nav>
+  <article class="zes-reader reader-article" lang={lang} data-markdown-article>
+    <header class="reader-header">
+      <h1 class="reader-title">{title}</h1>
+      {subtitle && <p class="reader-description">{subtitle}</p>}
+      {description && <p class="reader-description">{description}</p>}
+      {(formattedDate || category || tags.length > 0) && <div class="reader-meta">
+        {formattedDate && <time datetime={validDate?.toISOString()}>{formattedDate}</time>}
+        {category && <span class="reader-chip">{category}</span>}
+        {tags.map(tag => <span class="reader-chip reader-chip--plain"># {tag}</span>)}
+      </div>}
+    </header>
+    <div class="zes-prose reader-body" set:html={html}></div>
+  </article>
+</div>

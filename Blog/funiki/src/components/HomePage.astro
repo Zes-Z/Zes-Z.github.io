@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import FriendLinks from '@components/FriendLinks.astro';
+import Hero from "@components/Hero.astro";
+import ProjectsRail from "@components/ProjectsRail.astro";
+import LifeWall from "@components/LifeWall.astro";
+import ThoughtsWall from "@components/ThoughtsWall.astro";
+import Tail from "@components/Tail.astro";
+import Dock from "@components/Dock.astro";
+import Sheet from "@components/Sheet.astro";
+import { getSiteConfig } from '../i18n';
+import type { Lang } from '../types';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const { sections } = getSiteConfig(lang);
+---
+
+<BaseLayout lang={lang}>
+  <main id="main" tabindex="-1">
+    <Hero lang={lang} />
+    <FriendLinks appearance="funiki" lang={lang} index={sections.friends.index} title={sections.friends.title} />
+    <ProjectsRail lang={lang} />
+    <LifeWall lang={lang} />
+    <ThoughtsWall lang={lang} />
+    <Tail lang={lang} />
+  </main>
+  <Dock lang={lang} />
+  <Sheet lang={lang} />
+</BaseLayout>

@@ -345,12 +345,12 @@ async function newPortfolio(initialName: string): Promise<void> {
       '',
     ].join('\n');
   writeFileSync(join(folder, 'portfolio.md'), frontmatter, 'utf8');
-  writeFileSync(join(folder, 'portfolio.json'), '{}\n', 'utf8');
+  writeFileSync(join(folder, 'mediameta.json'), '{}\n', 'utf8');
 
   console.log(`Created portfolio: src/content/album/${name}/`);
-  console.log(`Created: src/content/album/${name}/portfolio.md and portfolio.json`);
+  console.log(`Created: src/content/album/${name}/portfolio.md and mediameta.json`);
   console.log(`Default category: ${category}`);
-  console.log('Photo metadata will be synchronized into portfolio.json on dev, build, or gallery:sync.');
+  console.log('Photo metadata will be synchronized into mediameta.json on dev, build, or gallery:sync.');
 }
 
 const [command, ...args] = toolArgs;

@@ -3,32 +3,7 @@
   "include": [
     ".astro/types.d.ts",
     "**/*",
-    "../../components/AvatarDock.astro",
-    "../../components/BaseHead.astro",
-    "../../components/ContentFlow.astro",
-    "../../components/Harbor.astro",
-    "../../components/Hero.Aitai.astro",
-    "../../components/OrbArt.astro",
-    "../../components/PageTransition.astro",
-    "../../components/QuickLinkIcon.astro",
-    "../../components/ScrollProgress.astro",
-    "../../components/ThemeOrb.astro",
-    "../../components/ThemeTransition.astro",
-    "../../components/Toast.astro",
-    "../../components/backgrounds/Galaxy/Galaxy.css",
-    "../../components/backgrounds/Galaxy/Galaxy.tsx",
-    "../../components/backgrounds/Galaxy/GalaxyBackground.tsx",
-    "../../components/backgrounds/GradientWaves/GradientWaves.css",
-    "../../components/backgrounds/GradientWaves/GradientWaves.tsx",
-    "../../components/backgrounds/GradientWaves/SeaWaves.tsx",
-    "../../components/backgrounds/SideRays/DawnRays.tsx",
-    "../../components/backgrounds/SideRays/SideRays.css",
-    "../../components/backgrounds/SideRays/SideRays.tsx",
-    "../../components/chroma/ChromaGrid.css",
-    "../../components/chroma/ChromaGrid.tsx",
-    "../../components/orb/CrystalizedBall/CrystalizedBall.css",
-    "../../components/orb/CrystalizedBall/CrystalizedBall.tsx",
-    "../../components/orb/SeaCrystalOrb.tsx",
+    "../../components/MarkdownArticle.astro",
     "../../components/FriendLinks.astro"
   ],
   "exclude": [
@@ -37,158 +12,11 @@
   "compilerOptions": {
     "strictNullChecks": true,
     "paths": {
-      "react/jsx-runtime": [
-        "../../node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/jsx-runtime.d.ts"
+      "@components/MarkdownArticle.astro": [
+        "../../components/MarkdownArticle.astro"
       ],
-      "react/jsx-dev-runtime": [
-        "../../node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/jsx-dev-runtime.d.ts"
-      ],
-      "react": [
-        "../../node_modules/.pnpm/@types+react@19.3.3/node_modules/@types/react/index.d.ts"
-      ],
-      "ogl": [
-        "../../node_modules/.pnpm/ogl@1.0.11/node_modules/ogl/types/index.d.ts"
-      ],
-      "@components/AvatarDock.astro": [
-        "../../components/AvatarDock.astro"
-      ],
-      "@components/AvatarDock": [
-        "../../components/AvatarDock.astro"
-      ],
-      "@components/BaseHead.astro": [
-        "../../components/BaseHead.astro"
-      ],
-      "@components/BaseHead": [
-        "../../components/BaseHead.astro"
-      ],
-      "@components/ContentFlow.astro": [
-        "../../components/ContentFlow.astro"
-      ],
-      "@components/ContentFlow": [
-        "../../components/ContentFlow.astro"
-      ],
-      "@components/Harbor.astro": [
-        "../../components/Harbor.astro"
-      ],
-      "@components/Harbor": [
-        "../../components/Harbor.astro"
-      ],
-      "@components/Hero.astro": [
-        "../../components/Hero.Aitai.astro"
-      ],
-      "@components/Hero": [
-        "../../components/Hero.Aitai.astro"
-      ],
-      "@components/OrbArt.astro": [
-        "../../components/OrbArt.astro"
-      ],
-      "@components/OrbArt": [
-        "../../components/OrbArt.astro"
-      ],
-      "@components/PageTransition.astro": [
-        "../../components/PageTransition.astro"
-      ],
-      "@components/PageTransition": [
-        "../../components/PageTransition.astro"
-      ],
-      "@components/QuickLinkIcon.astro": [
-        "../../components/QuickLinkIcon.astro"
-      ],
-      "@components/QuickLinkIcon": [
-        "../../components/QuickLinkIcon.astro"
-      ],
-      "@components/ScrollProgress.astro": [
-        "../../components/ScrollProgress.astro"
-      ],
-      "@components/ScrollProgress": [
-        "../../components/ScrollProgress.astro"
-      ],
-      "@components/ThemeOrb.astro": [
-        "../../components/ThemeOrb.astro"
-      ],
-      "@components/ThemeOrb": [
-        "../../components/ThemeOrb.astro"
-      ],
-      "@components/ThemeTransition.astro": [
-        "../../components/ThemeTransition.astro"
-      ],
-      "@components/ThemeTransition": [
-        "../../components/ThemeTransition.astro"
-      ],
-      "@components/Toast.astro": [
-        "../../components/Toast.astro"
-      ],
-      "@components/Toast": [
-        "../../components/Toast.astro"
-      ],
-      "@components/backgrounds/Galaxy/Galaxy.css": [
-        "../../components/backgrounds/Galaxy/Galaxy.css"
-      ],
-      "@components/backgrounds/Galaxy/Galaxy.tsx": [
-        "../../components/backgrounds/Galaxy/Galaxy.tsx"
-      ],
-      "@components/backgrounds/Galaxy/Galaxy": [
-        "../../components/backgrounds/Galaxy/Galaxy.tsx"
-      ],
-      "@components/backgrounds/Galaxy/GalaxyBackground.tsx": [
-        "../../components/backgrounds/Galaxy/GalaxyBackground.tsx"
-      ],
-      "@components/backgrounds/Galaxy/GalaxyBackground": [
-        "../../components/backgrounds/Galaxy/GalaxyBackground.tsx"
-      ],
-      "@components/backgrounds/GradientWaves/GradientWaves.css": [
-        "../../components/backgrounds/GradientWaves/GradientWaves.css"
-      ],
-      "@components/backgrounds/GradientWaves/GradientWaves.tsx": [
-        "../../components/backgrounds/GradientWaves/GradientWaves.tsx"
-      ],
-      "@components/backgrounds/GradientWaves/GradientWaves": [
-        "../../components/backgrounds/GradientWaves/GradientWaves.tsx"
-      ],
-      "@components/backgrounds/GradientWaves/SeaWaves.tsx": [
-        "../../components/backgrounds/GradientWaves/SeaWaves.tsx"
-      ],
-      "@components/backgrounds/GradientWaves/SeaWaves": [
-        "../../components/backgrounds/GradientWaves/SeaWaves.tsx"
-      ],
-      "@components/backgrounds/SideRays/DawnRays.tsx": [
-        "../../components/backgrounds/SideRays/DawnRays.tsx"
-      ],
-      "@components/backgrounds/SideRays/DawnRays": [
-        "../../components/backgrounds/SideRays/DawnRays.tsx"
-      ],
-      "@components/backgrounds/SideRays/SideRays.css": [
-        "../../components/backgrounds/SideRays/SideRays.css"
-      ],
-      "@components/backgrounds/SideRays/SideRays.tsx": [
-        "../../components/backgrounds/SideRays/SideRays.tsx"
-      ],
-      "@components/backgrounds/SideRays/SideRays": [
-        "../../components/backgrounds/SideRays/SideRays.tsx"
-      ],
-      "@components/chroma/ChromaGrid.css": [
-        "../../components/chroma/ChromaGrid.css"
-      ],
-      "@components/chroma/ChromaGrid.tsx": [
-        "../../components/chroma/ChromaGrid.tsx"
-      ],
-      "@components/chroma/ChromaGrid": [
-        "../../components/chroma/ChromaGrid.tsx"
-      ],
-      "@components/orb/CrystalizedBall/CrystalizedBall.css": [
-        "../../components/orb/CrystalizedBall/CrystalizedBall.css"
-      ],
-      "@components/orb/CrystalizedBall/CrystalizedBall.tsx": [
-        "../../components/orb/CrystalizedBall/CrystalizedBall.tsx"
-      ],
-      "@components/orb/CrystalizedBall/CrystalizedBall": [
-        "../../components/orb/CrystalizedBall/CrystalizedBall.tsx"
-      ],
-      "@components/orb/SeaCrystalOrb.tsx": [
-        "../../components/orb/SeaCrystalOrb.tsx"
-      ],
-      "@components/orb/SeaCrystalOrb": [
-        "../../components/orb/SeaCrystalOrb.tsx"
+      "@components/MarkdownArticle": [
+        "../../components/MarkdownArticle.astro"
       ],
       "@components/FriendLinks.astro": [
         "../../components/FriendLinks.astro"
@@ -197,6 +25,7 @@
         "../../components/FriendLinks.astro"
       ],
       "@components/*": [
+        "./src/components/*",
         "../../components/*"
       ],
       "@theme/*": [

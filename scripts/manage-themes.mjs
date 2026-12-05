@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import {
-  existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, readlinkSync,
+  cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, readlinkSync,
   realpathSync, renameSync, rmdirSync, rmSync, statSync, symlinkSync, unlinkSync,
   writeFileSync
 } from 'node:fs';
@@ -9,6 +9,9 @@ import { dirname, basename, isAbsolute, relative, resolve, sep } from 'node:path
 import { fileURLToPath } from 'node:url';
 import { runProcess, InterruptedError } from './run-command.mjs';
 import { shareThemeSources, rewriteThemeSource } from './share-theme-sources.mjs';
+import { parseAllDocuments, stringify } from 'yaml';
+import { workspaceCache, workspaceArchive } from './workspace-cache.mjs';
+import { normalizeAlbumIndex } from './content/normalize-shared-content.ts';
 import { themeCommandManifest, THEME_COMMANDS } from './register-theme-commands.mjs';
 export { themeCommandManifest } from './register-theme-commands.mjs';
 
@@ -81,6 +84,60 @@ export function loadConfig(root = ROOT) {
     }
     if (config.shared.directoryMap[target]) throw new Error('内容目录映射不支持链式或循环引用。');
   }
+  return config;
+}
+
+function writeWorkspaceConfig(root, config) {
+  const packagePaths = ['./Blog/*', ...Object.values(config.projects).filter(p => isWorkspaceProject(p) && !p.path.startsWith('Blog/')).map(p => './' + p.path)].map(path => `  - ${JSON.stringify(path)}`).join('\n');
+  const storeDir = Object.hasOwn(config.dependencies || {}, 'storeDir') ? config.dependencies.storeDir : null;
+  const storePath = storeDir?.replace(/^~(?=[\\/]|$)/, '${HOME}');
+  const store = storePath == null ? '' : `storeDir: ${JSON.stringify(storePath)}\n`;
+  const registry = process.env.BLOG_NPM_REGISTRY || config.dependencies?.registry;
+  if (registry && !['http:', 'https:'].includes(new URL(registry).protocol)) throw new Error('依赖下载源必须是 HTTP 或 HTTPS 地址。');
+  const registrySetting = registry ? `registry: ${JSON.stringify(registry)}\n` : '';
+  const allowBuilds = Object.entries({ esbuild: true, sharp: true, ...(config.dependencies?.allowBuilds || {}) }).map(([name, allowed]) => {
+    if (typeof allowed !== 'boolean') throw new Error(`依赖构建许可必须为布尔值：${name}`);
+    return `  ${JSON.stringify(name)}: ${allowed}`;
+  }).join('\n');
+  write(resolve(root, 'pnpm-workspace.yaml'), `# Generated from blog.config.json by scripts/manage-themes.mjs\npackages:\n${packagePaths}\n\n${store}${registrySetting}sharedWorkspaceLockfile: true\nenablePrePostScripts: true\nallowBuilds:\n${allowBuilds}\nminimumReleaseAgeExclude:\n  - '@astrojs/runtime@0.1.2'\n  - 'astro@7.4.13'\n`);
+}
+
+/** Reconcile actual theme directories before every operation, including in/out. */
+export function synchronizeWorkspace(root = ROOT, { discoverProjects = true } = {}) {
+  const config = loadConfig(root);
+  const removed = [];
+  for (const [id, project] of Object.entries(config.projects)) {
+    if (project.type === 'theme' && !existsSync(resolve(root, project.path, 'package.json'))) {
+      removed.push(project.path);
+      delete config.projects[id];
+    }
+  }
+  if (discoverProjects) discover(root, config);
+  if (config.projects[config.activeTheme]?.type !== 'theme') {
+    config.activeTheme = Object.keys(config.projects).find(id => config.projects[id].type === 'theme') ?? null;
+  }
+  const lockFile = resolve(root, 'pnpm-lock.yaml');
+  if (existsSync(lockFile)) {
+    const documents = parseAllDocuments(readFileSync(lockFile, 'utf8'));
+    let changed = false;
+    for (const document of documents) {
+      if (document.errors.length) throw new Error(document.errors[0].message);
+      const importers = document.get('importers', true);
+      if (!importers?.items) continue;
+      for (const item of [...importers.items]) {
+        const name = String(item.key);
+        if ((removed.includes(name) || name.startsWith('Blog/')) && !existsSync(resolve(root, name, 'package.json'))) {
+          importers.delete(name);
+          changed = true;
+        }
+      }
+    }
+    if (changed) write(lockFile, (documents.length > 1 ? '---\n' : '') + documents.map(document => stringify(document.toJS(), { lineWidth: 0 })).join('---\n'));
+  }
+  writeJSON(resolve(root, 'blog.config.json'), config);
+  const manifest = themeCommandManifest(root, config);
+  if (manifest) writeJSON(resolve(root, 'package.json'), manifest);
+  writeWorkspaceConfig(root, config);
   return config;
 }
 
@@ -181,9 +238,31 @@ export function themeInvocation(args, config, allowUnknown = false) {
   return { theme: known ?? requested, args: explicit ? args.slice(1) : args[0] === '--' ? args.slice(1) : args };
 }
 
+function archiveMove(source, destination) {
+  const fingerprint = path => {
+    if (lstatSync(path).isFile()) return digest(path);
+    const hash = createHash('sha256');
+    for (const file of files(path).sort()) hash.update(portable(relative(path, file))).update(readFileSync(file));
+    return hash.digest('hex');
+  };
+  if (present(destination)) {
+    const hash = fingerprint(source);
+    if (fingerprint(destination) !== hash) destination += '.' + hash.slice(0, 12);
+    if (present(destination)) {
+      if (fingerprint(destination) !== hash) throw new Error(`归档内容冲突：${destination}`);
+      rmSync(source, { recursive: true, force: true });
+      return destination;
+    }
+  }
+  mkdirSync(dirname(destination), { recursive: true });
+  moveDirectory(source, destination);
+  return destination;
+}
+
 export function prepare(root = ROOT, { quiet = false, discoverProjects = true, themeIds } = {}) {
-  const config = discoverProjects ? discover(root, loadConfig(root)) : loadConfig(root);
-  if (config.projects[config.activeTheme]?.type !== 'theme') throw new Error(`当前主题不存在：${config.activeTheme}`);
+  const config = synchronizeWorkspace(root, { discoverProjects });
+  mkdirSync(inside(root, config.shared.content), { recursive: true });
+  mkdirSync(inside(root, config.shared.components), { recursive: true });
   const commands = themeCommandManifest(root, config);
   const ioDirectory = config.io?.directory || 'io-theme';
   mkdirSync(inside(root, ioDirectory), { recursive: true });
@@ -234,10 +313,7 @@ export function prepare(root = ROOT, { quiet = false, discoverProjects = true, t
           unlinkSync(from);
           record({ action: 'deduplicated', project, kind, source: rel(from), target: rel(to), bytes, sha256: hash });
         } else {
-          const archive = resolve(state, 'conflicts', project, kind, name);
-          if (present(archive)) throw new Error(`冲突归档已存在，请先处理：${archive}`);
-          mkdirSync(dirname(archive), { recursive: true });
-          renameSync(from, archive);
+          const archive = archiveMove(from, resolve(state, 'conflicts', project, kind, name));
           record({ action: 'conflict', project, kind, source: rel(from), target: rel(to), preserved: rel(archive), bytes, sha256: hash });
         }
       }
@@ -271,7 +347,6 @@ export function prepare(root = ROOT, { quiet = false, discoverProjects = true, t
       record({ action: 'removed-content-mount', project: name, source: rel(contentSource) });
     } else if (present(contentSource)) merge(contentSource, contentRoot, name, 'content', config.shared.directoryMap, false);
     project.components ||= existsSync(resolve(dir, 'src/component')) ? 'src/component' : 'src/components';
-    shareThemeSources(root, config, name, record, (text, file) => normalizeContentReferences(text, config.shared.directoryMap || {}, /content(?:\.config|\/config)\.[cm]?[jt]s$/.test(file)));
     for (const [packageId, location] of Object.entries(project.packages || {})) {
       const pkg = config.projects[packageId];
       if (pkg?.type !== 'package') throw new Error(`组件包未登记：${packageId}`);
@@ -336,10 +411,7 @@ export function prepare(root = ROOT, { quiet = false, discoverProjects = true, t
     for (const name of ['pnpm-workspace.yaml', 'pnpm-lock.yaml']) {
       const file = resolve(dir, name);
       if (!existsSync(file)) continue;
-      const archive = resolve(state, 'original-dependency-configs', project.path, name);
-      if (existsSync(archive)) throw new Error(`依赖配置归档已存在：${archive}`);
-      mkdirSync(dirname(archive), { recursive: true });
-      renameSync(file, archive);
+      archiveMove(file, resolve(state, 'original-dependency-configs', project.path, name));
     }
     const exclude = new Set(['node_modules', '.astro', '.git', 'dist', 'public', 'vendor']);
     const sources = [...files(dir, { skipLinks: true, exclude }), ...toolFiles];
@@ -354,6 +426,32 @@ export function prepare(root = ROOT, { quiet = false, discoverProjects = true, t
     }
   }
 
+  // One media index per directory. Keep explicit records, including drafts, during migration.
+  const albumRoot = resolve(contentRoot, 'album');
+  const indexNames = ['mediameta.json', 'photo-video.json', 'portfolio.json', 'photometa.json'];
+  const directories = new Set(files(albumRoot).filter(file => indexNames.includes(basename(file))).map(dirname));
+  const indexRecords = file => {
+    const saved = json(file);
+    if (!Array.isArray(saved)) return saved;
+    if (!saved.some(row => row && typeof row === 'object' && ('image' in row || 'src' in row || 'video' in row))) return Object.assign({}, ...saved);
+    return Object.fromEntries(normalizeAlbumIndex(JSON.stringify(saved), { includeDrafts: true }).map(row => {
+      const key = row.type === 'video' ? row.video : row.image;
+      return [key, { ...row, title: row.title ?? row.caption, date: row.date ?? row.taken, ...(row.type === 'video' ? { poster: row.image } : {}) }];
+    }));
+  };
+  for (const directory of directories) {
+    const canonical = resolve(directory, 'mediameta.json');
+    const index = existsSync(canonical) ? indexRecords(canonical) : {};
+    for (const name of indexNames.slice(1)) {
+      const legacy = resolve(directory, name);
+      if (!existsSync(legacy)) continue;
+      for (const [key, value] of Object.entries(indexRecords(legacy))) if (!Object.hasOwn(index, key)) index[key] = value;
+      const preserved = archiveMove(legacy, resolve(state, 'conflicts/shared', relative(contentRoot, legacy)));
+      record({ action: 'normalized-album-index', source: rel(legacy), target: rel(canonical), preserved: rel(preserved) });
+    }
+    writeJSON(canonical, index);
+  }
+
   // One repository owns deployment. Retain old workflows and Git history locally.
   for (const [name, project] of Object.entries(config.projects).filter(([id, p]) => isWorkspaceProject(p) && (!themeIds || themeIds.includes(id)))) {
     const dir = inside(root, project.path);
@@ -363,10 +461,7 @@ export function prepare(root = ROOT, { quiet = false, discoverProjects = true, t
     ]) {
       const source = resolve(dir, path);
       if (!present(source)) continue;
-      const target = resolve(state, archiveDir, name);
-      if (present(target)) throw new Error(`归档已存在，拒绝覆盖：${target}`);
-      mkdirSync(dirname(target), { recursive: true });
-      renameSync(source, target);
+      const target = archiveMove(source, path === '.git' ? resolve(workspaceArchive(root, 'git'), name) : resolve(state, archiveDir, name));
       record({ action, project: name, source: rel(source), preserved: rel(target) });
     }
     const github = resolve(dir, '.github');
@@ -375,17 +470,8 @@ export function prepare(root = ROOT, { quiet = false, discoverProjects = true, t
 
   const legacyTools = resolve(root, 'scripts/themes');
   if (existsSync(legacyTools) && readdirSync(legacyTools).length === 0) rmdirSync(legacyTools);
-  const packagePaths = Object.values(config.projects).filter(isWorkspaceProject).map(p => `  - ${JSON.stringify('./' + p.path)}`).join('\n');
-  const storeDir = Object.hasOwn(config.dependencies || {}, 'storeDir') ? config.dependencies.storeDir : null;
-  const store = storeDir == null ? '' : `storeDir: ${JSON.stringify(storeDir)}\n`;
-  const registry = process.env.BLOG_NPM_REGISTRY || config.dependencies?.registry;
-  if (registry && !['http:', 'https:'].includes(new URL(registry).protocol)) throw new Error('依赖下载源必须是 HTTP 或 HTTPS 地址。');
-  const registrySetting = registry ? `registry: ${JSON.stringify(registry)}\n` : '';
-  const allowBuilds = Object.entries({ esbuild: true, sharp: true, ...(config.dependencies?.allowBuilds || {}) }).map(([name, allowed]) => {
-    if (typeof allowed !== 'boolean') throw new Error(`依赖构建许可必须为布尔值：${name}`);
-    return `  ${JSON.stringify(name)}: ${allowed}`;
-  }).join('\n');
-  write(resolve(root, 'pnpm-workspace.yaml'), `# Generated from blog.config.json by scripts/manage-themes.mjs\npackages:\n${packagePaths}\n\n${store}${registrySetting}sharedWorkspaceLockfile: true\nenablePrePostScripts: true\nallowBuilds:\n${allowBuilds}\nminimumReleaseAgeExclude:\n  - '@astrojs/runtime@0.1.2'\n  - 'astro@7.4.13'\n`);
+  shareThemeSources(root, config, themes[0]?.[0], record, (text, file) => normalizeContentReferences(text, config.shared.directoryMap || {}, /content(?:\.config|\/config)\.[cm]?[jt]s$/.test(file)));
+  writeWorkspaceConfig(root, config);
   writeJSON(resolve(root, 'blog.config.json'), config);
   if (commands) writeJSON(resolve(root, 'package.json'), commands);
   writeJSON(reportPath, report);
@@ -394,7 +480,7 @@ export function prepare(root = ROOT, { quiet = false, discoverProjects = true, t
 }
 
 export function verify(root = ROOT) {
-  const config = loadConfig(root);
+  const config = synchronizeWorkspace(root);
   const content = realpathSync(inside(root, config.shared.content));
   for (const [oldName, canonical] of Object.entries(config.shared.directoryMap || {})) {
     if (present(resolve(content, oldName))) throw new Error(`仍存在重复的内容目录：${oldName}`);
@@ -410,7 +496,8 @@ export function verify(root = ROOT) {
     if (project.type !== 'theme') continue;
     const dir = inside(root, project.path);
     if (present(resolve(dir, 'src/content'))) throw new Error(`${id} 仍保留主题内容目录或链接。`);
-    if (present(resolve(dir, project.components))) throw new Error(`${id} 仍保留主题组件目录或链接。`);
+    const componentDirectory = resolve(dir, project.components);
+    if (present(componentDirectory) && lstatSync(componentDirectory).isSymbolicLink()) throw new Error(`${id} 的主题组件目录不能是链接。`);
     for (const target of Object.values(project.componentMap || {})) {
       const file = inside(root, config.shared.components + '/' + target);
       if (!statSync(file).isFile() || lstatSync(file).isSymbolicLink()) throw new Error(`${id} 的公共组件不存在或不是实际文件：${target}`);
@@ -420,7 +507,8 @@ export function verify(root = ROOT) {
       if (realpathSync(inside(dir, location, root)) !== realpathSync(inside(root, config.projects[pkg].path))) throw new Error(`${id}/${pkg} 未使用公共组件包。`);
     }
   }
-  const report = json(resolve(root, '.theme-workspace/migration.json'));
+  const reportFile = resolve(root, '.theme-workspace/migration.json');
+  const report = existsSync(reportFile) ? json(reportFile) : { events: [] };
   for (const event of report.events.filter(e => e.action === 'conflict')) {
     if (digest(inside(root, event.preserved)) !== event.sha256) throw new Error(`归档校验失败：${event.preserved}`);
   }
@@ -432,7 +520,7 @@ function run(root, project, command, args = [], env = {}) {
   const manifest = json(resolve(root, project.path, 'package.json'));
   if (!manifest.scripts?.[command]) throw new Error(`${project.path} 没有 ${command} 脚本。`);
   return runProcess('pnpm', ['--dir', resolve(root, project.path), 'run', command, ...args], {
-    cwd: root, stdio: 'inherit', env: { ...process.env, BLOG_WORKSPACE_ROOT: root, ...env }
+    cwd: root, stdio: 'inherit', env: { ...process.env, ASTRO_DEV_BACKGROUND: '0', ASTRO_PREVIEW_BACKGROUND: '0', BLOG_WORKSPACE_ROOT: root, ...env }
   });
 }
 
@@ -441,38 +529,54 @@ function dependencySignature(root) {
   const manifests = ['package.json', 'pnpm-workspace.yaml', 'pnpm-lock.yaml', ...Object.values(config.projects)
     .filter(isWorkspaceProject).map(p => p.path + '/package.json'), ...Object.values(config.projects).filter(isArchive).map(p => p.path)].sort();
   const hash = createHash('sha256');
-  for (const name of manifests) { hash.update(name); if (existsSync(resolve(root, name))) hash.update(readFileSync(resolve(root, name))); }
+  const fields = ['name', 'version', 'packageManager', 'engines', 'dependencies', 'devDependencies', 'optionalDependencies', 'peerDependencies', 'peerDependenciesMeta', 'dependenciesMeta', 'pnpm', 'overrides', 'os', 'cpu'];
+  for (const name of manifests) {
+    hash.update(name);
+    if (!existsSync(resolve(root, name))) continue;
+    if (name.endsWith('/package.json') || name === 'package.json') {
+      const manifest = json(resolve(root, name));
+      hash.update(JSON.stringify(Object.fromEntries(fields.filter(field => Object.hasOwn(manifest, field)).map(field => [field, manifest[field]]))));
+    } else hash.update(readFileSync(resolve(root, name)));
+  }
   return hash.digest('hex');
 }
 
 function recordDependencies(root) {
-  writeJSON(resolve(root, '.theme-workspace/dependencies.json'), { signature: dependencySignature(root) });
+  writeJSON(resolve(workspaceCache(root, 'state'), 'dependencies.json'), { signature: dependencySignature(root) });
 }
 
 async function ensureDependencies(root) {
-  const file = resolve(root, '.theme-workspace/dependencies.json');
+  const file = resolve(workspaceCache(root, 'state'), 'dependencies.json');
   if (existsSync(file) && json(file).signature === dependencySignature(root)) return;
   console.log('项目或依赖配置有变化，统一安装工作区依赖……');
   await runProcess('pnpm', ['--dir', root, 'install', '--reporter=append-only'], { cwd: root, stdio: 'inherit' });
   recordDependencies(root);
 }
 
+export function moveDirectory(from, to) {
+  try { renameSync(from, to); } catch (error) {
+    if (error.code !== 'EXDEV') throw error;
+    cpSync(from, to, { recursive: true });
+    rmSync(from, { recursive: true });
+  }
+}
+
 async function build(root, config, id, args = []) {
-  const staging = resolve(root, '.theme-workspace/build', id);
+  const staging = resolve(workspaceCache(root, 'build'), id);
   const output = inside(root, config.site.outDir);
-  const previous = resolve(root, '.theme-workspace/previous-dist');
+  const previous = resolve(workspaceCache(root), 'previous-dist');
   rmSync(staging, { recursive: true, force: true });
-  await run(root, config.projects[id], 'build', args, { BLOG_OUT_DIR: relative(root, staging) });
+  await run(root, config.projects[id], 'build', args, { BLOG_OUT_DIR: staging });
   if (!existsSync(staging)) throw new Error('主题构建没有生成约定的输出目录。');
   rmSync(previous, { recursive: true, force: true });
   for (const project of Object.values(config.projects).filter(p => p.type === 'theme')) {
     const legacy = resolve(root, project.path, 'dist');
     if (legacy !== output && existsSync(legacy) && !lstatSync(legacy).isSymbolicLink()) rmSync(legacy, { recursive: true, force: true });
   }
-  if (existsSync(output)) renameSync(output, previous);
-  try { renameSync(staging, output); } catch (e) { if (existsSync(previous)) renameSync(previous, output); throw e; }
+  if (existsSync(output)) moveDirectory(output, previous);
+  try { moveDirectory(staging, output); } catch (e) { rmSync(output, { recursive: true, force: true }); if (existsSync(previous)) moveDirectory(previous, output); throw e; }
   rmSync(previous, { recursive: true, force: true });
-  writeJSON(resolve(root, '.theme-workspace/last-build.json'), { theme: id, site: config.site, builtAt: new Date().toISOString() });
+  writeJSON(resolve(workspaceCache(root, 'state'), 'last-build.json'), { theme: id, site: config.site, builtAt: new Date().toISOString() });
   console.log(`已构建 ${id} → ${config.site.outDir}/`);
 }
 
@@ -488,16 +592,17 @@ function selectTheme(id) {
 
 async function main() {
   const { command, args } = normalizeCommand(process.argv.slice(2));
+  const current = synchronizeWorkspace(ROOT);
   if (command === 'record-dependencies') { recordDependencies(ROOT); return; }
   if (command === 'scan' || command === 'status') {
-    const config = discover(ROOT, loadConfig());
+    const config = current;
     console.table(Object.entries(config.projects).map(([id, p]) => ({ project: id, type: p.type, path: p.path, active: id === config.activeTheme })));
     return;
   }
   if (command === 'prepare') { prepare(); return; }
   if (command === 'verify') { console.log(verify()); return; }
   if (!THEME_COMMANDS.includes(command)) throw new Error(`命令：${THEME_COMMANDS.join(' | ')} [主题名]；工作区：scan | prepare | verify | status`);
-  const invocation = themeInvocation(args, loadConfig(), command === 'in');
+  const invocation = themeInvocation(args, current, command === 'in');
   const id = invocation.theme;
   const flags = invocation.args;
   if (command === 'out') {
@@ -519,7 +624,7 @@ async function main() {
   }
   const { config } = prepare(ROOT, { quiet: true });
   if (command === 'preview') {
-    const last = resolve(ROOT, '.theme-workspace/last-build.json');
+    const last = resolve(workspaceCache(ROOT, 'state'), 'last-build.json');
     if (!existsSync(last) || json(last).theme !== id) throw new Error(`主题 ${id} 尚无当前构建，请先运行 pnpm build ${id}。`);
   }
   await ensureDependencies(ROOT);

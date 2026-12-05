@@ -1,0 +1,10 @@
+# Standalone pnpm settings; no parent workspace or project-local store.
+registry: https://registry.npmmirror.com
+enablePrePostScripts: true
+allowBuilds:
+  esbuild: true
+  sharp: true
+minimumReleaseAgeExclude:
+  - "@astrojs/runtime@0.1.2"
+  - astro@7.4.13
+storeDir: ${HOME}/Library/pnpm/store

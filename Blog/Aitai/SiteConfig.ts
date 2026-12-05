@@ -56,6 +56,10 @@ export const siteConfig = {
     } satisfies Record<ThemeId, L10n>,
   },
 
+  friends: {
+    title: { zh: '友链', en: 'Friends', ja: '友達のリンク' } satisfies L10n,
+  },
+
   theme: {
     order: ['dawn', 'sea', 'star'] as const satisfies readonly ThemeId[],
     default: 'dawn' as ThemeId,

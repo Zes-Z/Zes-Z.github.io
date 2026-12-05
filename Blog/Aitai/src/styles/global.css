@@ -1648,16 +1648,6 @@ section[id] { scroll-margin-top: calc(var(--header-h) + 16px); }
   transition: color 0.25s;
 }
 .detail-back:hover { color: var(--accent); }
-.detail-kicker {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.8rem;
-  font-family: var(--font-mono);
-  font-size: 0.6rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--faint);
-}
 .detail-title {
   margin-top: 1rem;
   font-family: var(--font-display);
@@ -1674,81 +1664,6 @@ section[id] { scroll-margin-top: calc(var(--header-h) + 16px); }
   line-height: 1.8;
   color: var(--muted);
 }
-.detail-hero {
-  position: relative;
-  height: clamp(320px, 52vh, 620px);
-  margin: clamp(2rem, 5vw, 4rem) 0 0;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background:
-    radial-gradient(80% 80% at 30% 20%, var(--p3), transparent 60%),
-    linear-gradient(155deg, var(--p1), var(--p2));
-}
-.detail-hero::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.2'/%3E%3C/svg%3E");
-  mix-blend-mode: overlay;
-  opacity: 0.6;
-}
-.detail-hero .detail-mark {
-  position: absolute;
-  right: 1.4rem;
-  bottom: 1rem;
-  z-index: 1;
-  font-family: var(--font-display);
-  font-size: clamp(3rem, 7vw, 6rem);
-  color: rgba(255,255,255,0.3);
-  line-height: 0.9;
-}
-.detail-meta {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 1rem;
-  margin-top: 1.6rem;
-  padding-top: 1.2rem;
-  border-top: 1px solid var(--border);
-}
-.detail-meta dt {
-  font-family: var(--font-mono);
-  font-size: 0.55rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--faint);
-}
-.detail-meta dd { margin: 0.35rem 0 0; font-size: 0.86rem; }
-.detail-body {
-  max-width: 68ch;
-  margin: clamp(3rem, 7vw, 5rem) auto 0;
-  font-size: clamp(1rem, 1.15vw, 1.08rem);
-  line-height: 1.95;
-  color: var(--text);
-}
-.detail-body p { margin: 0 0 1.4rem; }
-.detail-next {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  max-width: 68ch;
-  margin: 3.5rem auto 0;
-  padding-top: 1.4rem;
-  border-top: 1px solid var(--border);
-  font-family: var(--font-mono);
-  font-size: 0.6rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--faint);
-}
-.detail-next a {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  color: var(--text);
-}
-.detail-next a:hover { color: var(--accent); }
 
 .index-head {
   display: flex;

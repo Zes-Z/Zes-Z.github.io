@@ -15,7 +15,7 @@ export interface PortfolioCard extends AlbumPortfolio {
 }
 
 const metadataFiles = normalizeSharedContentGlob(import.meta.glob<Record<string, any> | Record<string, any>[]>(
-  "@content/album/**/*.json", { eager: true, import: 'default' },
+  "@content/album/**/mediameta.json", { eager: true, import: 'default' },
 ));
 const portfolioFiles = normalizeSharedContentGlob(import.meta.glob<string>(
   "@content/album/**/portfolio.md", { eager: true, query: '?raw', import: 'default' },
@@ -30,57 +30,6 @@ const albumImageMetadata = normalizeSharedContentGlob(import.meta.glob<ImageMeta
 ));
 
 const album = createAlbumReader({ assets: albumAssets, images: albumImageMetadata, href: withBase });
-
-function photoRecordsFromBody(body: string) {
-  const records: [string, Record<string, any>][] = [];
-  const ranges: Array<[number, number]> = [];
-  const pattern = /"((?:\\.|[^"\\])+\.(?:jpe?g|png|webp|avif|gif|mp4|webm|mov|m4v))"\s*:\s*\{/giu;
-  let match: RegExpExecArray | null;
-
-  while ((match = pattern.exec(body))) {
-    const file = JSON.parse(`"${match[1]}"`) as string;
-    const start = pattern.lastIndex - 1;
-    let depth = 0;
-    let inString = false;
-    let escaped = false;
-    let end = -1;
-
-    for (let index = start; index < body.length; index += 1) {
-      const char = body[index];
-      if (inString) {
-        if (escaped) escaped = false;
-        else if (char === '\\') escaped = true;
-        else if (char === '"') inString = false;
-        continue;
-      }
-      if (char === '"') inString = true;
-      else if (char === '{') depth += 1;
-      else if (char === '}' && --depth === 0) {
-        end = index + 1;
-        break;
-      }
-    }
-
-    if (end < 0) continue;
-    try {
-      const record = JSON.parse(body.slice(start, end));
-      if (record && typeof record === 'object' && !Array.isArray(record)) {
-        records.push([file, record]);
-        ranges.push([match.index, end]);
-      }
-    } catch {
-      // Ignore prose and examples that only resemble photo metadata.
-    }
-    pattern.lastIndex = end;
-  }
-
-  let markdown = body;
-  for (const [start, end] of ranges.reverse()) markdown = markdown.slice(0, start) + markdown.slice(end);
-  // Older portfolio files store photo records in a JSON-like array after the
-  // frontmatter. Keep the prose around it, without exposing configuration.
-  if (records.length) markdown = markdown.replace(/^\s*\[\s*(?:,\s*)*\]\s*$/gm, '');
-  return { records, markdown: markdown.trim() };
-}
 
 function portfolioMetadata(folder: string, lang: Lang) {
   const path = `${albumContentRoot}${folder}/portfolio.md`;
@@ -99,7 +48,7 @@ function portfolioMetadata(folder: string, lang: Lang) {
         : [],
       draft: data.draft === true,
       heroImage: typeof data.heroImage === 'string' ? data.heroImage.trim() : '',
-      markdown: photoRecordsFromBody(content).markdown,
+      markdown: content.trim(),
       date: data.pubDate instanceof Date
         ? data.pubDate.toISOString().slice(0, 10)
         : String(data.pubDate ?? data.date ?? '').slice(0, 10),
@@ -125,23 +74,7 @@ export function resolvePortfolioAsset(folder: string, ref: string) {
 }
 
 export function getAlbumEntries(lang: Lang): AlbumEntry[] {
-  const groups = [...albumMetadataGroups(metadataFiles)]
-    .filter(([directory]) => !directory || !portfolioFiles[`${albumContentRoot}${directory}/portfolio.md`]);
-
-  for (const [markdownPath, source] of Object.entries(portfolioFiles)) {
-    const directory = markdownPath.slice(albumContentRoot.length).split('/').slice(0, -1).join('/');
-    try {
-      const { data, content } = matter(source);
-      const records = new Map<string, any>();
-      if (data.photos && typeof data.photos === 'object' && !Array.isArray(data.photos)) {
-        for (const [file, record] of Object.entries(data.photos)) records.set(file, record);
-      }
-      for (const [file, record] of photoRecordsFromBody(content).records) records.set(file, record);
-      groups.push([directory, [...records]]);
-    } catch { /* The gallery sync command reports malformed portfolio Markdown. */ }
-  }
-
-  const entries = album.entries(lang, groups, folder => portfolioMetadata(folder, lang).category);
+  const entries = album.entries(lang, albumMetadataGroups(metadataFiles), folder => portfolioMetadata(folder, lang).category);
   const hiddenFolders = Object.keys(portfolioFiles)
     .map((path) => path.slice(albumContentRoot.length, -'/portfolio.md'.length))
     .filter((folder) => portfolioMetadata(folder, lang).draft);

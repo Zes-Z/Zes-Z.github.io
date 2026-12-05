@@ -1,8 +1,8 @@
 # ZesBlog
 
-Astro 多主题博客工作区，对应 [Zes-Z/Zes-Z.github.io](https://github.com/Zes-Z/Zes-Z.github.io)，统一发布到 [zes-z.github.io](https://zes-z.github.io/)。一份内容、一个组件库、一套 pnpm 依赖存储和一个部署工作流，由配置选择主题。
+Astro 多主题博客工作区，对应 [Zes-Z/Zes-Z.github.io](https://github.com/Zes-Z/Zes-Z.github.io)，统一发布到 [zes-z.github.io](https://zes-z.github.io/)。一份内容、按实际复用提取的公共组件、一套 pnpm 依赖存储和一个部署工作流，由配置选择主题。
 
-`blog.config.json` 是总配置。`activeTheme` 控制当前预览、默认构建和下次推送使用的主题。Zes4U、Aitai、haruya 按各自的 schema 和布局读取公共内容；flysea 是不读取内容文件的单页主题。
+`blog.config.json` 是总配置。`activeTheme` 控制当前预览、默认构建和下次推送使用的主题。当前 Zes4U、Aitai、funiki 按各自的 schema 和布局读取公共内容；主题登记会按实际目录自动同步。
 
 ## 日常命令
 
@@ -12,7 +12,7 @@ Astro 多主题博客工作区，对应 [Zes-Z/Zes-Z.github.io](https://github.c
 pnpm status                 # 查看当前主题、目录和项目类型
 pnpm dev Aitai              # 选择 Aitai，启动 http://localhost:4327
 pnpm dev Zes4U              # 选择 Zes4U，用同一个地址预览
-pnpm build haruya           # 选择 haruya，构建到根目录 dist/
+pnpm build funiki           # 选择 funiki，构建到根目录 dist/
 pnpm preview                # 预览已经构建的 dist/
 pnpm select Zes4U           # 仅保存下次推送部署的主题
 ```
@@ -36,7 +36,7 @@ pnpm select Zes4U           # 仅保存下次推送部署的主题
 | `pnpm format [主题名]` | 调用该主题的 format 脚本；不存在时明确报错 |
 | `pnpm astro [主题名] [参数]` | 使用该主题安装的 Astro CLI |
 
-`preview/check/in/out` 和工具命令不改变默认主题。`in/out` 不替换工作区的正式 dist/。不再使用 `pnpm 主题名 操作` 或 `pnpm theme`。
+`preview/check/in/out` 和工具命令不改变默认主题。`in/out` 不替换工作区的正式 dist/。重复 `in` 已接入主题会重新准备并验证，不覆盖现有源码。不再使用 `pnpm 主题名 操作` 或 `pnpm theme`。
 
 例如，`pnpm dev Aitai --host` 选择 Aitai 并启动服务；之后 `pnpm build` 构建 Aitai。`pnpm out --source-only` 导出当前默认主题的源码。
 
@@ -47,7 +47,6 @@ pnpm select Zes4U           # 仅保存下次推送部署的主题
 | `pnpm status` / `pnpm scan` | 查看登记、默认主题或自动发现结果 |
 | `pnpm prepare:themes` | 手动重整工作区；in 已包含相应准备 |
 | `pnpm verify` | 校验唯一内容目录、组件映射和差异归档 |
-| `pnpm test` | 执行回归检查 |
 | `pnpm check:player` | 检查公共播放器包 |
 | `postinstall` | 安装依赖后自动记录状态，无需手动调用 |
 
@@ -57,7 +56,7 @@ pnpm select Zes4U           # 仅保存下次推送部署的主题
 
 ```sh
 pnpm out Aitai              # 输出 io-theme/Aitai/，安装依赖并构建验证
-pnpm out flysea             # 单页主题也可导出，不附带内容文件
+pnpm out funiki             # 导出当前已接入的 funiki 独立副本
 
 # 指定另一个尚不存在的目录
 pnpm out Aitai --out io-theme/Aitai-copy
@@ -145,14 +144,14 @@ pnpm in flysea
 pnpm dev flysea
 ```
 
-直接接入会迁移原目录。需要保留独立原件时使用 io-theme/ 方式。若交换区存在与有效主题同名的副本，in 仍拒绝覆盖，需使用 --name 新名称。若是把已接入的主题移入交换区、原登记位置已经空缺，in 会保留原组件映射与选择，重新接入 Blog/<主题>/，并重建路径包装；旧归档继续保留。
+直接接入会迁移原目录。需要保留独立原件时使用 io-theme/ 方式。重复 in 已登记主题时会重新准备并构建现有项目；要将交换区同名副本作为另一主题导入，使用 --name 新名称。已接入主题需要带走时先执行 out，获得不依赖父工作区的普通项目。
 
 导入会执行以下操作：
 
-1. 检查标准 Astro 项目与目标名称，拒绝覆盖主题、命令或归档。
+1. 按实际目录同步主题登记、默认主题、根命令、workspace 成员与锁文件 importer；检查标准 Astro 项目和目标名称，拒绝覆盖有效主题。旧归档按内容复用或另存版本。
 2. 复制源码到 Blog/<登记名>/，跳过依赖、构建产物、缓存和 Git 元数据；交换区原件保留。
 3. 合并 src/content/ 到唯一的 content/；将 posts → post、projects → project、picture → album，并更新内容路径、集合名和查询。已有公共内容优先，差异文件归档。
-4. 将组件加入公共 components/ 的并集，更新源码引用与 componentMap；相同组件复用，同名不同实现保留独立版本。主题内不创建 src/content 或 src/components。
+4. 单主题组件保留在该主题的 src/components/。只有至少两个主题采用的相同组件实现才提取到根 components/，componentMap 仅登记这些公共文件；同名不同实现仍各自保留。删除主题后，仅剩一个使用者的组件会在下次准备时返回其主题。
 5. 主题自有的 scripts/、cli/、tools/、src/scripts、样式、站点配置和 public/ 保留在主题内。根 scripts/ 只保存切换、in/out、共享内容读取等公共工具，不生成按主题命名的工具镜像。
 6. 将 file:*.tgz 集中到 vendor/，复用相同包，避让同名不同包，更新依赖。原工作流和独立 pnpm 配置归档，使用根部署流与锁文件。
 7. 默认安装依赖并构建到临时位置，验证后清理；不选择新主题、不覆盖正式 dist/。
@@ -172,21 +171,16 @@ ZesBlog/
 │   ├── project/
 │   ├── welcome-site/
 │   └── friend.json 等数据
-├── components/                      # 所有主题组件的并集，没有主题镜像目录
-│   ├── Hero.astro                   # 一种实现
-│   ├── Hero.Aitai.astro             # 同名但不同的实现
-│   ├── SmoothScroll.astro           # 多主题共用一份源码
-│   ├── backgrounds/
-│   └── ...
+├── components/                      # 至少两个主题复用的相同组件实现
+│   └── .gitkeep                     # 无相同实现时允许为空
 ├── Blog/
 │   ├── Zes4U/
-│   │   ├── src/                     # 页面、布局、样式、schema、前端脚本
+│   │   ├── src/                     # 私有组件、页面、布局、样式、schema、前端脚本
 │   │   ├── public/                  # 主题专属资源
 │   │   ├── astro.config.mjs         # 自动生成的工作区包装
 │   │   └── astro.theme.config.mjs   # 原主题配置，继续在这里修改
 │   ├── Aitai/
-│   ├── haruya/
-│   └── flysea/                      # 由交换区 in 接入的单页主题，content: []
+│   └── funiki/
 ├── io-theme/                        # 普通项目的输入输出副本，Git 忽略
 ├── vendor/*.tgz                     # 仅保留包压缩文件
 ├── node_modules/.pnpm/              # 共享依赖实例
@@ -196,7 +190,10 @@ ZesBlog/
 │   ├── register-theme-commands.mjs  # 统一操作入口清单
 │   ├── import-theme.mjs             # in 的实现
 │   ├── export-theme.mjs             # out 的实现
-│   ├── share-theme-sources.mjs      # 组件合并、源码路径与类型别名
+│   ├── share-theme-sources.mjs      # 组件交集、源码路径与类型别名
+│   ├── source-references.mjs        # 区分运行导入和类型导入
+│   ├── merge-lockfiles.mjs          # 复用导入项目的已锁依赖
+│   ├── workspace-cache.mjs          # 工作区外的临时目录
 │   ├── configure-astro.mjs          # 站点、组件解析与内容别名
 │   ├── resolve-theme-paths.mjs      # 工具的共享/独立路径解析
 │   ├── create-content.ts           # 新建文章和项目
@@ -205,25 +202,22 @@ ZesBlog/
 │   ├── prepare-public-images.mjs   # 主题 public 图片预览
 │   ├── run-command.mjs             # 子进程与 Ctrl+C
 │   ├── check-player.mjs
-│   ├── content/
-│   │   ├── load-content.ts         # 递归加载器
-│   │   ├── resolve-content-paths.ts # 内容标识与章节链接
-│   │   ├── content-location.mjs    # 原生加载器/Node 工具的真实目录
-│   │   └── normalize-content-glob.ts # 外部资源 glob 的稳定索引
-│   └── *.test.mjs
+│   └── content/
+│       ├── load-content.ts         # 递归加载器
+│       ├── resolve-content-paths.ts # 内容标识与章节链接
+│       ├── content-location.mjs    # 原生加载器/Node 工具的真实目录
+│       └── normalize-content-glob.ts # 外部资源 glob 的稳定索引
 ├── .github/workflows/deploy.yml     # 唯一正式部署工作流
 └── .theme-workspace/
     ├── conflicts/                   # 同路径不同内容的原文件
     ├── original-workflows/          # 原工作流归档，不执行
     ├── original-dependency-configs/ # 原锁文件与 pnpm 设置
-    ├── git-backups/                 # 原项目 Git 历史的本地备份，不提交
-    ├── migration.json              # 迁移记录与差异校验
-    └── last-build.json             # 当前 dist 对应的主题
+    └── migration.json              # 迁移记录与差异校验
 ```
 
-编辑内容直接进入根 content/，编辑组件直接进入根 components/。主题内没有内容目录或组件目录，也没有指向这两个公共区的链接。早期版本的同名目录是符号链接，并非内容副本；当前结构已移除这些入口和 components/<主题>/ 镜像。
+编辑内容进入根 content/；编辑私有组件进入 Blog/<主题>/src/components/。公共 components/ 只保存实际复用的相同实现，不保存主题镜像。公共组件不再被多个主题使用时，准备脚本会把它还原到剩余主题。
 
-主题通过 `@content/` 读取内容，通过 `@components/` 使用组件。`projects.<主题>.componentMap` 把原逻辑名称映射到公共库文件：Zes4U 的 @components/Hero.astro 可指向 Hero.astro，Aitai 的同一逻辑名称指向 Hero.Aitai.astro。同名不同实现不会互相覆盖。新增公共组件可直接从 @components/ 引入；冲突版本需在映射中明确选择。
+主题通过 `@content/` 读取内容，通过 `@components/` 使用组件。解析时先查看该主题的 componentMap，再查本地组件；无需为私有组件生成公共映射。相同逻辑名称可以在不同主题中保留不同实现。提取组件时会把主题配置、工具与样式引用转换成对应上下文的别名。
 
 组件需要主题自己的类型、工具或配置时，使用 @theme/（主题 src/）与 @theme-root/（主题根目录）；公共开发工具使用 @tools/。脚本会同时生成 Vite 和 TypeScript 解析配置。原生内容加载器使用 contentDirectory() 获取真实路径，图片 glob 的索引统一为 @content/，支持 Astro 5 与 7。
 
@@ -241,7 +235,7 @@ ZesBlog/
 | `.theme-workspace/original-workflows/<主题>/` | 该主题被抽离的原始工作流完整文件 | 作为历史归档，不在工作区执行 |
 | `.theme-workspace/original-dependency-configs/<原项目路径>/` | 被集中前的 pnpm 锁文件和 workspace 设置 | 保留原依赖设置供追溯；out 从当前根锁文件提取独立依赖图 |
 
-例如，`SmoothScroll.astro` 在组件迁移记录中分别属于 Zes4U 和 flysea；两者的 componentMap 都指向同一份公共文件。Aitai 的逻辑 `Hero.astro` 映射到公共库的 `Hero.Aitai.astro`，因此 out 时仍还原为该主题自己的 `src/components/Hero.astro`。
+例如，两个主题使用相同的 SmoothScroll.astro 时，共同映射到一份公共文件；Hero.astro 实现不同时，各自留在主题内。out 会将公共映射物化为独立项目自己的组件文件，并复制原有私有组件。
 
 后续组件迁移事件还会明确写入 `logical`（主题内部逻辑路径）和 `originalSource`（迁移时主题中的源码路径），已有历史通过 project/source/target 连接此前的移动过程。本次无入口引用的 Folder 三个文件使用 `removed-unused-component` 记录，保留来源主题、原逻辑路径、大小、SHA-256 与清理原因，并从当前 componentMap 移除；未来 out 不再输出这些已清理文件。
 
@@ -254,7 +248,7 @@ out 生成使用当前共享内容和依赖的独立 Astro 项目。部署采用
 | 对象 | 统一位置与字段 |
 | --- | --- |
 | 文章 | content/post/**/*.md；title、description、date、category、tag、image、pined、draft；多语言与章节由公共加载器生成稳定 id 和 isSubpage |
-| 相册 | content/album/；优先读取 photo-video.json，以媒体相对文件名作为键，保留 type、title、description、date、draft、EXIF 等字段 |
+| 相册 | content/album/；优先读取 mediameta.json，以媒体相对文件名作为键，保留 type、title、description、date、draft、EXIF 等字段 |
 | 项目 | content/project/**/*.md；title、index、year、role、summary、tags、cover、draft；主题展示选项提供缺省值，项目标识统一为 slug/语言 |
 
 文章 YAML 统一使用以下字段，保留各篇自己的标题、日期、分类、标签、封面和草稿状态：
@@ -274,7 +268,7 @@ draft: false
 
 `pined` 仅接受整数 0–3：0 不置顶，1–3 为置顶顺序。无封面时 `image` 留空，路径相对于当前 Markdown 文件。新建文章工具生成同一格式。公共加载器优先读取 `date/image/pined`，并为现有主题转换为内部的 `pubDate/postImage/homepined/pinedOrder`；旧文章字段仍可读取，但不会覆盖显式的新字段。funiki 优先读取公共相册索引，并为缺少封面的内容提供主题自己的占位图。新主题须将自己的 schema 和展示代码适配到统一字段，目录迁移不会自动猜测任意字段的语义。
 
-funiki 和 haruya 的文章读取字段均已对齐 Zes4U。主题不支持的 frame 展示值使用本主题缺省样式，避免展示选项阻塞共享内容。funiki 的中文顶层文章显示为卡片，章节保留独立 Sheet 模板，Markdown 相对章节链接通过公共路径解析器打开对应 Sheet。草稿和其他语言副本不会混入中文卡片列表。Aitai 的项目配置也已补齐展示缺省值和普通单语项目的标识适配。
+funiki 的文章读取字段已对齐公共内容规范。主题不支持的 frame 展示值使用本主题缺省样式，避免展示选项阻塞共享内容。funiki 的中文顶层文章显示为卡片，章节保留独立 Sheet 模板，Markdown 相对章节链接通过公共路径解析器打开对应 Sheet。草稿和其他语言副本不会混入中文卡片列表。Aitai 的项目配置也已补齐展示缺省值和普通单语项目的标识适配。
 
 ## 公共内容与递归章节
 
@@ -288,7 +282,7 @@ funiki 和 haruya 的文章读取字段均已对齐 Zes4U。主题不支持的 f
 - 章节相对路径、../、{lang}、查询和锚点由公共函数处理，解析不得越过 content/post/。
 - isSubpage 区分章节与顶层文章，主题自行将内容标识转换成自己的 URL 和布局。
 
-Zes4U 继续生成独立章节页；Aitai 在文章中展开章节；haruya 继续通过 Astro Markdown 渲染中文章节。作品集统一使用 `content/album/<作品集>/portfolio.md`（作品集介绍与元数据）和 `portfolio.json`（照片记录）；Zes4U、Aitai 均读取这两个文件，新建与同步工具不再生成 `zh.md/en.md/ja.md`。播放器使用 vendor/zsplayer-0.1.0.tgz。
+Zes4U 继续生成独立章节页；Aitai 在文章中展开章节。作品集统一使用 `content/album/<作品集>/portfolio.md`（作品集介绍与元数据）和 `mediameta.json`（照片记录）；Zes4U、Aitai 均读取这两个文件，新建与同步工具不再生成 `zh.md/en.md/ja.md`。播放器使用 vendor/zsplayer-0.1.0.tgz。
 
 ## 配置字段与适配范围
 
@@ -301,7 +295,7 @@ Zes4U 继续生成独立章节页；Aitai 在文章中展开章节；haruya 继�
 | shared.directoryMap | 新输入的内容对象规范映射 |
 | shared.contentPriority | 首次合并时的主题优先顺序 |
 | projects.<名称>.path / type | 项目位置与类型：theme、package 或 custom |
-| projects.<主题>.components | 原组件逻辑目录，供导入/导出使用，工作区中不创建该目录 |
+| projects.<主题>.components | 该主题真实保留的私有组件目录 |
 | projects.<主题>.componentMap | 组件逻辑名称 → 公共库相对路径，准备脚本维护 |
 | projects.<主题>.content | 主题所需顶层内容对象；未设置为全部，[] 表示无内容 |
 | projects.<主题>.astroConfig | 保留的主题原配置 |
@@ -309,9 +303,9 @@ Zes4U 继续生成独立章节页；Aitai 在文章中展开章节；haruya 继�
 | projects.<主题>.postLinkPattern | 文章标识对应的 URL 模板 |
 | dependencies.registry / storeDir | 下载源与缓存策略 |
 | dependencies.allowBuilds | 额外依赖的构建许可 |
-| discovery.roots / exclude | 自动扫描位置与排除目录；交换区只生成命令，不自动导入 |
+| discovery.roots / exclude | 自动扫描位置与排除目录；交换区不自动导入 |
 
-flysea 等单页项目的 content 为 []，不会读取或导出公共内容。新发现的普通项目原本无内容目录时自动使用这一设置。
+无内容的单页项目可将 content 设为 []，不会读取或导出公共内容。新发现的普通项目原本无内容目录时自动使用这一设置。
 
 支持标准 src/、现代 src/content.config.* 的单项目 Astro 主题。项目带有 pnpm-workspace.yaml 时，packages 仅声明当前目录（例如 `['.']`、`['./']`）也可以直接导入；构建许可会合并，原文件会归档。声明其他成员路径或包通配符的多项目 workspace 仍需先拆分。字段含义、schema、语言规则与页面设计由主题负责；自动迁移无法推断任意新主题的语义。旧 src/content/config.* 须先迁移为现代集合配置。自定义 srcDir、嵌套 workspace、workspace:/link: 依赖、依赖覆盖或特殊构建管线需先适配；本地包请打成 .tgz。统一 Pages 工作流适用于静态输出，SSR 需适配部署环境。
 
@@ -319,9 +313,13 @@ flysea 等单页项目的 content 为 []，不会读取或导出公共内容。�
 
 始终使用 pnpm。统一依赖存储在根 node_modules/.pnpm/；主题 node_modules 保留包管理器需要的引用入口。Astro、sharp 等不兼容版本保留各自需要的版本。
 
-当前 dependencies.registry 是 https://registry.npmmirror.com，仅作用于本工作区。Actions 通过 BLOG_NPM_REGISTRY 使用官方源。dependencies.storeDir 为 null，使用用户级缓存；本机路径为 /Users/zes/Library/pnpm/store/v11，可用 pnpm store path 查看。
+当前 dependencies.registry 是 https://registry.npmmirror.com，仅作用于本工作区。Actions 通过 BLOG_NPM_REGISTRY 使用官方源。dependencies.storeDir 为 ~/Library/pnpm/store，workspace 配置使用 ${HOME} 引用当前用户目录，避免写入本机绝对路径；可用 pnpm store path 查看。
 
-旧 .pnpm-store 已删除，正常安装不会重建。node_modules 是运行依赖入口，需要保留。pnpm-workspace.yaml 由准备脚本生成，修改缓存或依赖规则应编辑 blog.config.json，再运行 prepare:themes 和 pnpm install。
+node_modules 是运行依赖入口，需要保留。Astro/Vite 缓存、构建暂存、依赖签名与构建状态放在系统临时目录的 zesblog-cache/ 下，按工作区路径隔离；.astro 只是 Astro 类型入口的外部链接。项目中不保存测试文件、测试日志或缓存。迁移冲突、原配置和 migration.json 属于持久归档，继续保留。
+
+每次执行管理命令都会以真实目录校准配置。手动删除 Blog/ 下的子主题后，失效登记和锁文件 importer 会自动移除；删除当前主题时回退到现存主题。pnpm-workspace.yaml 使用 Blog/* 动态匹配，无需维护主题命令或枚举成员。共享内容和依赖图继续保留，供其他主题使用。
+
+pnpm-workspace.yaml 由准备脚本生成。修改缓存或依赖规则应编辑 blog.config.json，再运行 pnpm prepare:themes 和 pnpm install。管理脚本根据依赖清单、锁文件和安装规则判断是否需要安装，不把页面或脚本内容变化算作依赖变化。
 
 ## 选择推送主题与部署
 
@@ -349,7 +347,7 @@ funiki 页脚左下角的矩形图片由 `Blog/funiki/siteconfig.ts` 中 `footer
 funiki 的项目区使用公共 project 集合，以 index 排序（兼容旧 order）。显式 cover 优先；未配置时依次选择同一项目目录中的 cover 图片、该目录的其他图片、主题占位图。草稿始终按 draft 过滤，不会因增加图片或读取适配自动发布。
 
 
-公共内容遵循项目优先：`scripts/content/content-contract.ts` 统一标准键优先级及公共缺省值，文章和项目在 `load-content.ts` 中先归一化再交给主题校验。显式标准字段（包括空值）不会被旧主题别名覆盖。主题只决定视觉样式、排版和展示层选项，不另建内容对象或私有索引。所有相册以 `content/album/photo-video.json` 为主，旧索引仅由公共读取层兼容；haruya 不再生成专用 photometa.json。
+公共内容遵循项目优先：`scripts/content/content-contract.ts` 统一标准键优先级及公共缺省值，文章和项目在 `load-content.ts` 中先归一化再交给主题校验。显式标准字段（包括空值）不会被旧主题别名覆盖。主题只决定视觉样式、排版和展示层选项，不另建内容对象或私有索引。所有相册以 `content/album/mediameta.json` 为主，旧索引在准备阶段迁移，运行时统一读取 mediameta.json。
 
 funiki 的两个条带位于 siteconfig.ts 的 bands.craft 和 bands.life，分别设置 words、duration、reverse，并独立响应悬停。页脚图片与署名作为同一组在左栏居中，较原先左对齐整体右移。
 

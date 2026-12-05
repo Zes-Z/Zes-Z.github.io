@@ -10,6 +10,7 @@ import ThemeTransition from "@components/ThemeTransition.astro";
 import PageTransition from "@components/PageTransition.astro";
 import Toast from "@components/Toast.astro";
 import ScrollProgress from "@components/ScrollProgress.astro";
+import MarkdownImages from "@components/MarkdownImages.astro";
 import { siteConfig } from '../../SiteConfig';
 import type { Lang } from '../types';
 
@@ -24,7 +25,7 @@ const { lang, title, description, page = 'page' } = Astro.props;
 ---
 
 <!doctype html>
-<html lang={lang} data-theme={siteConfig.theme.default} transition:animate="none">
+<html lang={lang} data-theme={siteConfig.theme.default} data-code-scheme={siteConfig.theme.default === 'dawn' ? 'light' : 'dark'} transition:animate="none">
   <head>
     <BaseHead lang={lang} title={title} description={description} />
   </head>
@@ -44,6 +45,7 @@ const { lang, title, description, page = 'page' } = Astro.props;
     <PageTransition />
     <Toast />
     <ScrollProgress />
+    <MarkdownImages lang={lang} />
     <div class="grain" aria-hidden="true"></div>
 
     <script>

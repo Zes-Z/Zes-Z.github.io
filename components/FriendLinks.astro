@@ -5,14 +5,13 @@ interface Props {
   lang?: 'zh' | 'en' | 'ja';
   appearance: 'funiki' | 'aitai';
   title?: string;
-  intro?: string;
   index?: string;
 }
-const { lang = 'zh', appearance, title, intro, index } = Astro.props;
+const { lang = 'zh', appearance, title, index } = Astro.props;
 const labels = {
-  zh: { title: '友链', intro: '一些朋友，以及值得停留的地方。', empty: '暂时还没有友链。' },
-  en: { title: 'Friends', intro: 'Friends and places worth spending time with.', empty: 'No friend links yet.' },
-  ja: { title: '友達のリンク', intro: '友達と、立ち寄りたくなる場所。', empty: 'リンクはまだありません。' },
+  zh: { title: '友链', empty: '暂时还没有友链。' },
+  en: { title: 'Friends', empty: 'No friend links yet.' },
+  ja: { title: '友達のリンク', empty: 'リンクはまだありません。' },
 }[lang];
 const groups = friendGroups(friends, lang);
 ---
@@ -21,9 +20,8 @@ const groups = friendGroups(friends, lang);
     <header class="friend-heading">
       <div>
         <p class="friend-eyebrow">{index && <span>{index}</span>} Friends &amp; Links</p>
-        <h2 id="friends-title">{title ?? labels.title}</h2>
+        <h2 id="friends-title" class={appearance === 'funiki' ? 'section-title' : 'collection-title'}>{title ?? labels.title}</h2>
       </div>
-      <p class="friend-intro">{intro ?? labels.intro}</p>
     </header>
     {groups.length ? groups.map(group => (
       <div class="friend-group">
@@ -50,9 +48,7 @@ const groups = friendGroups(friends, lang);
   .aitai .friend-wrap { width: min(calc(100% - 2 * var(--gutter, 64px)), 1240px); }
   .friend-heading { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 40px; }
   .friend-eyebrow { display: flex; gap: 12px; font: 11px/1.5 var(--font-mono, monospace); letter-spacing: .12em; text-transform: uppercase; color: var(--friend-muted); margin: 0 0 12px; }
-  h2 { margin: 0; font-size: clamp(30px, 4vw, 56px); font-weight: 400; line-height: 1.2; letter-spacing: -.03em; }
-  .aitai h2 { font-family: var(--font-display, serif); }
-  .friend-intro { max-width: 30ch; margin: 0; color: var(--friend-muted); font-size: 14px; }
+  h2 { margin: 0; }
   .friend-group + .friend-group { margin-top: 32px; }
   .friend-group-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 18px; margin-bottom: 16px; }
   h3 { font-size: 14px; font-weight: 500; margin: 0; }

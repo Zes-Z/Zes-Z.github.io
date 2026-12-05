@@ -5,6 +5,7 @@ import { themeBg, themeColor, isTheme } from '../theme/palettes';
 
 const STORAGE_KEY = 'aitai-theme';
 const HOLD_MS = 460;
+const HOLD_DELAY_MS = 180;
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 let timers: number[] = [];
@@ -17,6 +18,7 @@ let cancelPress: (() => void) | undefined;
 function applyTheme(theme: ThemeId) {
   const root = document.documentElement;
   root.dataset.theme = theme;
+  root.dataset.codeScheme = theme === 'dawn' ? 'light' : 'dark';
   root.style.colorScheme = theme === 'dawn' ? 'light' : 'dark';
   try { localStorage.setItem(STORAGE_KEY, theme); } catch {}
   const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
@@ -107,7 +109,6 @@ function bindTrigger(trigger: HTMLButtonElement) {
   let pointer: number | null = null;
   let startX = 0;
   let startY = 0;
-  let downAt = 0;
   let longFired = false;
   let suppressClick = false;
 
@@ -149,13 +150,15 @@ function bindTrigger(trigger: HTMLButtonElement) {
     pointer = event.pointerId;
     startX = event.clientX;
     startY = event.clientY;
-    downAt = performance.now();
     longFired = false;
     suppressClick = false;
-    trigger.dataset.pressing = 'true';
     window.addEventListener('pointerup', onWindowUp);
     window.addEventListener('pointercancel', onWindowCancel);
-    pressTimer = window.setTimeout(fireHold, HOLD_MS);
+    // A normal click never enters the hold/progress state.
+    pressTimer = window.setTimeout(() => {
+      trigger.dataset.pressing = 'true';
+      pressTimer = window.setTimeout(fireHold, HOLD_MS);
+    }, HOLD_DELAY_MS);
   });
 
   trigger.addEventListener('pointermove', (event) => {
@@ -170,8 +173,6 @@ function bindTrigger(trigger: HTMLButtonElement) {
 
   trigger.addEventListener('pointerup', (event) => {
     if (pointer !== event.pointerId) return;
-    // Fallback for browsers that drop the timer while the pointer is down.
-    if (!longFired && performance.now() - downAt >= HOLD_MS - 40) fireHold();
     endPress();
   });
 

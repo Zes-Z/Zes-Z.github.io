@@ -1,8 +1,9 @@
 ---
 import BaseLayout from './BaseLayout.astro';
+import { getImage } from 'astro:assets';
 import type { Language } from '../types';
-import { getAlbumEntries, getAlbumHomeItems, type AlbumEntry, type PortfolioCard } from '../utils/album';
-import { withBase } from '../utils/paths';
+import { albumImage, getAlbumEntries, getAlbumHomeItems, type AlbumEntry, type PortfolioCard } from '../utils/album';
+import { assetHref, withBase } from '../utils/paths';
 import CategoryPills from "@components/CategoryPills.astro";
 import { renderMarkdown } from '../utils/markdown';
 
@@ -104,6 +105,21 @@ const portfolio = homeItems.find(
 );
 
 const detail = allEntries.find((item) => item.id === entryId);
+
+// Cards use bounded previews; original files remain available in the viewer.
+const previews = new Map(await Promise.all(allEntries.map(async item => {
+  const image = albumImage(item.file);
+  if (!image || ['svg', 'gif'].includes(image.format) || item.kind === 'video') return [item.file, { src: item.src }] as const;
+  const widths = [...new Set([480, 960, 1600].map(width => Math.min(width, image.width)))];
+  const variants = await Promise.all(widths.map(width => getImage({ src: image, width, format: 'webp', quality: 80 })));
+  return [item.file, {
+    src: assetHref(variants[Math.min(1, variants.length - 1)].src),
+    srcset: variants.map((variant, index) => `${assetHref(variant.src)} ${widths[index]}w`).join(', '),
+    sizes: portfolio || detail ? '(max-width: 900px) 100vw, 70vw' : '(max-width: 640px) 50vw, (max-width: 1100px) 33vw, 25vw',
+  }] as const;
+})));
+const previewFor = (item: AlbumEntry | PortfolioCard) => previews.get('file' in item ? item.file : item.coverFile) ?? { src: item.src };
+
 
 const getExifGroups = (item: AlbumEntry) => {
   const {
@@ -426,7 +442,7 @@ const largeImage = detail
               {related.map((item) => (
                 <a class="photo-card" href={srcForEntry(item)}>
                   <img
-                    src={item.src}
+                    {...previewFor(item)} decoding="async"
                     alt={item.title}
                     width={item.width}
                     height={item.height}
@@ -476,12 +492,12 @@ const largeImage = detail
 
       <div class="portfolio-sequence">
         {portfolioSections.map((part) => part.kind === 'text' ? (
-          <section class="portfolio-prose portfolio-fade" data-portfolio-fade set:html={part.html} />
+          <section class="portfolio-prose" set:html={part.html} />
         ) : ((item) => (
           <section class:list={[
-            'portfolio-row', 'portfolio-fade',
+            'portfolio-row',
             { 'image-right-wide': part.photoIndex % 2 === 1 },
-          ]} data-portfolio-fade>
+          ]}>
             <div class="portfolio-image">
               {item.kind === 'video' ? (
                 <video src={item.src} controls playsinline />
@@ -494,7 +510,7 @@ const largeImage = detail
                   aria-label={`${words.zoom}: ${item.title}`}
                 >
                   <img
-                    src={item.src}
+                    {...previewFor(item)} decoding="async"
                     alt={item.title}
                     width={item.width}
                     height={item.height}
@@ -699,7 +715,7 @@ const largeImage = detail
                 aria-label={item.title}
               >
                 <img
-                  src={item.src}
+                  {...previewFor(item)} decoding="async"
                   alt={item.title}
                   width={item.width}
                   height={item.height}
@@ -731,7 +747,7 @@ const largeImage = detail
                   <video src={item.src} muted playsinline preload="metadata" />
                 ) : (
                   <img
-                    src={item.src}
+                    {...previewFor(item)} decoding="async"
                     alt={item.title}
                     width={item.width}
                     height={item.height}
@@ -770,7 +786,7 @@ const largeImage = detail
                 <video src={item.src} muted playsinline preload="metadata" />
               ) : (
                 <img
-                  src={item.src}
+                  {...previewFor(item)} decoding="async"
                   alt={item.title}
                   width={item.width}
                   height={item.height}
@@ -794,22 +810,6 @@ const largeImage = detail
 </BaseLayout>
 
 <script>
-function initPortfolioFade() {
-  const sections = document.querySelectorAll<HTMLElement>('[data-portfolio-fade]');
-  if (!sections.length || !('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const observer = new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      (entry.target as HTMLElement).classList.add('is-visible');
-      observer.unobserve(entry.target);
-    }
-  }, { threshold: 0.08, rootMargin: '0px 0px -5% 0px' });
-  sections.forEach((section) => observer.observe(section));
-  document.documentElement.classList.add('portfolio-fade-ready');
-}
-initPortfolioFade();
-document.addEventListener('astro:page-load', initPortfolioFade);
-
   const ALBUM_RETURN_KEY = 'zest-album-return-map';
   const ALBUM_PENDING_KEY = 'zest-album-return-pending';
   let previousScrollBehavior: string | null = null;
@@ -1304,69 +1304,48 @@ document.addEventListener('astro:page-load', initPortfolioFade);
     });
   }
 
+  let masonryFrame = 0;
+  const masonryScopes = new Set<ParentNode>();
   function refreshMasonry(scope: ParentNode = document) {
-    requestAnimationFrame(() => {
-      scope.querySelectorAll<HTMLElement>('.masonry').forEach((masonry) => {
-        if (!masonry.offsetWidth) return;
-
+    masonryScopes.add(scope);
+    if (masonryFrame) return;
+    masonryFrame = requestAnimationFrame(() => {
+      masonryFrame = 0;
+      const grids = new Set<HTMLElement>();
+      for (const root of masonryScopes) root.querySelectorAll<HTMLElement>('.masonry').forEach(grid => grids.add(grid));
+      masonryScopes.clear();
+      const updates: Array<[HTMLElement, string]> = [];
+      // Complete all reads before changing any grid spans.
+      for (const masonry of grids) {
+        if (!masonry.offsetWidth) continue;
         const style = getComputedStyle(masonry);
         const rowHeight = Number.parseFloat(style.gridAutoRows) || 8;
         const rowGap = Number.parseFloat(style.rowGap) || 0;
         const columnGap = Number.parseFloat(style.columnGap) || 0;
-
-        masonry.querySelectorAll<HTMLElement>(
-          ':scope > .photo-card'
-        ).forEach((card) => {
-          if (card.hidden) return;
-
-          const media = card.querySelector<
-            HTMLImageElement | HTMLVideoElement
-          >('img, video');
-
-          if (!media) return;
-
-          const mediaWidth = media instanceof HTMLImageElement
-            ? media.naturalWidth || Number(media.getAttribute('width'))
-            : media.videoWidth || Number(media.getAttribute('width'));
-
-          const mediaHeight = media instanceof HTMLImageElement
-            ? media.naturalHeight || Number(media.getAttribute('height'))
-            : media.videoHeight || Number(media.getAttribute('height'));
-
+        for (const card of masonry.querySelectorAll<HTMLElement>(':scope > .photo-card')) {
+          if (card.hidden) continue;
+          const media = card.querySelector<HTMLImageElement | HTMLVideoElement>('img, video');
+          if (!media) continue;
+          const width = Number(media.getAttribute('width')) || (media instanceof HTMLImageElement ? media.naturalWidth : media.videoWidth);
+          const height = Number(media.getAttribute('height')) || (media instanceof HTMLImageElement ? media.naturalHeight : media.videoHeight);
           const cardWidth = card.clientWidth;
-
-          const contentHeight = mediaWidth > 0 && mediaHeight > 0
-            ? cardWidth * mediaHeight / mediaWidth
-            : media.getBoundingClientRect().height || cardWidth * .75;
-
-          const span = Math.max(
-            1,
-            Math.ceil((contentHeight + columnGap) / (rowHeight + rowGap))
-          );
-
-          card.style.gridRowEnd = `span ${span}`;
-        });
-      });
+          const contentHeight = width > 0 && height > 0 ? cardWidth * height / width : media.getBoundingClientRect().height || cardWidth * .75;
+          updates.push([card, `span ${Math.max(1, Math.ceil((contentHeight + columnGap) / (rowHeight + rowGap)))}`]);
+        }
+      }
+      for (const [card, span] of updates) if (card.style.gridRowEnd !== span) card.style.gridRowEnd = span;
     });
   }
 
   function setupMasonry() {
     refreshMasonry();
-
-    document.querySelectorAll<HTMLImageElement | HTMLVideoElement>(
-      '.masonry img, .masonry video'
-    ).forEach((media) => {
+    document.querySelectorAll<HTMLImageElement | HTMLVideoElement>('.masonry img, .masonry video').forEach(media => {
+      if (media.dataset.masonryReady) return;
+      media.dataset.masonryReady = 'true';
       media.addEventListener('load', () => refreshMasonry(), { once: true });
       media.addEventListener('loadedmetadata', () => refreshMasonry(), { once: true });
-
-      if (media instanceof HTMLImageElement && media.complete) {
-        refreshMasonry();
-      }
     });
-
-    if (document.fonts?.ready) {
-      document.fonts.ready.then(() => refreshMasonry());
-    }
+    void document.fonts?.ready.then(() => refreshMasonry());
   }
 
   function setupAlbumFilters() {
@@ -1961,21 +1940,6 @@ document.addEventListener('astro:page-load', initPortfolioFade);
   .portfolio-row.image-right-wide .portfolio-info {
     grid-column: 1;
     grid-row: 1;
-  }
-
-  :global(html.portfolio-fade-ready) .portfolio-fade {
-    opacity: 0;
-    filter: blur(6px);
-    transform: translateY(16px);
-    transition: opacity 600ms ease, filter 600ms ease, transform 600ms ease;
-  }
-  :global(html.portfolio-fade-ready) .portfolio-fade.is-visible {
-    opacity: 1;
-    filter: blur(0);
-    transform: translateY(0);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    :global(html.portfolio-fade-ready) .portfolio-fade { opacity: 1; filter: none; transform: none; transition: none; }
   }
 
   .portfolio-image {

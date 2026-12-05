@@ -1,11 +1,8 @@
 # Generated from blog.config.json by scripts/manage-themes.mjs
 packages:
-  - "./Blog/Zes4U"
-  - "./Blog/Aitai"
-  - "./Blog/haruya"
-  - "./Blog/flysea"
-  - "./Blog/funiki"
+  - "./Blog/*"
 
+storeDir: "${HOME}/Library/pnpm/store"
 registry: "https://registry.npmmirror.com"
 sharedWorkspaceLockfile: true
 enablePrePostScripts: true

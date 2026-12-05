@@ -77,7 +77,7 @@
 1. 整体文件结构`扁平化`。首页个人头像、封面图片和kim cv.pdf等公共文件存放在public中。
 2. src/content为内容存放区，主要有以下三大子类：
    1. src/content/post文件夹存放第三幅中的`复杂多层级post对象`，例如src/content/post/电路学笔记/zh.md、en.md、ja.md、封面.jpg、第一章、第二章、第三章/zh.md、en.md、ja.md；
-   2. src/content/album用于存放博客中的`图片、视频、作品集`（公共媒体对象放在public中），即第三幅中展示的内容，具体结构参考存Zes4U/src/content/album；注意：图片的这个存储图片的文件中的具体字段你可以参照Zes4U/src/content/album/photo-video.json，Zes4U/cli/sync-gallery.mjs这个是自动爬取的。
+   2. src/content/album用于存放博客中的`图片、视频、作品集`（公共媒体对象放在public中），即第三幅中展示的内容，具体结构参考存Zes4U/src/content/album；注意：图片的这个存储图片的文件中的具体字段你可以参照Zes4U/src/content/album/mediameta.json，Zes4U/cli/sync-gallery.mjs这个是自动爬取的。
    3. src/content/project存放内容种类多样的`实践项目文件夹`，例如src/content/project/dailyup/xx.jpg、xxx.md、xx.mp4。
 3. src/components用于存放各种`岛屿组件`。
 4. 其他文件结构你可以按照普遍的astro项目实现来做。

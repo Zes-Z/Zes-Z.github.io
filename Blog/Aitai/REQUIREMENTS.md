@@ -1153,7 +1153,7 @@ export function t(key: keyof typeof messages, lang: Lang): string {
 ### 8.3 内容本地化与回退
 
 - 随想 / 项目：`src/content/post/{slug}/zh.md|en.md|ja.md`；标题、摘要、正文各自独立。
-- 相册：`photo-video.json` 中 `title` / `text` 为三语数组；`description` 保留单语（通用描述）。
+- 相册：`mediameta.json` 中 `title` / `text` 为三语数组；`description` 保留单语（通用描述）。
 - 相册专题：`portfolio.md` 按语言拆分为 `zh.md` / `en.md` / `ja.md`（P1）。
 - 回退顺序：当前语言 → `zh` → `en` → `ja`。回退时在页面上显示一个小徽标（如 `EN`），点击可查看原文。
 - 构建时校验：每种语言的路由数量、缺失翻译清单输出到控制台；不阻塞构建，但 CI 警告。
@@ -1245,12 +1245,12 @@ draft: false
 
 Media 有两种形态，但共用同一套扫描、封面和灯箱：
 
-1. **平面媒体流**：`media/` 根目录下的图片、视频，加一个可选的 `photo-video.json` 元数据文件。
+1. **平面媒体流**：`media/` 根目录下的图片、视频，加一个可选的 `mediameta.json` 元数据文件。
 2. **作品集**：`media/<slug>/` 文件夹，里面是图片、视频和 **必须可渲染的 `portfolio.md`**。
 
 ~~~text
 src/content/media/
-├─ photo-video.json              # 平面照片/视频的元数据
+├─ mediameta.json              # 平面照片/视频的元数据
 ├─ IMG_2372.JPG
 ├─ clip-01.mp4
 └─ 花开两朵，各表一枝/
@@ -1415,7 +1415,7 @@ aitai/
 │  │  │     ├─ ja.md
 │  │  │     └─ cover.jpg
 │  │  ├─ album/               # 相册
-│  │  │  ├─ photo-video.json
+│  │  │  ├─ mediameta.json
 │  │  │  ├─ IMG_2372.JPG
 │  │  │  └─ 花开两朵，各表一枝/
 │  │  │     ├─ portfolio.md
@@ -1455,7 +1455,7 @@ aitai/
 │  ├─ utils/                  # images.ts, posts.ts, album.ts, paths.ts
 │  └─ types.ts
 ├─ cli/
-│  ├─ sync-gallery.mjs        # 从相册文件夹生成 photo-video.json + EXIF
+│  ├─ sync-gallery.mjs        # 从相册文件夹生成 mediameta.json + EXIF
 │  ├─ optimize-images.mjs     # 生成响应对尺寸 WebP/AVIF
 │  └─ new.ts                  # 新建随想 / 项目 / 相册专题
 ├─ SiteConfig.ts
@@ -1492,7 +1492,7 @@ draft: false
 
 > 目标模型见 9.0.2：`album` 与 `project` 统一到 `media`，并让 `portfolio.md` 正文真正渲染。
 
-沿用 Zes4U 的 `photo-video.json` 字段，保证脚本与内容可直接迁移。
+沿用 Zes4U 的 `mediameta.json` 字段，保证脚本与内容可直接迁移。
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
@@ -1587,7 +1587,7 @@ draft: false
 
 | 脚本 | 作用 | 触发 |
 | --- | --- | --- |
-| `sync-gallery.mjs` | 扫描 `src/content/album`，读取 EXIF，生成/合并 `photo-video.json`，保留人工字段 | `predev` / `prebuild` |
+| `sync-gallery.mjs` | 扫描 `src/content/album`，读取 EXIF，生成/合并 `mediameta.json`，保留人工字段 | `predev` / `prebuild` |
 | `optimize-images.mjs` | 生成多尺寸 WebP/AVIF 与 blur placeholder | `predev` / `prebuild` |
 | `new.ts` | 交互式新建随想 / 项目 / 相册专题，生成三语模板 | `pnpm newpost` 等 |
 

@@ -1,0 +1,49 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "include": [
+    ".astro/types.d.ts",
+    "**/*",
+    "../../components/MarkdownArticle.astro",
+    "../../components/FriendLinks.astro"
+  ],
+  "exclude": [
+    "dist"
+  ],
+  "compilerOptions": {
+    "resolveJsonModule": true,
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ],
+      "@components/MarkdownArticle.astro": [
+        "../../components/MarkdownArticle.astro"
+      ],
+      "@components/MarkdownArticle": [
+        "../../components/MarkdownArticle.astro"
+      ],
+      "@components/FriendLinks.astro": [
+        "../../components/FriendLinks.astro"
+      ],
+      "@components/FriendLinks": [
+        "../../components/FriendLinks.astro"
+      ],
+      "@components/*": [
+        "./src/components/*",
+        "../../components/*"
+      ],
+      "@theme/*": [
+        "./src/*"
+      ],
+      "@theme-root/*": [
+        "./*"
+      ],
+      "@content/*": [
+        "../../content/*"
+      ],
+      "@tools/*": [
+        "../../scripts/*"
+      ]
+    }
+  },
+  "compileOnSave": false
+}

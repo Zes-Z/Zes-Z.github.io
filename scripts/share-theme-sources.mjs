@@ -2,12 +2,13 @@ import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, readlinkSy
 import { createHash } from 'node:crypto';
 import { dirname, extname, relative, resolve, sep, basename } from 'node:path';
 import ts from 'typescript';
+import { workspaceArchive } from './workspace-cache.mjs';
 
 const portable = path => path.split(sep).join('/');
 const below = (root, file) => file === root || file.startsWith(root + sep);
 const present = file => { try { lstatSync(file); return true; } catch (e) { if (e.code === 'ENOENT') return false; throw e; } };
 const sha = data => createHash('sha256').update(data).digest('hex');
-const sourceTypes = new Set(['.astro', '.tsx', '.ts', '.jsx', '.js', '.mjs', '.cjs', '.css']);
+const sourceTypes = new Set(['.astro', '.tsx', '.ts', '.jsx', '.js', '.mjs', '.cjs', '.mts', '.cts', '.css']);
 const omitted = new Set(['node_modules', '.git', '.astro', '.theme-workspace', 'dist', 'public', 'vendor', 'content', 'components', 'component']);
 const relativeSpecifier = (from, to) => { const value = portable(relative(dirname(from), to)); return value.startsWith('.') ? value : './' + value; };
 
@@ -50,8 +51,8 @@ export function rewriteThemeSource(source, { root, themeRoot, componentRoot, fro
     if (value.startsWith('@/')) return resolve(sourceRoot, value.slice(2));
   }
   function canonical(value, moduleLike = false, url = false) {
-    if (cli && value.startsWith('@tools/')) return relativeSpecifier(to, resolve(scriptsRoot, value.slice(7)));
-    if (cli && value.startsWith('@content/')) return relativeSpecifier(to, resolve(contentRoot, value.slice(9)));
+    if (cli && (moduleLike || url) && value.startsWith('@tools/')) return relativeSpecifier(to, resolve(scriptsRoot, value.slice(7))) + (value.endsWith('/') ? '/' : '');
+    if (cli && (moduleLike || url) && value.startsWith('@content/')) return relativeSpecifier(to, resolve(contentRoot, value.slice(9))) + (value.endsWith('/') ? '/' : '');
     if (value.startsWith('/src/content/')) return '@content/' + value.slice('/src/content/'.length);
     if (value.startsWith('@content/') || value.startsWith('@components/') || value.startsWith('@theme/') || value.startsWith('@theme-root/') || value.startsWith('@tools/')) return value;
     if (!moduleLike && !url && ['.', '..', './', '../'].includes(value)) return value;
@@ -88,7 +89,9 @@ export function rewriteThemeSource(source, { root, themeRoot, componentRoot, fro
           || ts.isExternalModuleReference(parent)
           || ts.isCallExpression(parent) && ['import', 'require', 'import.meta.resolve'].includes(parent.expression.getText(file));
         const url = ts.isNewExpression(parent) && parent.expression.getText(file) === 'URL';
-        if (literal && !moduleLike && !(basename(from) === 'resolve-theme-paths.mjs' && source.includes('export function resolveThemePaths(')) && /^(?:\.\/)?src\/content(?:\/|$)/.test(value)) {
+        const logicalPaths = basename(from) === 'resolve-theme-paths.mjs' && source.includes('export function resolveThemePaths(')
+          || basename(from) === 'normalize-content-glob.ts' && source.includes('export function normalizeContentGlob');
+        if (literal && !moduleLike && !logicalPaths && /^(?:\.\/)?src\/content(?:\/|$)/.test(value)) {
           const object = value.replace(/^(?:\.\/)?src\/content\/?/, '');
           edit(node.getStart(file), node.end, `contentDirectory(${JSON.stringify(object)})`);
           needsLocation = true;
@@ -135,19 +138,23 @@ export function syncThemeAliases(root, config, id) {
   const data = readTsconfig(themeRoot);
   data.compilerOptions ||= {};
   const paths = data.compilerOptions.paths ||= {};
+  for (const [name, targets] of Object.entries(paths)) {
+    if (targets.length === 1 && /node_modules\/\.pnpm\/.+\.d\.[cm]?ts$/.test(targets[0])) delete paths[name];
+  }
   for (const key of Object.keys(paths)) if (/^@(components|theme|theme-root|content|tools)\//.test(key)) delete paths[key];
   for (const [logical, target] of Object.entries(project.componentMap || {})) {
     const value = [portable(relative(themeRoot, resolve(components, target)))];
     paths['@components/' + logical] = value;
-    if (/\.(?:astro|tsx?|jsx?|mjs)$/.test(logical)) paths['@components/' + logical.replace(/\.[^.]+$/, '')] = value;
+    if (/\.(?:astro|[cm]?[jt]sx?)$/.test(logical)) paths['@components/' + logical.replace(/\.[^.]+$/, '')] = value;
   }
-  paths['@components/*'] = [portable(relative(themeRoot, components)) + '/*'];
+  paths['@components/*'] = ['./' + (project.components || 'src/components') + '/*', portable(relative(themeRoot, components)) + '/*'];
   paths['@theme/*'] = ['./src/*']; paths['@theme-root/*'] = ['./*'];
   paths['@content/*'] = [portable(relative(themeRoot, resolve(root, config.shared.content))) + '/*'];
   paths['@tools/*'] = [portable(relative(themeRoot, resolve(root, 'scripts'))) + '/*'];
   if (JSON.stringify(paths['*']) === JSON.stringify(['./node_modules/*'])) delete paths['*'];
   const parsed = ts.parseJsonConfigFileContent(data, ts.sys, themeRoot);
-  const imports = new Set(['react/jsx-runtime', 'react/jsx-dev-runtime']);
+  const imports = new Set();
+  if (Object.values(project.componentMap || {}).some(value => /\.[jt]sx$/.test(value))) { imports.add('react/jsx-runtime'); imports.add('react/jsx-dev-runtime'); }
   for (const target of Object.values(project.componentMap || {})) {
     const text = readFileSync(resolve(components, target), 'utf8');
     for (const match of text.matchAll(/(?:from\s*|import\s*\(\s*|import\s+)["']([^"']+)["']/g)) {
@@ -165,93 +172,119 @@ export function syncThemeAliases(root, config, id) {
   writeFileSync(resolve(themeRoot, 'tsconfig.json'), JSON.stringify(data, null, 2) + '\n');
 }
 
-/** Materialize a union of component sources; theme-specific context is supplied by aliases. */
+/** Keep private implementations in their themes; share identical sources used by multiple themes. */
 export function shareThemeSources(root, config, id, record = () => {}, normalize = value => value) {
-  const project = config.projects[id], themeRoot = resolve(root, project.path);
-  const componentRoot = resolve(themeRoot, project.components || 'src/components');
   const sharedRoot = resolve(root, config.shared.components);
-  const tsconfig = readTsconfig(themeRoot);
-  const paths = tsconfig.compilerOptions?.paths || {};
-  project.componentMap ||= {};
   mkdirSync(sharedRoot, { recursive: true });
-  const byHash = new Map(sourceFiles(sharedRoot).map(file => [sha(readFileSync(file)), file]));
-  if (present(componentRoot)) {
-    const actual = realpathSync(componentRoot);
-    if (!below(realpathSync(root), actual)) throw new Error(`组件目录越过工作区：${componentRoot}`);
-    const originals = sourceFiles(actual);
-    for (const source of originals) {
-      const logical = portable(relative(actual, source));
-      const logicalFrom = resolve(componentRoot, logical);
-      let targetName = logical;
-      if (Object.keys(config.projects).some(name => logical === name || logical.startsWith(name + '/'))) targetName = 'shared/' + logical;
-      const preferred = resolve(sharedRoot, targetName);
-      const before = readFileSync(source);
-      const text = sourceTypes.has(extname(source)) ? rewriteThemeSource(normalize(before.toString(), source), { root, themeRoot, componentRoot, contentRoot: resolve(root, config.shared.content), from: logicalFrom, to: preferred, component: true, paths }) : undefined;
-      const output = text === undefined ? before : Buffer.from(text);
-      const identical = byHash.get(sha(output));
-      let target = identical || preferred;
-      if (present(target) && !readFileSync(target).equals(output)) {
-        const extension = extname(target), stem = target.slice(0, -extension.length);
-        target = stem + '.' + id + extension;
-        if (present(target) && !readFileSync(target).equals(output)) target = stem + '.' + id + '.' + sha(output).slice(0, 8) + extension;
+  const themes = Object.entries(config.projects).filter(([, project]) => project.type === 'theme' && existsSync(resolve(root, project.path, 'package.json')));
+  const rows = [];
+  const extensions = ['.astro', '.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.mts', '.cts', '.json', '.css', '.svg'];
+  const candidates = name => [name, ...extensions.map(extension => name + extension), ...extensions.map(extension => name + '/index' + extension)];
+  for (const [theme, project] of themes) {
+    project.components ||= 'src/components';
+    const themeRoot = resolve(root, project.path);
+    const componentRoot = resolve(themeRoot, project.components);
+    const paths = readTsconfig(themeRoot).compilerOptions?.paths || {};
+    const known = new Map();
+    const add = (logical, source) => {
+      if (known.has(logical)) return;
+      const raw = readFileSync(source);
+      const local = resolve(componentRoot, logical);
+      const options = { root, themeRoot, componentRoot, contentRoot: resolve(root, config.shared.content), paths, from: local };
+      const own = sourceTypes.has(extname(source)) ? rewriteThemeSource(normalize(raw.toString(), source), options) : raw;
+      const common = sourceTypes.has(extname(source)) ? rewriteThemeSource(normalize(raw.toString(), source), { ...options, to: resolve(sharedRoot, logical), component: true }) : raw;
+      const row = { theme, project, logical, source, local, own: Buffer.from(own), common: Buffer.from(common) };
+      row.hash = sha(row.common);
+      known.set(logical, row);
+      rows.push(row);
+      return row;
+    };
+    for (const file of sourceFiles(componentRoot)) add(portable(relative(componentRoot, file)), file);
+    for (const [logical, target] of Object.entries(project.componentMap || {})) {
+      const source = resolve(sharedRoot, target);
+      if (known.has(logical)) {
+        if (!readFileSync(source).equals(readFileSync(known.get(logical).source))) throw new Error(`本地组件与已登记公共组件同时存在且不同：${theme}/${logical}`);
+      } else add(logical, source);
+    }
+    // Include explicitly referenced shared helpers and their component dependencies.
+    const queue = [...sourceFiles(themeRoot, omitted).filter(file => sourceTypes.has(extname(file))).map(file => readFileSync(file, 'utf8')), ...[...known.values()].map(row => row.common.toString())];
+    for (let index = 0; index < queue.length; index++) {
+      for (const match of queue[index].matchAll(/["'`]@components\/([^"'`]+)["'`]/g)) {
+        const name = match[1].split('?')[0];
+        if (/[*{}$]/.test(name) || candidates(name).some(candidate => known.has(candidate))) continue;
+        const target = candidates(name).find(candidate => below(sharedRoot, resolve(sharedRoot, candidate)) && existsSync(resolve(sharedRoot, candidate)) && lstatSync(resolve(sharedRoot, candidate)).isFile());
+        if (!target) continue;
+        const row = add(target, resolve(sharedRoot, target));
+        if (row) queue.push(row.common.toString());
       }
-      const reused = present(target);
-      if (reused && !readFileSync(target).equals(output)) throw new Error(`公共组件文件名冲突：${target}`);
-      if (!reused) { mkdirSync(dirname(target), { recursive: true }); writeFileSync(target, output); }
-      byHash.set(sha(output), target);
-      project.componentMap[logical] = portable(relative(sharedRoot, target));
-      record({ action: reused ? 'component-reused' : 'component-shared', project: id, kind: 'components', logical, originalSource: portable(relative(root, logicalFrom)), source: portable(relative(root, source)), target: portable(relative(root, target)), bytes: before.length, sha256: sha(output) });
     }
-    if (lstatSync(componentRoot).isSymbolicLink()) unlinkSync(componentRoot);
-    else rmSync(componentRoot, { recursive: true });
-    const legacyContext = resolve(sharedRoot, id);
-    if (below(legacyContext, actual)) {
-      rmSync(actual, { recursive: true });
-      // The old mirror contains links only. Refuse to remove unexpected real files.
-      function removeMirrors(dir) {
-        if (!existsSync(dir)) return;
-        for (const entry of readdirSync(dir, { withFileTypes: true })) {
-          const path = resolve(dir, entry.name);
-          if (entry.isSymbolicLink()) unlinkSync(path);
-          else if (entry.isDirectory()) removeMirrors(path);
-          else if (entry.name === '.DS_Store') unlinkSync(path);
-          else throw new Error(`旧组件镜像中仍有未处理文件：${path}`);
-        }
-        rmdirSync(dir);
-      }
-      removeMirrors(legacyContext);
+    project.componentMap = {};
+  }
+  const groups = new Map();
+  for (const row of rows) {
+    const group = groups.get(row.hash) || [];
+    group.push(row);
+    groups.set(row.hash, group);
+  }
+  const shared = new Map();
+  for (const group of groups.values()) {
+    if (new Set(group.map(row => row.theme)).size < 2) continue;
+    const first = group[0];
+    let target = first.logical;
+    if (shared.has(target) && !shared.get(target).equals(first.common)) {
+      const extension = extname(target);
+      target = target.slice(0, -extension.length) + '.' + first.hash.slice(0, 8) + extension;
+    }
+    shared.set(target, first.common);
+    for (const row of group) { row.target = target; row.project.componentMap[row.logical] = target; }
+  }
+  // Preserve retired implementations outside the source tree before removing old union files.
+  for (const file of sourceFiles(sharedRoot)) {
+    const logical = portable(relative(sharedRoot, file));
+    const planned = shared.get(logical);
+    if (planned && planned.equals(readFileSync(file))) continue;
+    const bytes = readFileSync(file);
+    const archive = resolve(workspaceArchive(root, 'components', sha(bytes).slice(0, 12)), logical);
+    mkdirSync(dirname(archive), { recursive: true });
+    if (!existsSync(archive)) writeFileSync(archive, bytes);
+    unlinkSync(file);
+  }
+  for (const [logical, bytes] of shared) {
+    const file = resolve(sharedRoot, logical);
+    mkdirSync(dirname(file), { recursive: true });
+    if (!existsSync(file) || !readFileSync(file).equals(bytes)) writeFileSync(file, bytes);
+  }
+  for (const [, project] of themes) {
+    const directory = resolve(root, project.path, project.components);
+    if (present(directory) && lstatSync(directory).isSymbolicLink()) unlinkSync(directory);
+    mkdirSync(directory, { recursive: true });
+  }
+  for (const row of rows) {
+    if (row.target) {
+      if (present(row.local)) unlinkSync(row.local);
+      continue;
+    }
+    mkdirSync(dirname(row.local), { recursive: true });
+    if (!existsSync(row.local) || !readFileSync(row.local).equals(row.own)) {
+      writeFileSync(row.local, row.own);
+      record({ action: 'component-local', project: row.theme, target: portable(relative(root, row.local)), bytes: row.own.length, sha256: sha(row.own) });
     }
   }
-  // New files added directly to the union must also travel with a standalone export.
-  const known = new Set(Object.keys(project.componentMap));
-  const queue = [...sourceFiles(themeRoot, omitted), ...Object.values(project.componentMap).map(target => resolve(sharedRoot, target))];
-  for (let i = 0; i < queue.length; i++) {
-    const file = queue[i];
-    if (!sourceTypes.has(extname(file))) continue;
-    for (const match of readFileSync(file, 'utf8').matchAll(/["'`]@components\/([^"'`]+)["'`]/g)) {
-      const name = match[1].split('?')[0];
-      if (/[*{}$]/.test(name)) continue;
-      const candidates = [name, ...['.astro', '.ts', '.tsx', '.js', '.jsx', '.mjs', '.css', '.json'].map(ext => name + ext), ...['.ts', '.tsx', '.astro', '.js'].map(ext => name + '/index' + ext)];
-      if (candidates.some(candidate => known.has(candidate))) continue;
-      const target = candidates.find(candidate => below(sharedRoot, resolve(sharedRoot, candidate)) && existsSync(resolve(sharedRoot, candidate)) && lstatSync(resolve(sharedRoot, candidate)).isFile());
-      if (!target) continue;
-      project.componentMap[target] = target;
-      known.add(target);
-      queue.push(resolve(sharedRoot, target));
+  const removeEmpty = directory => {
+    for (const entry of readdirSync(directory, { withFileTypes: true })) if (entry.isDirectory()) removeEmpty(resolve(directory, entry.name));
+    if (directory !== sharedRoot && !readdirSync(directory).length) rmdirSync(directory);
+  };
+  removeEmpty(sharedRoot);
+  for (const [theme, project] of themes) {
+    const themeRoot = resolve(root, project.path);
+    const componentRoot = resolve(themeRoot, project.components);
+    const paths = readTsconfig(themeRoot).compilerOptions?.paths || {};
+    for (const file of sourceFiles(themeRoot, omitted).filter(file => sourceTypes.has(extname(file)))) {
+      const before = readFileSync(file, 'utf8');
+      const after = rewriteThemeSource(normalize(before, file), { root, themeRoot, componentRoot, contentRoot: resolve(root, config.shared.content), from: file, paths, cli: !below(resolve(themeRoot, 'src'), file) });
+      if (after !== before) writeFileSync(file, after);
     }
+    syncThemeAliases(root, config, theme);
   }
-  for (const [logical, target] of Object.entries(project.componentMap)) {
-    const file = resolve(sharedRoot, target);
-    if (!sourceTypes.has(extname(file))) continue;
-    const before = readFileSync(file, 'utf8');
-    const after = rewriteThemeSource(normalize(before, file), { root, themeRoot, componentRoot, contentRoot: resolve(root, config.shared.content), from: resolve(componentRoot, logical), to: file, component: true, paths });
-    if (after !== before) writeFileSync(file, after);
-  }
-  for (const file of sourceFiles(themeRoot, omitted).filter(file => sourceTypes.has(extname(file)) && !['scripts', 'cli', 'tools'].includes(portable(relative(themeRoot, file)).split('/')[0]))) {
-    const before = readFileSync(file, 'utf8');
-    const after = rewriteThemeSource(normalize(before, file), { root, themeRoot, componentRoot, contentRoot: resolve(root, config.shared.content), from: file, paths });
-    if (after !== before) writeFileSync(file, after);
-  }
-  syncThemeAliases(root, config, id);
-  return project.componentMap;
+  return config.projects[id]?.componentMap || {};
 }

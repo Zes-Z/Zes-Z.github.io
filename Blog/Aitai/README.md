@@ -30,16 +30,18 @@ GitHub Pages 地址为 <https://zes-z.github.io/Aitai/>。`astro.config.mjs` 会
 - **对称边界**：头像按钮与主题球都是 46px，顶部与左右边缘使用相等的安全区边距。所有页面的内容留白由按钮内侧边界推导；窄屏标题、列表和相册随内容宽度排版。
 - **三语**：`/[lang]/`，zh / en / ja；一个键 × 三语的 `messages`；`hreflang` 与三语路由。
 - **内容集合**：`src/content/post/<slug>/{zh,en,ja}.md` 为 md 文章，`<slug>/<chapter>/{zh,en,ja}.md` 为子章节；`zestLoader` 自动标记 `isSubpage`。另保留 `content/project`（项目 md）、`content/album`、`welcome-site`、`friend.json`。
-- **相册**：`src/content/album` 整体复制，`utils/album.ts` 直接读取 `photo-video.json`、`portfolio.md` 和文件夹资源；相册条目不进 content collection，与 Zes4U 的 gallery 管线一致。
+- **相册**：`src/content/album` 整体复制，`utils/album.ts` 直接读取 `mediameta.json`、`portfolio.md` 和文件夹资源；相册条目不进 content collection，与 Zes4U 的 gallery 管线一致。
 - **页面转场**：Tide / Constellate / Develop / Veil 四种；ClientRouter 负责导航，自研 overlay + Web Animations API 负责「封面 + 揭示」；支持返回、中断、reduced-motion；Astro 默认转场已关闭。
 - **语言切换**：不再播放主题内转场（Frame / Curtain / Slices 已停用）。通过 ClientRouter 原地换页，页面不刷新、不闪白、不锁定滚动；切换后保留当前滚动位置，URL 更新到目标语言路径。
 - **页面范围**：只生成三语首页、根首页与 404，共 5 页；根路径不再显示 meta refresh 预加载页；项目/相册/随想的归档页和详情页已移除。
 - **交互**：Lenis 平滑滚动、自定义光标、滚动揭示、数字滚动、轨道拖拽、复制邮箱 Toast；浏览器页面滚动条隐藏。
 - **角落长按**：控制球与左上角头像不再依赖 `setPointerCapture`，改用窗口级 `pointerup/pointercancel` + 420ms 指针抬起兜底；鼠标允许 36px 抖动、触控 18px，避免轻微移动取消长按；按钮 `touch-action: none`。
 - **首页 Hero**：标题、副标题、欢迎页引用链接、简历/写信/GitHub 操作及状态与地点信息在宽窄屏幕上居中排列。
-- **内容流**：移植 funiki 02 Life in Frames 的 **depth field**——图片按深度散落、滚动穿越、鼠标磁性倾斜、可拖拽；reduced-motion / 无 JS 时回退到 justified 图片墙。Zes4U posts 与 album 按日期混合，无任何标题与提示。album 单图 / 视频点击打开 funiki lightbox 风格查看器；post 点击后用全屏 Sheet 原地渲染主 md + 所有子章节，不跳转页面。缩略图统一生成 **AVIF 质量 90 / 900px**，点击查看器再加载原始 JPG。
+- **内容流**：移植 funiki 02 Life in Frames 的 **depth field**——图片按深度散落、滚动穿越、鼠标磁性倾斜、可拖拽；reduced-motion / 无 JS 时回退到 justified 图片墙。Zes4U posts 与 album 按日期混合，无任何标题与提示。album 单图 / 视频点击打开 funiki lightbox 风格查看器；post 点击后用全屏 Sheet 原地渲染每篇独立的 md；父文章通过正文链接打开子文章，不跳转页面。缩略图统一生成 **AVIF 质量 90 / 900px**，点击查看器再加载原始 JPG。
 - **主题球**：46px 控制球；单击切换语言（按主题选择 Frame / Curtain / Slices），长按 460ms 按「朝凪 → 海月 → 星空」循环主题；键盘 Space / ↓ 切主题，Enter 切语言。朝凪恢复 CSS 太阳（从 12px 放大到 20px），去掉球内轨道圆圈，太阳沿 7 个关键点的闭合路径绕球心游走；海月直接使用 ReactBits Crystalized Ball（`eclipse` / `#DDEBFA` / 3 strands / 500 particles，按 46px 容器把 size 调到 0.9）；星空是 WebGL 三维光线追踪的黑洞与吸积盘。朝凪是轻量 CSS，海月是 ogl，星空是持久化 WebGL。
-- **Markdown**：`utils/markdown.ts` 从 Zes4U 移植 unified 管线，支持 GFM、KaTeX、directive 特殊块、defList、GitHub alert、Shiki 高亮、代码复制；相关 prose / directive / code-block 样式逐条移植，已移除首字下沉。
+- **Markdown**：`MarkdownArticle.astro` 统一阅读标题、元信息与正文布局；`styles/markdown.css`、`styles/reader.css` 沿用 Zes4U 的排版、明暗配色和代码字体。解析支持 GFM、KaTeX、directive、defList、GitHub alert、Shiki 高亮与代码复制；KaTeX 的渲染器和样式使用同一版本。
+- **首页友链**：根路径与 `/zh/`、`/en/`、`/ja/` 共用 `HomePage.astro`，都包含三列友链区；移动端自动变为两列或一列。
+- **作品集**：图片与说明直接显示，不再挂载滚动淡入动画、ScrollTrigger 或相应的 ResizeObserver。
 - **统一背景画布**：三个主题的背景都是固定全屏层，hero 不再有独立渐变遮罩；内容流与归港全部透明，三段共用同一张背景资源。
 - **星空背景**：直接使用 ReactBits Galaxy 源码（WebGL2 星场、星云、闪烁、层深），只在星空主题挂载。
 - **朝凪背景**：直接使用 ReactBits Side Rays 源码，**默认配色和参数**（origin top-right / sunbeam 默认值），只在朝凪挂载；`followMouse=false` 去掉跟随鼠标，点击空白处保留一次短暂强度脉冲。
@@ -84,7 +86,13 @@ SiteConfig.ts            身份、站点、主题
 - 朝凪球使用 CSS；海月与星空由原生 WebGL 实时渲染，全部材质程序化生成，不使用图片纹理、视频或外部模型文件。无 WebGL 时降级为 Canvas 绘制的动态海水与三维投影吸积盘。黑洞造型参考 [NASA 黑洞可视化](https://svs.gsfc.nasa.gov/14619)。
 - 语言转场的 Frame / Curtain / Slices 编排参考并改写自 [Codrops Interlude](https://github.com/codrops/interlude)，以原生 Web Animations API 接入；保留 [MIT 许可证](third-party/interlude-LICENSE.txt)。全部颜色读取当前主题变量。
 - 头像是 `public/avatar.svg` 占位，CV 是 `public/kim cv.pdf`，发布前替换。
-- 相册目前用 `palette` 渐变和 `cover.svg` 占位；`photo-video.json` 的 `src` 指向尚未放入的真实照片。
+- 相册目前用 `palette` 渐变和 `cover.svg` 占位；`mediameta.json` 的 `src` 指向尚未放入的真实照片。
 - 三主题、头像快捷菜单、三语路由、内容集合、页面转场、媒体查看器与内容 Sheet 已可交互。
 - 顶部导航与移动端 Dock 已移除；全站导航靠滚动和右上角的主题球。
 - 主题切换目前是单层圆环 `Bloom`；6 条完整分镜与 Three.js 世界还在下一步。
+
+文章目录由 `src/scripts/reader-toc.ts` 在阅读器打开时根据 h2–h4 生成，桌面显示在正文左侧，独立滚动并高亮当前位置；点击目录只滚动阅读器。目录仅包含当前文章的 h2–h4，沿用 Markdown 渲染器生成的标题 ID，数学标题保留公式。与 Zes4U 一致，1024px 及以下收起左栏；没有对应标题时不显示空目录。
+
+多层级文章沿用 Zes4U 的处理：每个 Markdown 文件分别生成阅读模板，子文章不追加到父文章末尾，也不出现在首页列表。正文相对链接按源文件位置解析，支持 `{lang}`、`../`、旧 `index.md` 引用和标题锚点；打开子文章会原地替换阅读内容与目录。
+
+友链区不显示介绍文案，标题与 Projects 共用 `collection-title` 的字号与排版。

@@ -7,7 +7,9 @@ import { createHash } from 'node:crypto';
 import { basename, dirname, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
-import { inside, loadConfig, prepare, themeCommandManifest, verify } from './manage-themes.mjs';
+import { inside, synchronizeWorkspace, moveDirectory, prepare, themeCommandManifest, verify } from './manage-themes.mjs';
+import { workspaceCache } from './workspace-cache.mjs';
+import { mergeThemeLockfile } from './merge-lockfiles.mjs';
 import { InterruptedError, runProcess } from './run-command.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -17,7 +19,7 @@ const present = path => { try { lstatSync(path); return true; } catch (e) { if (
 const json = file => JSON.parse(readFileSync(file, 'utf8'));
 const writeJSON = (file, value) => writeFileSync(file, JSON.stringify(value, null, 2) + '\n');
 const hash = file => createHash('sha256').update(readFileSync(file)).digest('hex');
-const ignored = new Set(['node_modules', '.git', '.astro', '.pnpm-store', '.theme-workspace', 'dist', '.DS_Store']);
+const ignored = new Set(['node_modules', '.git', '.astro', '.pnpm-store', '.theme-workspace', 'dist', '.DS_Store', '__pycache__', '__tests__', 'tests', 'test', 'coverage', '.cache', '.vite']);
 const sections = ['dependencies', 'devDependencies', 'optionalDependencies'];
 
 function validateSingleProjectWorkspace(settings) {
@@ -45,11 +47,11 @@ export function parseImportArgs(args) {
 async function validateImportedTheme(root, id, project, options) {
   const destination = inside(root, project.path);
   if (!options.prepareOnly) {
-    const output = `.theme-workspace/build/import-${id}`;
+    const output = resolve(workspaceCache(root, 'build'), `import-${id}`);
     const env = { ...process.env, BLOG_WORKSPACE_ROOT: root, BLOG_THEME: id, BLOG_OUT_DIR: output };
     try {
       await runProcess('pnpm', ['--dir', root, 'install', ...(options.offline ? ['--offline'] : [])], { cwd: root, stdio: 'inherit' });
-      // Types of packages used by union components can be resolved only after installation.
+      // Types of packages used by shared components can be resolved only after installation.
       prepare(root, { quiet: true, discoverProjects: false, themeIds: [id] });
       await runProcess('pnpm', ['--dir', destination, 'run', 'build'], { cwd: root, stdio: 'inherit', env });
       if (!existsSync(resolve(root, output))) throw new Error('主题 build 没有生成约定的 Astro 输出目录，请检查自定义构建脚本。');
@@ -74,6 +76,7 @@ async function connectDirectTheme(root, config, requested, options) {
   if (!existsSync(source) || !lstatSync(source).isDirectory() || !existsSync(resolve(source, 'package.json')) || !existsSync(resolve(source, 'src'))) return;
   inside(root, portable(relative(root, source)));
   const manifest = json(resolve(source, 'package.json'));
+  const sourceLock = existsSync(resolve(source, 'pnpm-lock.yaml')) ? readFileSync(resolve(source, 'pnpm-lock.yaml'), 'utf8') : undefined;
   if (!manifest.dependencies?.astro && !manifest.devDependencies?.astro) return;
   const id = options.name || existing?.[0] || basename(source);
   if (!/^[\p{L}\p{N}_-][\p{L}\p{N}_.-]*$/u.test(id) || ['__proto__', 'constructor', 'prototype'].includes(id)) throw new Error('主题名称不合法。');
@@ -91,6 +94,7 @@ async function connectDirectTheme(root, config, requested, options) {
   themeCommandManifest(root, config);
   writeJSON(resolve(root, 'blog.config.json'), config);
   prepare(root, { quiet: true, discoverProjects: false, themeIds: [id] });
+  mergeThemeLockfile(root, sourceLock, project.path, manifest);
   verify(root);
   console.log(`已接入 ${id} → ${project.path}；当前主题仍为 ${config.activeTheme}。`);
   await validateImportedTheme(root, id, project, options);
@@ -99,7 +103,11 @@ async function connectDirectTheme(root, config, requested, options) {
 
 /** Import a self-contained Astro source tree; leave the exchange copy untouched. */
 export async function importTheme(root = ROOT, requested, options = {}) {
-  const config = loadConfig(root);
+  const config = synchronizeWorkspace(root);
+  if (!options.name) {
+    const connected = Object.entries(config.projects).find(([id, project]) => project.type === 'theme' && id.toLowerCase() === requested?.toLowerCase());
+    if (connected) return connectDirectTheme(root, config, connected[0], options);
+  }
   const io = inside(root, config.io?.directory || 'io-theme');
   const source = requested && !requested.includes('/') && !requested.includes('\\') ? resolve(io, requested) : resolve(root, requested || '');
   if (dirname(source) !== io || !present(source)) {
@@ -120,11 +128,12 @@ export async function importTheme(root = ROOT, requested, options = {}) {
   if (relocated) id = existing[0];
   const destination = inside(root, 'Blog/' + id);
   const auxiliaryPaths = [resolve(root, '.theme-workspace/conflicts', id), resolve(root, '.theme-workspace/original-workflows', id), resolve(root, '.theme-workspace/original-dependency-configs/Blog', id)];
-  if (present(destination) || !relocated && auxiliaryPaths.some(present)) throw new Error(`主题 ${id} 的目标目录或归档已存在，拒绝覆盖。`);
+  if (present(destination)) throw new Error(`主题 ${id} 的目标目录已存在，拒绝覆盖。`);
   // Existing archives of a relocated workspace theme remain owned by that theme.
   const contextPaths = [destination, ...auxiliaryPaths.filter(path => !present(path))];
   if (!existsSync(resolve(source, 'package.json')) || !existsSync(resolve(source, 'src')) || !lstatSync(resolve(source, 'src')).isDirectory()) throw new Error('导入项目需要 package.json 和标准 src/ 目录。');
   const manifest = json(resolve(source, 'package.json'));
+  const sourceLock = existsSync(resolve(source, 'pnpm-lock.yaml')) ? readFileSync(resolve(source, 'pnpm-lock.yaml'), 'utf8') : undefined;
   if (!manifest.dependencies?.astro && !manifest.devDependencies?.astro) throw new Error('package.json 中未声明 Astro 依赖。');
   if (existsSync(resolve(source, 'blog.config.json'))) throw new Error('请导入普通 Astro 项目，不能将整个 ZesBlog 工作区再次导入。');
   const legacy = ['ts', 'js', 'mts', 'mjs', 'cts', 'cjs'].find(ext => existsSync(resolve(source, 'src/content/config.' + ext)));
@@ -186,7 +195,7 @@ export async function importTheme(root = ROOT, requested, options = {}) {
   verify(root); // Existing workspace must be healthy; import only migrates the new theme.
   const state = resolve(root, '.theme-workspace');
   mkdirSync(state, { recursive: true });
-  const temporary = mkdtempSync(resolve(state, 'import-'));
+  const temporary = mkdtempSync(resolve(workspaceCache(root), 'import-'));
   const snapshots = new Map(['blog.config.json', 'package.json', 'pnpm-workspace.yaml', '.gitignore', '.theme-workspace/migration.json'].map(name => [name, existsSync(resolve(root, name)) ? readFileSync(resolve(root, name)) : null]));
   const start = json(resolve(state, 'migration.json')).events.length;
   const copiedArchives = [];
@@ -204,7 +213,7 @@ export async function importTheme(root = ROOT, requested, options = {}) {
       if (parents.has(actual)) throw new Error(`独立项目存在循环链接：${portable(relative(source, from))}`);
       const next = new Set(parents).add(actual);
       mkdirSync(to, { recursive: true });
-      for (const entry of readdirSync(actual)) if (!ignored.has(entry)) copy(resolve(from, entry), resolve(to, entry), next);
+      for (const entry of readdirSync(actual)) if (!ignored.has(entry) && !/(?:^|[._-])(?:test|spec)(?:[._-]|$)/i.test(entry)) copy(resolve(from, entry), resolve(to, entry), next);
     } else if (info.isFile()) { mkdirSync(dirname(to), { recursive: true }); copyFileSync(actual, to); }
     else throw new Error(`不支持的文件类型：${from}`);
   }
@@ -239,7 +248,7 @@ export async function importTheme(root = ROOT, requested, options = {}) {
     }
     mkdirSync(dirname(destination), { recursive: true });
     if (present(destination)) throw new Error('导入过程中目标目录被占用，拒绝覆盖。');
-    renameSync(temporary, destination);
+    moveDirectory(temporary, destination);
     committed = true;
     writeJSON(resolve(root, 'blog.config.json'), config);
     prepare(root, { quiet: true, discoverProjects: false, themeIds: [id] });
@@ -270,6 +279,7 @@ export async function importTheme(root = ROOT, requested, options = {}) {
     }
     throw error;
   } finally { rmSync(temporary, { recursive: true, force: true }); }
+  mergeThemeLockfile(root, sourceLock, project.path, manifest);
   console.log(`已导入 ${id} → ${project.path}；交换目录中的原项目保持完整，当前主题仍为 ${config.activeTheme}。`);
   await validateImportedTheme(root, id, project, options);
   return { theme: id, source, destination, content, verified: !options.prepareOnly };

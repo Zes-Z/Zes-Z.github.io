@@ -21,7 +21,6 @@
     "build": "node scripts/manage-themes.mjs build",
     "preview": "node scripts/manage-themes.mjs preview",
     "check": "node scripts/manage-themes.mjs check",
-    "test": "node --test scripts/*.test.mjs",
     "check:player": "node scripts/check-player.mjs",
     "select": "node scripts/manage-themes.mjs select",
     "in": "node scripts/manage-themes.mjs in",

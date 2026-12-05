@@ -5,7 +5,7 @@
     "url": "https://zes-z.github.io",
     "base": "/",
     "outDir": "dist",
-    "port": 4327
+    "port": 4321
   },
   "shared": {
     "content": "content",
@@ -30,7 +30,7 @@
     "exclude": []
   },
   "dependencies": {
-    "storeDir": null,
+    "storeDir": "~/Library/pnpm/store",
     "registry": "https://registry.npmmirror.com",
     "allowBuilds": {
       "esbuild": true,
@@ -54,22 +54,7 @@
         "prepare-public-images.mjs",
         "create-content.ts"
       ],
-      "componentMap": {
-        "AdjacentNav.astro": "AdjacentNav.astro",
-        "ArchivePanel.astro": "ArchivePanel.astro",
-        "CategoryPills.astro": "CategoryPills.astro",
-        "Header.astro": "Header.astro",
-        "Hero.astro": "Hero.astro",
-        "HomePage.astro": "HomePage.astro",
-        "LanguagePicker.astro": "LanguagePicker.astro",
-        "PinnedGrid.astro": "PinnedGrid.astro",
-        "ProgressiveImages.astro": "ProgressiveImages.astro",
-        "SearchPalette.astro": "SearchPalette.astro",
-        "SmoothScroll.astro": "SmoothScroll.astro",
-        "TableOfContents.astro": "TableOfContents.astro",
-        "ThemeToggle.astro": "ThemeToggle.astro",
-        "ZsPlayer.astro": "ZsPlayer.astro"
-      }
+      "componentMap": {}
     },
     "Aitai": {
       "path": "Blog/Aitai",
@@ -83,32 +68,7 @@
         "friend.json"
       ],
       "componentMap": {
-        "AvatarDock.astro": "AvatarDock.astro",
-        "BaseHead.astro": "BaseHead.astro",
-        "ContentFlow.astro": "ContentFlow.astro",
-        "Harbor.astro": "Harbor.astro",
-        "Hero.astro": "Hero.Aitai.astro",
-        "OrbArt.astro": "OrbArt.astro",
-        "PageTransition.astro": "PageTransition.astro",
-        "QuickLinkIcon.astro": "QuickLinkIcon.astro",
-        "ScrollProgress.astro": "ScrollProgress.astro",
-        "ThemeOrb.astro": "ThemeOrb.astro",
-        "ThemeTransition.astro": "ThemeTransition.astro",
-        "Toast.astro": "Toast.astro",
-        "backgrounds/Galaxy/Galaxy.css": "backgrounds/Galaxy/Galaxy.css",
-        "backgrounds/Galaxy/Galaxy.tsx": "backgrounds/Galaxy/Galaxy.tsx",
-        "backgrounds/Galaxy/GalaxyBackground.tsx": "backgrounds/Galaxy/GalaxyBackground.tsx",
-        "backgrounds/GradientWaves/GradientWaves.css": "backgrounds/GradientWaves/GradientWaves.css",
-        "backgrounds/GradientWaves/GradientWaves.tsx": "backgrounds/GradientWaves/GradientWaves.tsx",
-        "backgrounds/GradientWaves/SeaWaves.tsx": "backgrounds/GradientWaves/SeaWaves.tsx",
-        "backgrounds/SideRays/DawnRays.tsx": "backgrounds/SideRays/DawnRays.tsx",
-        "backgrounds/SideRays/SideRays.css": "backgrounds/SideRays/SideRays.css",
-        "backgrounds/SideRays/SideRays.tsx": "backgrounds/SideRays/SideRays.tsx",
-        "chroma/ChromaGrid.css": "chroma/ChromaGrid.css",
-        "chroma/ChromaGrid.tsx": "chroma/ChromaGrid.tsx",
-        "orb/CrystalizedBall/CrystalizedBall.css": "orb/CrystalizedBall/CrystalizedBall.css",
-        "orb/CrystalizedBall/CrystalizedBall.tsx": "orb/CrystalizedBall/CrystalizedBall.tsx",
-        "orb/SeaCrystalOrb.tsx": "orb/SeaCrystalOrb.tsx",
+        "MarkdownArticle.astro": "MarkdownArticle.astro",
         "FriendLinks.astro": "FriendLinks.astro"
       }
     },
@@ -128,19 +88,11 @@
         "project",
         "friend.json"
       ],
-      "astroConfig": "astro.theme.config.mjs",
+      "astroConfig": "astro.theme.config.imported.mjs",
       "componentMap": {
-        "Dock.astro": "Dock.astro",
-        "Hero.astro": "Hero.funiki.astro",
-        "Icon.astro": "Icon.astro",
-        "LifeWall.astro": "LifeWall.astro",
-        "ProjectsRail.astro": "ProjectsRail.astro",
-        "Sheet.astro": "Sheet.astro",
-        "Tail.astro": "Tail.astro",
-        "ThoughtsWall.astro": "ThoughtsWall.astro",
+        "MarkdownArticle.astro": "MarkdownArticle.astro",
         "FriendLinks.astro": "FriendLinks.astro"
-      },
-      "postLinkPattern": "/#post:{id}"
+      }
     }
   },
   "io": {

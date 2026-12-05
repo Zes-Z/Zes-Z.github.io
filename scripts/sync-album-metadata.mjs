@@ -438,7 +438,7 @@ function embeddedPhotoEntries(body) {
 }
 
 async function syncRootDirectory(directory) {
-  const jsonFile = path.join(directory, 'photo-video.json');
+  const jsonFile = path.join(directory, 'mediameta.json');
   const oldByFile = new Map(await readJsonRecords(jsonFile));
   const files = await mediaFiles(directory);
   const records = {};
@@ -481,7 +481,7 @@ async function syncRootDirectory(directory) {
 
 
 async function syncPortfolioDirectory(directory) {
-  const jsonFile = path.join(directory, 'portfolio.json');
+  const jsonFile = path.join(directory, 'mediameta.json');
   const legacyMarkdown = path.join(directory, 'portfolio.md');
   const savedPhotos = new Map(await readJsonRecords(jsonFile));
   let legacyData = {};
@@ -535,7 +535,7 @@ async function syncPortfolioDirectory(directory) {
   if (embedded.length) legacyProse = legacyProse.replace(/^\s*[\[\],]+\s*$/gmu, '');
   legacyProse = legacyProse.trim();
   const fallbackCover = files.find((name) => photoPattern.test(name) && !photos[name]?.draft) ?? ' ';
-  // One document describes the collection; photo records live in portfolio.json.
+  // One document describes the collection; photo records live in mediameta.json.
   const frontmatter = {
     ...sourceData,
     title: sourceData.title ?? folderName,

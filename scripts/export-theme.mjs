@@ -8,15 +8,16 @@ import { dirname, extname, relative, resolve, sep, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse, parseAllDocuments, stringify } from 'yaml';
 import ts from 'typescript';
-import { loadConfig, inside } from './manage-themes.mjs';
+import { prepare, inside } from './manage-themes.mjs';
 import { runProcess, InterruptedError } from './run-command.mjs';
+import { moduleReferences } from './source-references.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const portable = path => path.split(sep).join('/');
 const present = path => { try { lstatSync(path); return true; } catch (e) { if (e.code === 'ENOENT') return false; throw e; } };
 const below = (base, path) => path === base || path.startsWith(base + sep);
-const textTypes = new Set(['.mjs', '.cjs', '.js', '.ts', '.tsx', '.jsx', '.astro', '.css']);
-const omitted = new Set(['node_modules', '.git', '.astro', '.pnpm-store', '.theme-workspace', 'dist', '.DS_Store']);
+const textTypes = new Set(['.mjs', '.cjs', '.mts', '.cts', '.js', '.ts', '.tsx', '.jsx', '.astro', '.css']);
+const omitted = new Set(['node_modules', '.git', '.astro', '.pnpm-store', '.theme-workspace', 'dist', '.DS_Store', '__pycache__', '__tests__', 'tests', 'test', 'coverage', '.cache', '.vite']);
 const builtins = new Set([...builtinModules, ...builtinModules.map(name => 'node:' + name)]);
 const imports = /\b(?:from\s*|import\s*\(\s*|import\s+|require\s*\(\s*|import\.meta\.resolve\s*\(\s*)(['"])([^'"\r\n]+)\1/g;
 const dependencies = ['dependencies', 'devDependencies', 'optionalDependencies'];
@@ -94,7 +95,7 @@ export function standaloneLockfile(source, projectPath, manifest, fileMappings =
 
 function independentConfig(original, site, pattern, helperDirectory, componentDirectory) {
   const plugin = pattern ? `import { remarkPostLinks } from './${helperDirectory}/content/resolve-content-paths.ts';\n` : '';
-  return `// Standalone Astro configuration. Edit this project without a parent workspace.\nimport theme from './${original}';\nimport { dirname, resolve } from 'node:path';\nimport { fileURLToPath } from 'node:url';\n${plugin}\nconst directory = dirname(fileURLToPath(import.meta.url));\nconst aliases = value => Array.isArray(value) ? value : Object.entries(value || {}).map(([find, replacement]) => ({ find, replacement }));\nconst deployment = process.env.ASTRO_SITE ? new URL(process.env.ASTRO_SITE) : undefined;\nconst site = deployment?.origin ?? ${JSON.stringify(site.url)};\nconst base = process.env.ASTRO_BASE ?? (deployment ? deployment.pathname.replace(/\\/+$/, '') || '/' : ${JSON.stringify(site.base)});\nexport default {\n  ...theme,\n  site,\n  base,\n  outDir: './dist',\n  server: { ...theme.server, port: ${JSON.stringify(site.port || 4321)} },\n  vite: { ...theme.vite, define: { ...theme.vite?.define, __BLOG_CONTENT_RELATIVE__: JSON.stringify('src/content'), __BLOG_CONTENT_ABSOLUTE__: JSON.stringify(resolve(directory, 'src/content')) }, resolve: { ...theme.vite?.resolve, alias: [\n    { find: /^@components\\//, replacement: resolve(directory, ${JSON.stringify(componentDirectory)}) + '/' },\n    { find: /^@content\\//, replacement: resolve(directory, 'src/content') + '/' },\n    { find: /^@theme\\//, replacement: resolve(directory, 'src') + '/' },\n    { find: /^@theme-root\\//, replacement: directory + '/' },\n    ...aliases(theme.vite?.resolve?.alias),\n  ] } },\n${pattern ? `  markdown: { ...theme.markdown, remarkPlugins: [...(theme.markdown?.remarkPlugins || []), [remarkPostLinks, { href: id => ${JSON.stringify(pattern)}.replace('{id}', id), base }]] },\n` : ''}};\n`;
+  return `// Standalone Astro configuration. Edit this project without a parent workspace.\nimport theme from './${original}';\nimport { astroCache } from './${helperDirectory}/workspace-cache.mjs';\nimport { dirname, resolve } from 'node:path';\nimport { fileURLToPath } from 'node:url';\n${plugin}\nconst directory = dirname(fileURLToPath(import.meta.url));\nconst cache = astroCache(directory, 'standalone', directory);\nconst aliases = value => Array.isArray(value) ? value : Object.entries(value || {}).map(([find, replacement]) => ({ find, replacement }));\nconst deployment = process.env.ASTRO_SITE ? new URL(process.env.ASTRO_SITE) : undefined;\nconst site = deployment?.origin ?? ${JSON.stringify(site.url)};\nconst base = process.env.ASTRO_BASE ?? (deployment ? deployment.pathname.replace(/\\/+$/, '') || '/' : ${JSON.stringify(site.base)});\nexport default {\n  ...theme,\n  site,\n  base,\n  outDir: './dist',\n  cacheDir: resolve(cache, 'cache'),\n  server: { ...theme.server, port: ${JSON.stringify(site.port || 4321)} },\n  vite: { ...theme.vite, cacheDir: resolve(cache, 'vite'), server: { ...theme.vite?.server, fs: { ...theme.vite?.server?.fs, allow: [directory, cache, ...(theme.vite?.server?.fs?.allow || [])] } }, define: { ...theme.vite?.define, __BLOG_CONTENT_RELATIVE__: JSON.stringify('src/content'), __BLOG_CONTENT_ABSOLUTE__: JSON.stringify(resolve(directory, 'src/content')) }, resolve: { ...theme.vite?.resolve, alias: [\n    { find: /^@components\\//, replacement: resolve(directory, ${JSON.stringify(componentDirectory)}) + '/' },\n    { find: /^@content\\//, replacement: resolve(directory, 'src/content') + '/' },\n    { find: /^@theme\\//, replacement: resolve(directory, 'src') + '/' },\n    { find: /^@theme-root\\//, replacement: directory + '/' },\n    ...aliases(theme.vite?.resolve?.alias),\n  ] } },\n${pattern ? `  markdown: { ...theme.markdown, remarkPlugins: [...(theme.markdown?.remarkPlugins || []), [remarkPostLinks, { href: id => ${JSON.stringify(pattern)}.replace('{id}', id), base }]] },\n` : ''}};\n`;
 }
 
 export function standaloneWorkflow() {
@@ -102,7 +103,7 @@ export function standaloneWorkflow() {
 }
 
 export async function exportTheme(root = ROOT, requested, options = {}) {
-  const config = loadConfig(root);
+  const { config } = prepare(root, { quiet: true });
   const id = Object.keys(config.projects).find(id => id.toLowerCase() === requested?.toLowerCase());
   const project = config.projects[id];
   if (project?.type !== 'theme') throw new Error(`未知主题：${requested}`);
@@ -160,7 +161,7 @@ export async function exportTheme(root = ROOT, requested, options = {}) {
       const next = new Set(parents).add(actual);
       mkdirSync(to, { recursive: true });
       for (const entry of readdirSync(actual)) {
-        if (omitted.has(entry)) continue;
+        if (omitted.has(entry) || /(?:^|[._-])(?:test|spec)(?:[._-]|$)/i.test(entry)) continue;
         if (from === resolve(source, 'src') && entry === 'content' && content.length === 0) continue;
         if (from === source && (/^astro\.config\./.test(entry) || ['pnpm-lock.yaml', 'pnpm-workspace.yaml'].includes(entry))) continue;
         if (from === resolve(source, 'src/content') && !content.includes(entry)) continue;
@@ -198,6 +199,7 @@ export async function exportTheme(root = ROOT, requested, options = {}) {
       let suffix = 0;
       do { helperRoot = resolve(temporary, 'scripts', '_workspace' + (suffix++ || '')); } while (present(helperRoot));
     }
+    copyScript('workspace-cache.mjs');
     for (const name of project.tools || []) copyScript(name);
     if (project.postLinkPattern) copyScript('content/resolve-content-paths.ts');
     // Materialize shared source imports and rewrite them relative to each exported file.
@@ -223,10 +225,8 @@ export async function exportTheme(root = ROOT, requested, options = {}) {
         const rebased = portable(relative(dirname(to), resolve(helperRoot, name)));
         return quote + (rebased.startsWith('.') ? rebased : './' + rebased) + quote;
       });
-      for (const match of text.matchAll(imports)) {
-        const specifier = match[2];
-        const prefix = text.slice(Math.max(0, match.index - 400), match.index).split(';').at(-1);
-        if (/\bimport\s+type\b/.test(prefix)) continue;
+      for (const { specifier, typeOnly } of moduleReferences(text, extname(to))) {
+        if (typeOnly) continue;
         if (specifier.startsWith('.') || specifier.startsWith('/') || specifier.startsWith('@/') || /^[a-z][\w+.-]*:/i.test(specifier) || /^@(components|content|theme|theme-root|tools)\//.test(specifier) || builtins.has(specifier) || aliased(specifier)) continue;
         externalPackages.add(specifier.startsWith('@') ? specifier.split('/').slice(0, 2).join('/') : specifier.split('/')[0]);
       }
@@ -265,6 +265,7 @@ export async function exportTheme(root = ROOT, requested, options = {}) {
     writeFileSync(resolve(temporary, 'pnpm-lock.yaml'), lock);
     const settings = parse(readFileSync(resolve(root, 'pnpm-workspace.yaml'), 'utf8'));
     for (const key of ['packages', 'storeDir', 'sharedWorkspaceLockfile']) delete settings[key];
+    settings.storeDir = '${HOME}/Library/pnpm/store';
     writeFileSync(resolve(temporary, 'pnpm-workspace.yaml'), '# Standalone pnpm settings; no parent workspace or project-local store.\n' + stringify(settings));
     writeFileSync(resolve(temporary, 'astro.config.mjs'), independentConfig(original, config.site, project.postLinkPattern, portable(relative(temporary, helperRoot)), project.components || 'src/components'));
     const tsconfigFile = resolve(temporary, 'tsconfig.json');
@@ -289,7 +290,7 @@ export async function exportTheme(root = ROOT, requested, options = {}) {
     writeFileSync(resolve(temporary, 'EXPORT.md'), `# ${id} 独立 Astro 项目\n\n本目录包含真实内容、组件和必要工具，不依赖原 ZesBlog 工作区。\n\nNode.js >=24，使用 ${manifest.packageManager}。\n\n\`\`\`sh\npnpm install --frozen-lockfile\npnpm dev\n# 发布前验证\npnpm build\npnpm preview\n\`\`\`\n\n在 astro.config.mjs 修改默认 site/base；ASTRO_SITE 和 ASTRO_BASE 可覆盖部署地址。\n将本目录作为新仓库根目录推送到 main，Pages Source 选择 GitHub Actions。\n原主题说明保留在 README.md。此独立副本不会自动同步原工作区以后的修改。\n`);
     const ignore = resolve(temporary, '.gitignore');
     const lines = new Set((existsSync(ignore) ? readFileSync(ignore, 'utf8') : '').split('\n').filter(Boolean));
-    for (const name of ['node_modules/', 'dist/', '.astro/', '.pnpm-store/', '.DS_Store']) lines.add(name);
+    for (const name of ['node_modules/', 'dist/', '.astro', '.pnpm-store/', '.DS_Store']) lines.add(name);
     writeFileSync(ignore, [...lines].join('\n') + '\n');
     for (const { to } of copied) {
       if (!textTypes.has(extname(to))) continue;

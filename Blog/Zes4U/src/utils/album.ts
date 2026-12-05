@@ -13,7 +13,7 @@ export interface PortfolioCard extends AlbumPortfolio {
 }
 
 const metadataFiles = normalizeSharedContentGlob(import.meta.glob<Record<string, any> | Record<string, any>[]>(
-  "@content/album/**/*.json", { eager: true, import: 'default' },
+  "@content/album/**/mediameta.json", { eager: true, import: 'default' },
 ));
 const portfolioFiles = normalizeSharedContentGlob(import.meta.glob<string>(
   "@content/album/**/portfolio.md", { eager: true, query: '?raw', import: 'default' },
@@ -28,6 +28,10 @@ const albumImageMetadata = normalizeSharedContentGlob(import.meta.glob<ImageMeta
 ));
 
 const album = createAlbumReader({ assets: albumAssets, images: albumImageMetadata, href: assetHref });
+
+export function albumImage(file: string): ImageMetadata | undefined {
+  return albumImageMetadata[albumContentRoot + file];
+}
 
 function portfolioMetadata(folder: string, lang: Language) {
   const source = portfolioFiles[`${albumContentRoot}${folder}/portfolio.md`];

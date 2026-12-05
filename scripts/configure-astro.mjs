@@ -1,7 +1,8 @@
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, statSync } from 'node:fs';
 import { dirname, resolve, relative, sep, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { remarkPostLinks } from './content/resolve-content-paths.ts';
+import { astroCache, workspaceCache } from './workspace-cache.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const portable = path => path.split(sep).join('/');
@@ -20,11 +21,15 @@ export function deploymentSite(site, pagesURL) {
 function sharedComponents(config, project) {
   const themeRoot = resolve(root, project.path);
   const components = resolve(root, config.shared.components);
+  const localComponents = resolve(themeRoot, project.components || 'src/components');
   const resolveComponent = name => {
     const map = project.componentMap || {};
     for (const candidate of [name, ...['.astro', '.ts', '.tsx', '.js', '.jsx', '.mjs', '.json', '.css'].map(ext => name + ext), ...['.ts', '.tsx', '.astro', '.js'].map(ext => name + '/index' + ext)]) {
-      const file = resolve(components, map[candidate] || candidate);
-      if (below(components, file) && existsSync(file)) return file;
+      const directories = map[candidate] ? [[components, map[candidate]]] : [[localComponents, candidate], [components, candidate]];
+      for (const [directory, target] of directories) {
+        const file = resolve(directory, target);
+        if (below(directory, file) && existsSync(file) && statSync(file).isFile()) return file;
+      }
     }
   };
   return {
@@ -49,9 +54,11 @@ export function withWorkspace(original = {}, theme) {
   const project = config.projects[theme] || { path: '.', componentMap: {} };
   const themeRoot = resolve(root, project.path);
   const content = resolve(root, config.shared.content);
+  const cache = astroCache(root, theme, themeRoot);
   const site = deploymentSite(config.site, process.env.BLOG_PAGES_URL);
   const outDir = resolve(root, process.env.BLOG_OUT_DIR || config.site.outDir);
-  if (!outDir.startsWith(root + sep) || outDir === root) throw new Error('博客输出目录必须位于工作区内部。');
+  const external = workspaceCache(root);
+  if (!(outDir.startsWith(root + sep) || outDir.startsWith(external + sep)) || outDir === root) throw new Error('博客输出目录必须位于工作区或其临时构建目录内部。');
   const pattern = project.postLinkPattern;
   const markdown = pattern ? { ...original.markdown, remarkPlugins: [...(original.markdown?.remarkPlugins || []), [remarkPostLinks, { href: id => pattern.replace('{id}', id), base: site.base }]] } : original.markdown;
   return {
@@ -60,9 +67,11 @@ export function withWorkspace(original = {}, theme) {
     site: site.url,
     base: site.base,
     outDir,
+    cacheDir: resolve(cache, 'cache'),
     server: { ...original.server, port: config.site.port },
     vite: {
       ...original.vite,
+      cacheDir: resolve(cache, 'vite'),
       plugins: [sharedComponents(config, project), ...(original.vite?.plugins || [])],
       define: {
         ...original.vite?.define,
@@ -82,7 +91,7 @@ export function withWorkspace(original = {}, theme) {
       server: {
         ...original.vite?.server,
         strictPort: true,
-        fs: { ...original.vite?.server?.fs, allow: [root, ...(original.vite?.server?.fs?.allow || [])] },
+        fs: { ...original.vite?.server?.fs, allow: [root, external, ...(original.vite?.server?.fs?.allow || [])] },
       },
     },
   };

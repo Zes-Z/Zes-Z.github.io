@@ -1,4 +1,3 @@
-import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { resolveThemePaths } from '../resolve-theme-paths.mjs';
 
@@ -8,9 +7,7 @@ export function contentDirectory(object = '') {
 }
 
 
-/** The workspace index always wins over an older theme index. */
+/** The same media index name is used by workspace themes and standalone exports. */
 export function albumIndexPath() {
-  const canonical = contentDirectory('album/photo-video.json');
-  const legacy = contentDirectory('album/photometa.json');
-  return existsSync(canonical) || !existsSync(legacy) ? canonical : legacy;
+  return contentDirectory('album/mediameta.json');
 }

@@ -1,0 +1,511 @@
+/* Zes4U reading styles and palette, isolated from the surrounding theme. */
+@import './katex.css';
+.zes-reader, .zes-prose {
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    'PingFang SC', 'Hiragino Sans', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans JP', sans-serif;
+
+  --font-mono:
+    ui-monospace, 'SFMono-Regular', 'Cascadia Code', 'JetBrains Mono', Consolas, 'Liberation Mono',
+    monospace;
+
+  --transition-fast: 150ms ease;
+  --header-h: 64px;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --surface: #ffffff;
+  --surface-2: #eff7f0;
+  --border: #e2efee;
+  --border-strong: #ffffff;
+
+  --text: #374d41;
+  --text-soft: #64806f;
+  --text-faint: #8fa699;
+
+  --accent: #2f6bed;
+  --accent-soft: rgba(47, 107, 237, 0.1);
+  --accent-strong: #1d54c9;
+  --accent-contrast: #ffffff;
+
+  --hover: #5fb371;
+  --gold: #b8860b;
+  --nav-text: #111111;
+  --sky: #2aa8f0;
+
+  --mark-bg: rgba(255, 213, 79, 0.55);
+
+  color-scheme: light;
+  font-family: var(--font-sans);
+  font-weight: 400;
+  letter-spacing: normal;
+  color: var(--text);
+}
+html[data-code-scheme='dark'] :is(.zes-reader, .zes-prose) {
+  color-scheme: dark;
+  --surface: #181b22;
+  --surface-2: #1f232c;
+  --border: #2a2f3a;
+  --border-strong: #3a4150;
+
+  --text: #e9ebf1;
+  --text-soft: #a7aebb;
+  --text-faint: #737c8b;
+
+  --accent: #7ba5ff;
+  --accent-soft: rgba(123, 165, 255, 0.14);
+  --accent-strong: #a3c0ff;
+  --accent-contrast: #101218e0;
+
+  --hover: #9fd4ac;
+  --gold: #d9a93f;
+  --nav-text: #e9ebf1;
+  --sky: #5cc2ff;
+
+  --mark-bg: rgba(255, 196, 0, 0.3);
+
+}
+
+.zes-prose :is(code, kbd, samp, pre) { font-family: var(--font-mono); }
+
+.zes-prose {
+  font-size: 1.02rem;
+  line-height: 1.85;
+  color: var(--text);
+  overflow-wrap: break-word;
+}
+
+.zes-prose > *:first-child {
+  margin-top: 0;
+}
+
+/* ---------- headings ---------- */
+
+.zes-prose h1,
+.zes-prose h2,
+.zes-prose h3,
+.zes-prose h4 {
+  color: var(--text);
+  font-weight: 700;
+  line-height: 1.35;
+  margin: 1.9em 0 0.7em;
+  scroll-margin-top: calc(var(--header-h) + 14px);
+}
+
+.zes-prose h1 {
+  font-size: 1.7rem;
+}
+
+.zes-prose h2 {
+  display: table;
+  font-size: 1.42rem;
+  padding-bottom: 0.35em;
+  border-bottom: 1px solid #d4e302;
+}
+
+.zes-prose h3 {
+  font-size: 1.18rem;
+  display: table;
+  padding-bottom: 0.35em;
+  border-bottom: 1px solid #d4e302;
+}
+
+.zes-prose h4 {
+  font-size: 1.05rem;
+  display: table;
+  padding-bottom: 0.35em;
+  border-bottom: 1px solid #d4e302;
+}
+
+.zes-prose p {
+  margin: 0.85em 0;
+}
+
+/* ---------- links ---------- */
+
+.zes-prose a {
+  color: #38bdf8;
+  text-decoration: none;
+}
+.zes-prose a:hover {
+  color: var(--hover);
+}
+
+/* ---------- lists ---------- */
+
+.zes-prose ul,
+.zes-prose ol {
+  padding-left: 1.6em;
+  margin: 0.85em 0;
+}
+
+.zes-prose ul {
+  list-style: disc;
+}
+
+.zes-prose ol {
+  list-style: decimal;
+}
+
+.zes-prose li {
+  margin: 0.3em 0;
+}
+
+.zes-prose li::marker {
+  color: var(--accent);
+}
+
+/* ---------- blockquote ---------- */
+
+.zes-prose blockquote {
+  margin: 1.1em 0;
+  padding: 0.6em 1.1em;
+  border-left: 4px solid var(--accent);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--surface-2);
+  color: var(--text-soft);
+}
+
+/* ============================================================
+   Directives
+   ============================================================ */
+
+.zes-prose .directive {
+  margin: 1.2em 0;
+  padding: 0.95em 1.15em;
+  border: 1px solid var(--border);
+  border-left-width: 4px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.zes-prose .directive > p {
+  margin: 0.45em 0;
+}
+
+.zes-prose .directive > p:first-child {
+  margin-top: 0;
+}
+
+.zes-prose .directive > p:last-child {
+  margin-bottom: 0;
+}
+
+.zes-prose .directive-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  margin-bottom: 0.4em;
+  font-weight: 700;
+  font-size: 1.02em;
+}
+
+/* ---------- directive colors + icons ---------- */
+
+.zes-prose .directive-tip {
+  border-left-color: #10b981;
+  background: color-mix(in srgb, #10b981 8%, var(--surface));
+}
+.zes-prose .directive-tip .directive-title::before {
+  content: '✨';
+}
+
+.zes-prose .directive-note {
+  border-left-color: #3b82f6;
+  background: color-mix(in srgb, #3b82f6 8%, var(--surface));
+}
+.zes-prose .directive-note .directive-title::before {
+  content: '📖';
+}
+
+.zes-prose .directive-defi {
+  border-left-color: #38bdf8;
+  background: color-mix(in srgb, #38bdf8 9%, var(--surface));
+}
+.zes-prose .directive-defi .directive-title::before {
+  content: '📌';
+}
+
+.zes-prose .directive-vital {
+  border-left-color: #f6f95b;
+  background: color-mix(in srgb, #f6f95b 24%, var(--surface));
+}
+.zes-prose .directive-vital .directive-title::before {
+  content: '⭐';
+}
+
+.zes-prose .directive-caution {
+  border-left-color: #f59e0b;
+  background: color-mix(in srgb, #f59e0b 8%, var(--surface));
+}
+.zes-prose .directive-caution .directive-title::before {
+  content: '⚠️';
+}
+
+.zes-prose .directive-warning {
+  border-left-color: #ef4444;
+  background: color-mix(in srgb, #ef4444 8%, var(--surface));
+}
+.zes-prose .directive-warning .directive-title::before {
+  content: '⛔';
+}
+
+
+/* ============================================================
+   Definition lists
+   ============================================================ */
+
+.zes-prose dl {
+  margin: 1em 0;
+}
+
+.zes-prose dl dt {
+  margin-top: 0.6em;
+  font-weight: 700;
+}
+
+.zes-prose dl dd {
+  margin: 0 0 0.4em 1.2em;
+  color: var(--text-soft);
+}
+
+/* ============================================================
+   Task lists
+   ============================================================ */
+
+.zes-prose ul.contains-task-list {
+  padding-left: 0.2em;
+}
+
+.zes-prose .task-list-item {
+  list-style: none;
+}
+
+.zes-prose .task-list-item input[type='checkbox'] {
+  accent-color: var(--accent);
+  margin-right: 0.5em;
+}
+
+/* ============================================================
+   Footnotes
+   ============================================================ */
+
+.zes-prose .footnotes {
+  margin-top: 2em;
+  padding-top: 1em;
+  border-top: 1px solid var(--border);
+  font-size: 0.85em;
+  color: var(--text-soft);
+}
+
+.zes-prose .footnotes hr {
+  display: none;
+}
+
+/* ============================================================
+   Media
+   ============================================================ */
+
+.zes-prose img {
+  display: block;
+  margin: 1.2em auto;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.zes-prose video {
+  display: block;
+  width: 100%;
+  margin: 1.2em auto;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  background: #000;
+}
+
+.zes-prose iframe {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: var(--radius);
+}
+
+/* Markdown --- */
+.zes-prose hr {
+  border-color: #40d400;
+}
+
+/* ============================================================
+   Tables
+   ============================================================ */
+
+.zes-prose table {
+  width: 100%;
+  margin: 1.2em 0;
+  border-collapse: collapse;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  font-size: 0.95rem;
+}
+
+.zes-prose th,
+.zes-prose td {
+  border: 1px solid var(--border);
+  padding: 0.5em 0.85em;
+}
+
+.zes-prose th {
+  background: var(--surface-2);
+  font-weight: 600;
+}
+
+/* ============================================================
+   Inline code
+   ============================================================ */
+
+.zes-prose :not(pre) > code {
+  /* font-family: var(--font-mono); */
+  padding: 0.1em 0.1em;
+  border-radius: 6px;
+  background: #c0f000;
+ 
+  color: #000000;
+}
+
+/* ============================================================
+   Code blocks
+   ============================================================ */
+
+.zes-prose .code-block {
+  position: relative;
+  margin: 1.3em 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--surface-2);
+}
+
+.zes-prose .code-block-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.3rem 0.8rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  user-select: none;
+}
+
+.zes-prose .code-block-lang {
+  color: var(--accent-strong);
+  font-weight: 700;
+}
+
+.zes-prose .code-block-filename {
+  color: var(--text-soft);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.zes-prose .code-block-spacer {
+  flex: 1;
+}
+
+/* 所有复制按钮共用 */
+.zes-prose .code-block-copy,
+.zes-prose .code-block-copy--float {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 22px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-faint);
+  font-size: 0.85rem;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    color var(--transition-fast),
+    background var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.zes-prose .code-block-copy:hover,
+.zes-prose .code-block-copy--float:hover {
+  color: var(--hover);
+  background: var(--surface);
+  border-color: var(--border-strong);
+}
+
+/* 无语言/无文件名代码块的悬浮复制按钮 */
+.zes-prose .code-block-copy--float {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  opacity: 0;
+  border-color: var(--border);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  transition:
+    opacity 0.18s ease,
+    color var(--transition-fast),
+    background var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.zes-prose .code-block:hover .code-block-copy--float {
+  opacity: 1;
+}
+
+/* ---------- code content ---------- */
+
+.zes-prose .code-block pre,
+.zes-prose pre.shiki {
+  margin: 0;
+  padding: 1em 1.15em 1em 1.6em;
+  border: 0;
+  border-radius: 0;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  line-height: 1.65;
+}
+
+.zes-prose .code-block pre code,
+.zes-prose pre.shiki code {
+  display: block;
+  min-width: max-content;
+}
+
+/* ---------- Shiki ---------- */
+
+.zes-prose .shiki,
+.zes-prose .shiki span {
+  color: var(--shiki-light);
+  background-color: var(--shiki-light-bg);
+}
+
+html[data-code-scheme='dark'] .zes-prose .shiki,
+html[data-code-scheme='dark'] .zes-prose .shiki span {
+  color: var(--shiki-dark);
+  background-color: var(--shiki-dark-bg);
+}
+
+/* ============================================================
+   Math
+   ============================================================ */
+
+.zes-prose .katex-display {
+  margin: 1.2em 0;
+  padding: 0.5em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.zes-prose .katex {
+  font-size: 1.05em;
+}
+

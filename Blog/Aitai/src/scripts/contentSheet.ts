@@ -1,4 +1,5 @@
-import { mountFadeContent } from './fadeContent';
+import { mountReaderToc, scrollReaderToAnchor } from './reader-toc';
+import { parseReaderHash } from '../utils/reader-links';
 
 /** Full-screen readers for Markdown entries and mixed-media portfolios. */
 function clipFromRect(rect: DOMRect, radius: number): string {
@@ -45,7 +46,7 @@ export function initContentSheet(): void {
   let closeTimer = 0;
   let revealFrame = 0;
   let morph: Animation | null = null;
-  let cleanupFade: (() => void) | undefined;
+  let cleanupToc: (() => void) | undefined;
 
   const animateClip = (from: string, to: string, duration = 720) => {
     if (reduced) return;
@@ -56,17 +57,20 @@ export function initContentSheet(): void {
 
   const pauseVideos = () => root.querySelectorAll('video').forEach(video => video.pause());
 
-  const open = (key: string, trigger: HTMLElement) => {
+  const open = (key: string, trigger: HTMLElement, anchor?: string) => {
     const template = templates.get(key);
     if (!template) return;
+    const alreadyOpen = !root.hidden && root.classList.contains('is-open');
     window.clearTimeout(closeTimer);
     cancelAnimationFrame(revealFrame);
-    cleanupFade?.();
+    cleanupToc?.();
     morph?.cancel();
     morph = null;
     pauseVideos();
-    lastTrigger = trigger;
-    lastAnchor = anchorRect(trigger);
+    if (!alreadyOpen) {
+      lastTrigger = trigger;
+      lastAnchor = anchorRect(trigger);
+    }
     inner.replaceChildren(template.content.cloneNode(true));
     root.dataset.kind = template.dataset.contentKind ?? 'article';
     root.hidden = false;
@@ -79,22 +83,23 @@ export function initContentSheet(): void {
     scroll.scrollTop = 0;
     document.documentElement.classList.add('is-sheet-open');
     pageScroll(true);
+    cleanupToc = mountReaderToc(inner, scroll);
+    if (anchor) scrollReaderToAnchor(inner, scroll, anchor, 'instant');
 
-    if (root.dataset.kind !== 'portfolio') {
+    if (!alreadyOpen && root.dataset.kind !== 'portfolio' && lastAnchor) {
       animateClip(clipFromRect(lastAnchor.rect, lastAnchor.radius), 'inset(0px 0px 0px 0px round 0px)');
     }
     revealFrame = requestAnimationFrame(() => {
       root.classList.add('is-open');
-      if (root.dataset.kind === 'portfolio') cleanupFade = mountFadeContent(inner, scroll, 0.6);
-      close.focus({ preventScroll: true });
+      if (!anchor) close.focus({ preventScroll: true });
     });
   };
 
   const hide = () => {
     if (root.hidden || !root.classList.contains('is-open')) return;
     cancelAnimationFrame(revealFrame);
-    cleanupFade?.();
-    cleanupFade = undefined;
+    cleanupToc?.();
+    cleanupToc = undefined;
     pauseVideos();
     const rect = lastAnchor?.rect;
     if (root.dataset.kind !== 'portfolio' && rect && rect.bottom > -20 && rect.top < window.innerHeight + 20
@@ -117,13 +122,30 @@ export function initContentSheet(): void {
 
   // Delegation also covers React hydration and the depth field's cloned cards.
   document.addEventListener('click', event => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('.zes-prose a[href^="#post:"]') : null;
+    const target = parseReaderHash(link?.getAttribute('href') ?? '');
+    if (link && target && templates.has(target.name)) {
+      event.preventDefault();
+      open(target.name, link, target.anchor);
+      return;
+    }
     const trigger = event.target instanceof Element
       ? event.target.closest<HTMLElement>('[data-content-sheet-trigger]') : null;
     const key = trigger?.dataset.contentSheetTrigger;
-    if (!trigger || !key || event.button !== 0) return;
+    if (!trigger || !key) return;
     event.preventDefault();
     open(key, trigger);
   }, { signal });
+  // A link to another language opens that language's independent article.
+  const openLocation = () => {
+    const target = parseReaderHash(location.hash);
+    if (!target || !templates.has(target.name)) return;
+    const trigger = document.querySelector<HTMLElement>(`[data-content-sheet-trigger="${CSS.escape(target.name)}"]`) ?? close;
+    open(target.name, trigger, target.anchor);
+  };
+  window.addEventListener('hashchange', openLocation, { signal });
+  openLocation();
   close.addEventListener('click', hide, { signal });
   document.addEventListener('keydown', event => {
     if (!root.classList.contains('is-open') || document.querySelector('dialog[open]')) return;
@@ -146,9 +168,9 @@ export function initContentSheet(): void {
     }
   }, { signal });
   document.addEventListener('astro:before-swap', () => {
+    cleanupToc?.();
     window.clearTimeout(closeTimer);
     cancelAnimationFrame(revealFrame);
-    cleanupFade?.();
     morph?.cancel();
     pauseVideos();
     if (document.documentElement.classList.contains('is-sheet-open')) pageScroll(false);

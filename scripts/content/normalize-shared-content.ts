@@ -1,12 +1,12 @@
 /** Adapt legacy album indexes to the Zes4U media index without changing stored files. */
-export function normalizeAlbumIndex(text: string) {
+export function normalizeAlbumIndex(text: string, { includeDrafts = false }: { includeDrafts?: boolean } = {}) {
   const input = JSON.parse(text);
   const legacyList = Array.isArray(input);
   const rows: [string, Record<string, any>][] = Array.isArray(input)
     ? input.map((row, i) => [String(i), row])
     : Object.entries(input);
   const label = (value: unknown): string => Array.isArray(value) ? String(value.find(Boolean) ?? '') : typeof value === 'string' ? value : '';
-  return rows.filter(([, row]) => row && typeof row === 'object' && !Array.isArray(row) && row.draft !== true).map(([key, row], index) => {
+  return rows.filter(([, row]) => row && typeof row === 'object' && !Array.isArray(row) && (includeDrafts || row.draft !== true)).map(([key, row], index) => {
     const source = String(legacyList ? row.src ?? row.image ?? key : key).replace(/^(\.\/)+/, '');
     const isVideo = row.type === 'video' || /\.(mp4|webm|mov)$/i.test(source);
     const video = row.video ?? row.liveVideo ?? (isVideo ? source : undefined);
