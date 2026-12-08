@@ -20,7 +20,7 @@ export const siteConfig = {
     socials: [
       { label: 'GitHub', href: 'https://github.com/', icon: 'github' },
       { label: 'Email', href: 'mailto:zes234@proton.me', icon: 'mail' },
-      { label: 'CV', href: '/kim cv.pdf', icon: 'cv' },
+      { label: 'CV', href: '/郑在时 cv.pdf', icon: 'cv' },
     ] satisfies SocialLink[],
   },
 

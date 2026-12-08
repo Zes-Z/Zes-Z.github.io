@@ -546,9 +546,9 @@ def main():
         return
 
     if want("resume"):
-        kb = make_resume(ROOT / "public/kim cv.pdf")
+        kb = make_resume(ROOT / "public/郑在时 cv.pdf")
         total += kb
-        print("  pdf  %-72s        %4d KB" % ("public/kim cv.pdf", kb))
+        print("  pdf  %-72s        %4d KB" % ("public/郑在时 cv.pdf", kb))
 
     if want("og"):
         kb = make_og(ROOT / "public/og.jpg")

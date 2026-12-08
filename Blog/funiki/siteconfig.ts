@@ -37,7 +37,7 @@ export const siteConfig = {
     /** 头像的替代文字（给读屏 / SEO 用，不是图片地址） */
     avatarAlt: { zh: "Funiki 的黑白头像", en: "Black-and-white portrait of Funiki", ja: "Funiki のモノクロポートレート" },
     /** 简历：放在 public/ 下，文件名可含空格 */
-    resume: '/kim cv.pdf',
+    resume: '/郑在时 cv.pdf',
     resumeLabel: { zh: "下载简历", en: "Download CV", ja: "履歴書をダウンロード" },
     resumeMeta: 'PDF · 110 KB',
     email: 'zzs234@yeah.net',
