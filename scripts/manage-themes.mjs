@@ -12,8 +12,6 @@ import { shareThemeSources, rewriteThemeSource } from './share-theme-sources.mjs
 import { parseAllDocuments, stringify } from 'yaml';
 import { workspaceCache, workspaceArchive } from './workspace-cache.mjs';
 import { normalizeAlbumIndex } from './content/normalize-shared-content.ts';
-import { themeCommandManifest, THEME_COMMANDS } from './register-theme-commands.mjs';
-export { themeCommandManifest } from './register-theme-commands.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const MARKER = '// Managed by scripts/manage-themes.mjs; edit astro.theme.config instead.';
@@ -23,6 +21,28 @@ const portable = (file) => file.split(sep).join('/');
 const isArchive = project => project.type === 'package' && /\.tgz$/i.test(project.path);
 const isWorkspaceProject = project => ['theme', 'package'].includes(project.type) && !isArchive(project);
 const digest = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
+
+export const THEME_COMMANDS = Object.freeze([
+  'dev', 'build', 'preview', 'check', 'select', 'in', 'out',
+  'newpost', 'newport', 'gallery:sync', 'music:sync', 'images:prepare', 'format', 'astro',
+]);
+
+/** Static action entries work for registered themes and first-time imports alike. */
+export function themeCommandManifest(root) {
+  const file = resolve(root, 'package.json');
+  if (!existsSync(file)) return;
+  const manifest = JSON.parse(readFileSync(file, 'utf8'));
+  manifest.scripts ||= {};
+  for (const [name, command] of Object.entries(manifest.scripts)) {
+    if (command.startsWith('node scripts/manage-themes.mjs use ') || name === 'theme' && command === 'node scripts/manage-themes.mjs switch') delete manifest.scripts[name];
+  }
+  for (const command of THEME_COMMANDS) {
+    const entry = `node scripts/manage-themes.mjs ${command}`;
+    if (manifest.scripts[command] && manifest.scripts[command] !== entry) throw new Error(`操作 ${command} 与已有命令冲突，请先重命名该自定义脚本。`);
+    manifest.scripts[command] = entry;
+  }
+  return manifest;
+}
 
 export function inside(root, value, physicalBoundary = root) {
   if (typeof value !== 'string' || !value || isAbsolute(value)) throw new Error(`路径必须是工作区内的相对路径：${value}`);

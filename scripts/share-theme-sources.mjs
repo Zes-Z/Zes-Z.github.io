@@ -34,6 +34,37 @@ function scriptParts(source, extension) {
   return parts;
 }
 
+/** Read module references from syntax, including type-only imports and re-exports. */
+export function moduleReferences(source, extension = '.ts') {
+  if (extension === '.css') {
+    return [...source.matchAll(/@import\s+(?:url\(\s*)?['"]([^'"]+)['"]/g)].map(match => ({ specifier: match[1], typeOnly: false }));
+  }
+  const references = [];
+  for (const { text } of scriptParts(source, extension)) {
+    const file = ts.createSourceFile('source' + extension, text, ts.ScriptTarget.Latest, true, extension === '.tsx' || extension === '.jsx' ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+    const add = (node, typeOnly = false) => {
+      if (node && ts.isStringLiteralLike(node)) references.push({ specifier: node.text, typeOnly });
+    };
+    const visit = node => {
+      if (ts.isImportDeclaration(node)) {
+        const clause = node.importClause;
+        const named = clause?.namedBindings;
+        add(node.moduleSpecifier, Boolean(clause?.isTypeOnly || clause && !clause.name && named && ts.isNamedImports(named) && named.elements.length && named.elements.every(item => item.isTypeOnly)));
+      } else if (ts.isExportDeclaration(node)) {
+        const clause = node.exportClause;
+        add(node.moduleSpecifier, Boolean(node.isTypeOnly || clause && ts.isNamedExports(clause) && clause.elements.length && clause.elements.every(item => item.isTypeOnly)));
+      } else if (ts.isImportTypeNode(node)) {
+        if (ts.isLiteralTypeNode(node.argument)) add(node.argument.literal, true);
+      } else if (ts.isCallExpression(node) && (node.expression.kind === ts.SyntaxKind.ImportKeyword || node.expression.getText(file) === 'require' || node.expression.getText(file) === 'import.meta.resolve')) {
+        add(node.arguments[0]);
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(file);
+  }
+  return references;
+}
+
 /** Replace paths at the syntax level; page URLs and article bodies are not source imports. */
 export function rewriteThemeSource(source, { root, themeRoot, componentRoot, from, to = from, component = false, cli = false, contentRoot = resolve(root, 'content'), paths = {} }) {
   const extension = extname(from);

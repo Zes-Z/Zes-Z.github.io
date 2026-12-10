@@ -10,7 +10,7 @@ import { parse, parseAllDocuments, stringify } from 'yaml';
 import ts from 'typescript';
 import { prepare, inside } from './manage-themes.mjs';
 import { runProcess, InterruptedError } from './run-command.mjs';
-import { moduleReferences } from './source-references.mjs';
+import { moduleReferences } from './share-theme-sources.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const portable = path => path.split(sep).join('/');

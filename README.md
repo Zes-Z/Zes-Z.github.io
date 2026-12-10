@@ -186,13 +186,10 @@ ZesBlog/
 ├── node_modules/.pnpm/              # 共享依赖实例
 ├── dist/                            # 最后一次成功构建的部署输出
 ├── scripts/
-│   ├── manage-themes.mjs            # 发现、准备、切换与构建
-│   ├── register-theme-commands.mjs  # 统一操作入口清单
-│   ├── import-theme.mjs             # in 的实现
+│   ├── manage-themes.mjs            # 命令清单、发现、准备、切换与构建
+│   ├── import-theme.mjs             # 导入主题与复用已锁依赖
 │   ├── export-theme.mjs             # out 的实现
-│   ├── share-theme-sources.mjs      # 组件交集、源码路径与类型别名
-│   ├── source-references.mjs        # 区分运行导入和类型导入
-│   ├── merge-lockfiles.mjs          # 复用导入项目的已锁依赖
+│   ├── share-theme-sources.mjs      # 组件交集、源码解析/改写与类型别名
 │   ├── workspace-cache.mjs          # 工作区外的临时目录
 │   ├── configure-astro.mjs          # 站点、组件解析与内容别名
 │   ├── resolve-theme-paths.mjs      # 工具的共享/独立路径解析
@@ -282,7 +279,7 @@ funiki 的文章读取字段已对齐公共内容规范。主题不支持的 fra
 - 章节相对路径、../、{lang}、查询和锚点由公共函数处理，解析不得越过 content/post/。
 - isSubpage 区分章节与顶层文章，主题自行将内容标识转换成自己的 URL 和布局。
 
-Zes4U 继续生成独立章节页；Aitai 在文章中展开章节。作品集统一使用 `content/album/<作品集>/portfolio.md`（作品集介绍与元数据）和 `mediameta.json`（照片记录）；Zes4U、Aitai 均读取这两个文件，新建与同步工具不再生成 `zh.md/en.md/ja.md`。播放器使用 vendor/zsplayer-0.1.0.tgz。
+Zes4U 生成独立章节页；Aitai、funiki 按文章分别生成阅读模板，通过正文链接进入子文章。作品集统一使用 `content/album/<作品集>/portfolio.md`（作品集介绍与元数据）和 `mediameta.json`（照片记录）；Zes4U、Aitai 均读取这两个文件，新建与同步工具不再生成 `zh.md/en.md/ja.md`。播放器使用 vendor/zsplayer-0.1.0.tgz。
 
 ## 配置字段与适配范围
 
