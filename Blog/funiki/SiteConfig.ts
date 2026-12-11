@@ -136,9 +136,9 @@ export const siteConfig = {
       label: { zh: "Random Thoughts", en: "Random Thoughts", ja: "気ままな随筆" },
       title: { zh: "随想", en: "Random Thoughts", ja: "気ままな随筆" },
       intro: {
-        zh: "一些没头没尾的念头，被装进不同的相框里。",
-        en: "Loose thoughts, kept in frames of different shapes.",
-        ja: "とりとめのない思いつきを、それぞれの額縁に。"
+        zh: "一些没头没尾的念头，在这里慢慢展开。",
+        en: "Loose thoughts, unfolding one image at a time.",
+        ja: "とりとめのない思いつきが、ここで少しずつ広がります。"
       },
       hint: {
         zh: "自动平移 · 悬停暂停 · 左右拖动 · 点开阅读全文",
@@ -192,11 +192,12 @@ export const siteConfig = {
 
   /* ------------------------------ 随想区（第四幅） ------------------------------ */
   thoughts: {
-    /** 横向列表完整循环一圈的时长（秒），越大越慢 */
-    marqueeDuration: 52,
-    /** 每个相框的宽度 */
-    itemWidth: 'clamp(220px, 22vw, 320px)',
-    /** 相框的固定高度 */
+    /** 自动平移速度（px/s），悬停或聚焦时暂停 */
+    scrollSpeed: 26,
+    /** 边缘解体方块的尺寸、作用范围（px） */
+    tileSize: 18,
+    edgeWidth: 180,
+    /** 图像固定高度 */
     stripHeight: 'clamp(290px, 29vw, 370px)',
     mobileStripHeight: '300px',
   },

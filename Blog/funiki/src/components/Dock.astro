@@ -17,7 +17,7 @@ const isExternal = (social: (typeof socials)[number]) => social.icon !== 'mailco
 
 <!-- floating avatar used for the hero → corner morph -->
 <div class="morph" data-morph aria-hidden="true">
-  <img src={assetUrl(identity.avatar)} alt="" width="720" height="720" decoding="async" />
+  <img src={assetUrl(identity.avatar)} alt="" width="720" height="720" decoding="async" draggable="false" />
 </div>
 
 <div class="dock" data-dock aria-hidden="true" inert>
@@ -29,10 +29,11 @@ const isExternal = (social: (typeof socials)[number]) => social.icon !== 'mailco
     aria-expanded="false"
     aria-controls="dock-menu"
     aria-haspopup="true"
+    aria-keyshortcuts="Alt+L"
     aria-describedby="avatar-hint"
     title={t('avatarHint', lang)}
   >
-    <img src={assetUrl(identity.avatar)} alt={identity.avatarAlt} width="720" height="720" decoding="async" />
+    <img src={assetUrl(identity.avatar)} alt={identity.avatarAlt} width="720" height="720" decoding="async" draggable="false" />
     <span class="dock__ring" aria-hidden="true"></span>
     <span class="dock__dot" aria-hidden="true"></span>
   </button>

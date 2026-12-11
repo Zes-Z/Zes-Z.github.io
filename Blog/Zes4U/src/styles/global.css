@@ -88,7 +88,6 @@ html[data-theme='light'] {
   --shadow: 0 10px 30px rgba(30, 34, 44, 0.08);
   --shadow-strong: 0 18px 50px rgba(30, 34, 44, 0.14);
 
-  --hero-veil: rgba(20, 24, 32, 0.12);
 }
 
 /* ---------- dark mode ---------- */
@@ -121,7 +120,6 @@ html[data-theme='dark'] {
   --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
   --shadow-strong: 0 18px 50px rgba(0, 0, 0, 0.5);
 
-  --hero-veil: rgba(8, 10, 14, 0.3);
 }
 
 /* ============================================================
@@ -174,7 +172,6 @@ html.theme-anim body {
 }
 
 html.theme-anim .card,
-html.theme-anim .site-header,
 html.theme-anim .search-dialog,
 html.theme-anim .icon-btn {
   transition:
@@ -233,11 +230,16 @@ button {
   font-size: 0.9rem;
   font-weight: 600;
   transform: translate(-50%, calc(-100% - 16px));
-  transition: transform var(--transition-fast);
+  /* 移出视口后也隐藏阴影，保留键盘 Tab 的焦点入口。 */
+  opacity: 0;
+  pointer-events: none;
+  transition: transform var(--transition-fast), opacity var(--transition-fast);
 }
 
 .skip-link:focus-visible {
   color: var(--text);
+  opacity: 1;
+  pointer-events: auto;
   transform: translate(-50%, 0);
 }
 

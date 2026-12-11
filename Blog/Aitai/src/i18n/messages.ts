@@ -46,9 +46,10 @@ export const messages = {
   'theme.dawn': { zh: '朝凪', en: 'Morning Calm', ja: '朝凪' },
   'theme.switch': { zh: '切换世界', en: 'Switch world', ja: '世界を変える' },
   'lang.switch': { zh: '语言', en: 'Language', ja: '言語' },
-  'orb.label': { zh: '单击切换语言，长按切换主题；空格或向下键切换主题', en: 'Click to change language. Hold, press Space or Arrow Down to change theme.', ja: 'クリックで言語、長押し・スペース・下矢印でテーマを切り替え' },
-  'orb.hint': { zh: '单击 / 长按', en: 'Tap / Hold', ja: 'タップ / 長押し' },
-  'avatar.label': { zh: '单击展开个人链接，长按回到顶部；空格或 Home 键回到顶部', en: 'Click for personal links. Hold, press Space or Home to return to the top.', ja: 'クリックでリンク、長押し・スペース・Homeでページ先頭へ' },
+  'orb.label': { zh: '单击切换主题', en: 'Click to change theme', ja: 'クリックでテーマを切り替え' },
+  'orb.hint': { zh: '切换主题', en: 'Change theme', ja: 'テーマ切替' },
+  'avatar.label': { zh: '单击展开个人链接，长按切换语言；Alt+L 切换语言', en: 'Click for personal links. Hold or press Alt+L to change language.', ja: 'クリックでリンク、長押し・Alt+Lで言語を切り替え' },
+  'avatar.hint': { zh: '单击：个人链接 · 长按：切换语言', en: 'Click: links · Hold: language', ja: 'クリック：リンク · 長押し：言語切替' },
   'avatar.links': { zh: '个人链接', en: 'Personal links', ja: '個人リンク' },
   'avatar.pending': { zh: '待配置', en: 'Not configured', ja: '未設定' },
 

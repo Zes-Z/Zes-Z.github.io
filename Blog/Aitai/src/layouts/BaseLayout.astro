@@ -36,7 +36,7 @@ const { lang, title, description, page = 'page' } = Astro.props;
     <DawnRays client:only="react" />
     <SeaWaves client:only="react" />
     <AvatarDock lang={lang} />
-    <ThemeOrb lang={lang} path={Astro.url.pathname} />
+    <ThemeOrb lang={lang} />
 
     <main id="main" class="site-main" tabindex="-1">
       <slot />

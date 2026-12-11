@@ -1,19 +1,14 @@
-import { navigate } from 'astro:transitions/client';
 import { siteConfig } from '../../SiteConfig';
 import type { ThemeId } from '../types';
 import { themeBg, themeColor, isTheme } from '../theme/palettes';
 
 const STORAGE_KEY = 'aitai-theme';
-const HOLD_MS = 460;
-const HOLD_DELAY_MS = 180;
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 let timers: number[] = [];
 let switching = false;
-let navigating = false;
 let docBound = false;
 let pendingTheme: ThemeId | null = null;
-let cancelPress: (() => void) | undefined;
 
 function applyTheme(theme: ThemeId) {
   const root = document.documentElement;
@@ -55,16 +50,8 @@ function finishTransition() {
   clearTransition();
 }
 
-function cycleLanguage(trigger: HTMLButtonElement) {
-  const href = trigger.dataset.languageHref;
-  if (!href || switching || navigating) return;
-  navigating = true;
-  // Passing the button selects the current world's language transition.
-  void navigate(href, { sourceElement: trigger }).finally(() => { navigating = false; });
-}
-
 function cycleTheme(trigger: HTMLButtonElement) {
-  if (switching || navigating) return;
+  if (switching) return;
   const order = siteConfig.theme.order;
   const next = order[(order.indexOf(getTheme()) + 1) % order.length];
   switchTheme(next, trigger);
@@ -105,119 +92,10 @@ export function switchTheme(next: ThemeId, origin?: HTMLElement) {
 }
 
 function bindTrigger(trigger: HTMLButtonElement) {
-  let pressTimer = 0;
-  let pointer: number | null = null;
-  let startX = 0;
-  let startY = 0;
-  let longFired = false;
-  let suppressClick = false;
-
-  const endPress = () => {
-    window.clearTimeout(pressTimer);
-    pressTimer = 0;
-    delete trigger.dataset.pressing;
-    window.removeEventListener('pointerup', onWindowUp);
-    window.removeEventListener('pointercancel', onWindowCancel);
-    pointer = null;
-  };
-
-  const onWindowUp = () => endPress();
-  const onWindowCancel = () => {
-    suppressClick = true;
-    endPress();
-  };
-
-  const fireHold = () => {
-    if (longFired) return;
-    longFired = true;
-    suppressClick = true;
-    delete trigger.dataset.pressing;
-    cycleTheme(trigger);
-  };
-
-  cancelPress = () => {
-    suppressClick = true;
-    endPress();
-  };
-
-  trigger.addEventListener('pointerdown', (event) => {
-    if (!event.isPrimary || event.button !== 0) return;
-    if (switching || navigating) {
-      suppressClick = true;
-      return;
-    }
-    endPress();
-    pointer = event.pointerId;
-    startX = event.clientX;
-    startY = event.clientY;
-    longFired = false;
-    suppressClick = false;
-    window.addEventListener('pointerup', onWindowUp);
-    window.addEventListener('pointercancel', onWindowCancel);
-    // A normal click never enters the hold/progress state.
-    pressTimer = window.setTimeout(() => {
-      trigger.dataset.pressing = 'true';
-      pressTimer = window.setTimeout(fireHold, HOLD_MS);
-    }, HOLD_DELAY_MS);
-  });
-
-  trigger.addEventListener('pointermove', (event) => {
-    if (pointer !== event.pointerId) return;
-    // Trackpad jitter must not kill a hold; touch needs a slightly tighter guard.
-    const limit = event.pointerType === 'touch' ? 18 : 36;
-    if (Math.hypot(event.clientX - startX, event.clientY - startY) > limit) {
-      suppressClick = true;
-      endPress();
-    }
-  });
-
-  trigger.addEventListener('pointerup', (event) => {
-    if (pointer !== event.pointerId) return;
-    endPress();
-  });
-
-  trigger.addEventListener('pointercancel', () => {
-    suppressClick = true;
-    endPress();
-  });
-
-  trigger.addEventListener('contextmenu', (event) => event.preventDefault());
-
-  trigger.addEventListener('click', (event) => {
+  trigger.addEventListener('click', event => {
     event.preventDefault();
     event.stopPropagation();
-    if (suppressClick || switching || navigating) {
-      suppressClick = false;
-      return;
-    }
-    cycleLanguage(trigger);
-  });
-
-  trigger.addEventListener('keydown', (event) => {
-    if (event.key === ' ' || event.key === 'ArrowDown') {
-      event.preventDefault();
-      if (!event.repeat) {
-        suppressClick = true;
-        endPress();
-        cycleTheme(trigger);
-      }
-    } else if (event.key === 'Escape') {
-      suppressClick = true;
-      endPress();
-    } else if (event.key === 'Enter') {
-      suppressClick = false;
-    }
-  });
-
-  trigger.addEventListener('keyup', (event) => {
-    if (event.key === ' ') event.preventDefault();
-  });
-
-  trigger.addEventListener('blur', () => {
-    if (pointer !== null) {
-      suppressClick = true;
-      endPress();
-    }
+    cycleTheme(trigger);
   });
 }
 
@@ -235,11 +113,9 @@ export function initTheme() {
   if (!docBound) {
     docBound = true;
     document.addEventListener('astro:before-preparation', () => {
-      cancelPress?.();
       finishTransition();
     });
     document.addEventListener('astro:before-swap', (event) => {
-      cancelPress?.();
       finishTransition();
       const nextDocument = (event as unknown as { newDocument?: Document }).newDocument;
       if (!nextDocument?.documentElement) return;
@@ -247,12 +123,10 @@ export function initTheme() {
       nextDocument.documentElement.dataset.theme = theme;
       nextDocument.documentElement.style.colorScheme = theme === 'dawn' ? 'light' : 'dark';
     });
-    document.addEventListener('astro:page-load', () => { navigating = false; });
-    window.addEventListener('blur', () => { cancelPress?.(); });
+    window.addEventListener('blur', finishTransition);
     document.addEventListener('visibilitychange', () => {
       document.documentElement.classList.toggle('orb-paused', document.hidden);
       if (document.hidden) {
-        cancelPress?.();
         finishTransition();
       }
     });

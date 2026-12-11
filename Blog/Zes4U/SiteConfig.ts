@@ -77,10 +77,11 @@ welcome: [
    *   label    : display text (supports three languages)
    *   href     : URL string, or a function of the current language
    *              (e.g. (lang) => `/${lang}/archive`)
-   *              A GROUP entry (one with `children`) has no href of its own —
-   *              clicking it only opens/closes its panel.
+   *              带 avatar 的首页条目：单击回首页，长按打开 children。
+   *              其他带 children 的条目：单击展开面板。
    *   external : open in a new tab
-   *   icon     : 导航图标名(home | archive | friends | ,
+   *   avatar   : 可选头像路径，首页与联系共用一个入口。
+   *   icon     : 导航图标名(database | album | friends | ,
    *              见 public/icon/)
    *   children : 可选。带 children 的条目渲染成"可向下展开的块",点开后在
    *              顶栏下方弹出面板列出子项(子项结构与顶层条目相同)。
@@ -94,61 +95,7 @@ welcome: [
       },
       href: (lang: Language) => `/${lang}`,
       external: false,
-      icon: 'home',
-    },
-
-    {
-      label: {
-        eng: 'Friends',
-        cn: '友链',
-        ja: '友達',
-      },
-      href: (lang: Language) => `/${lang}/links`,
-      external: false,
-      icon: 'friends',
-    },
-
-    {
-      label: {
-        eng: 'Archive',
-        cn: '归档',
-        ja: 'アーカイブ',
-      },
-      href: (lang: Language) => `/${lang}/archive`,
-      external: false,
-      icon: 'database',
-    }, 
-    // “相册”暂未重构 
-    {
-      label: {
-        eng: 'Album',
-        cn: '相册',
-        ja: '写真集',
-      },
-      href: (lang: Language) => `/${lang}/album`,
-      external: false,
-      icon: 'album',
-    },
-    {
-      label: {
-        eng: 'Mess',
-        cn: '留言',
-        ja: '伝言',
-      },
-      href: (lang: Language) => `/${lang}/message`,
-      external: false,
-      icon: 'message',
-    },
-    
-
-    // 以下为带有可展开子节点的导航块，如“联系”
-    {
-      label: {
-        eng: 'contact',
-        cn: '联系',
-        ja: '連絡',
-      },
-      icon: 'link',
+      avatar: '/avatar/bear sun.jpg',
       children: [
         {
           label: {
@@ -203,6 +150,43 @@ welcome: [
         },
       ],
     },
+
+    {
+      label: {
+        eng: 'Friends',
+        cn: '友链',
+        ja: '友達',
+      },
+      href: (lang: Language) => `/${lang}/links`,
+      external: false,
+      icon: 'friends',
+    },
+
+    {
+      label: {
+        eng: 'Archive',
+        cn: '归档',
+        ja: 'アーカイブ',
+      },
+      href: (lang: Language) => `/${lang}/archive`,
+      external: false,
+      icon: 'database',
+    },
+    // “相册”暂未重构
+    {
+      label: {
+        eng: 'Album',
+        cn: '相册',
+        ja: '写真集',
+      },
+      href: (lang: Language) => `/${lang}/album`,
+      external: false,
+      icon: 'album',
+    },
+
+
+
+
 
   ] as const,
 

@@ -1,5 +1,6 @@
-import { listen, pageSignal, pageTimeout } from './page';
-import { getMotion, scrollToTarget } from './motion';
+import { bindPress } from '@tools/browser/press.ts';
+import { listen, pageSignal } from './page';
+import { getMotion } from './motion';
 import siteConfig from '../../SiteConfig';
 import { switchLanguage } from './language';
 
@@ -244,56 +245,24 @@ export function initDock() {
   closeMenu();
   if (!reduced) hideDock();
 
-  let holdTimer = 0;
-  let held = false;
-  let pressed: { id: number; x: number; y: number } | null = null;
-  const cancelHold = () => {
-    window.clearTimeout(holdTimer);
-    pressed = null;
-  };
   const changeLanguage = () => {
-    cancelHold();
     closeMenu();
     void switchLanguage();
   };
-  listen(button, 'pointerdown', event => {
-    if (!event.isPrimary) return;
-    if (event.button === 2) { held = false; cancelHold(); return; }
-    if (event.button !== 0) return;
-    held = false;
-    pressed = { id: event.pointerId, x: event.clientX, y: event.clientY };
-    holdTimer = pageTimeout(() => {
-      held = true;
-      closeMenu();
-      scrollToTarget(0);
-    }, 460);
-  });
-  listen(window, 'pointermove', event => {
-    if (pressed?.id === event.pointerId && Math.hypot(event.clientX - pressed.x, event.clientY - pressed.y) > 8) cancelHold();
-  }, { passive: true });
-  listen(window, 'pointerup', cancelHold);
-  listen(window, 'pointercancel', cancelHold);
-  listen(window, 'blur', cancelHold);
-  listen(button, 'contextmenu', event => {
-    event.preventDefault();
-    if (!held) changeLanguage();
+  bindPress(button, {
+    signal,
+    onHold: changeLanguage,
+    onClick: event => {
+      event.stopPropagation();
+      if (open) closeMenu();
+      else openMenu();
+    },
   });
   listen(button, 'keydown', event => {
-    if (event.key === 'ContextMenu' || (event.shiftKey && event.key === 'F10')) {
+    if (event.altKey && event.key.toLowerCase() === 'l') {
       event.preventDefault();
-      changeLanguage();
-    } else if (event.key === 'Home') {
-      event.preventDefault();
-      closeMenu();
-      scrollToTarget(0);
+      if (!event.repeat) changeLanguage();
     }
-  });
-
-  listen(button, 'click', (event) => {
-    event.stopPropagation();
-    if (held) { held = false; return; }
-    if (open) closeMenu();
-    else openMenu();
   });
 
   listen(document, 'pointerdown', (event) => {

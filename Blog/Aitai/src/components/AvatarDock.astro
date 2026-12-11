@@ -3,12 +3,17 @@ import { siteConfig } from "@theme-root/SiteConfig";
 import { l10n, t } from "@theme/i18n";
 import { withBase } from "@theme/utils/paths";
 import QuickLinkIcon from "@components/QuickLinkIcon.astro";
-import type { SocialLink, Lang } from "@theme/types";
+import { LANGS, type SocialLink, type Lang } from "@theme/types";
 import "@theme/styles/avatar-dock.css";
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
-const actions: readonly SocialLink[] = siteConfig.identity.socials;
+const actions: readonly SocialLink[] = siteConfig.identity.socials.filter(action => action.icon !== 'cv');
+const nextLang = LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length];
+const languagePattern = new RegExp('/' + lang + '(?=/|$)');
+const languageHref = languagePattern.test(Astro.url.pathname)
+  ? Astro.url.pathname.replace(languagePattern, '/' + nextLang)
+  : withBase(`/${nextLang}/`);
 ---
 
 <div class="avatar-dock" data-avatar-dock data-open="false">
@@ -16,18 +21,17 @@ const actions: readonly SocialLink[] = siteConfig.identity.socials;
     type="button"
     class="avatar-button"
     data-avatar-fixed
+    data-language-href={languageHref}
+    data-transition="language"
     aria-label={t('avatar.label', lang)}
     aria-expanded="false"
     aria-controls="avatar-actions"
-    aria-keyshortcuts="Enter Space ArrowDown Home"
+    aria-keyshortcuts="Enter Space ArrowDown Alt+L"
   >
-    <img src={withBase(siteConfig.identity.avatar)} alt="" width="120" height="120" />
+    <img src={withBase(siteConfig.identity.avatar)} alt="" width="120" height="120" draggable="false" />
     <span class="avatar-ring" aria-hidden="true"></span>
-    <svg class="avatar-hold" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-      <circle cx="24" cy="24" r="22.5" pathLength="1" />
-    </svg>
   </button>
-  <span class="avatar-hint" aria-hidden="true">{t('orb.hint', lang)}</span>
+  <span class="avatar-hint" aria-hidden="true">{t('avatar.hint', lang)}</span>
 
   <nav id="avatar-actions" class="avatar-actions" data-avatar-actions aria-label={t('avatar.links', lang)} aria-hidden="true" inert>
     <ul>

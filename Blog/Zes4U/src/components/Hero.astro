@@ -130,9 +130,6 @@ const hasRightTitle = Boolean(rightTitle);
       );
     })
   }
-  <div class="hero-veil"></div>
-  <div class="hero-fade-bottom" aria-hidden="true"></div>
-
   {
     hasWelcome && (
       <div class="hero-overlay hero-overlay--bottom-left" data-welcome-root>
@@ -212,6 +209,7 @@ function bindHero() {
     );
     let timer: number | undefined;
     let metadataTimer: number | undefined;
+    let advancing = false;
     let disposed = false;
 
     const clearTimer = () => {
@@ -224,6 +222,10 @@ function bindHero() {
       if (metadataTimer === undefined) return;
       window.clearTimeout(metadataTimer);
       metadataTimer = undefined;
+    };
+
+    const finishFade = () => {
+      media.forEach(el => el.classList.remove('is-previous'));
     };
 
     /** data-slide-duration:自定义停留毫秒数;0 = 一直停留,undefined = 按素材类型。 */
@@ -249,7 +251,7 @@ function bindHero() {
 
     const pauseVideo = (el: Element) => {
       if (!(el instanceof HTMLVideoElement)) return;
-      // 暂停时保留当前帧,让 2.4s 的淡出继续显示最后一帧。
+      // 保留当前帧，作为下一张淡入时的不透明底图。
       el.pause();
     };
 
@@ -326,24 +328,45 @@ function bindHero() {
       scheduleFor(el);
     };
 
-    const advance = () => {
+    const advance = async () => {
+      if (disposed || advancing || media.length === 0) return;
       clearTimer();
-      if (disposed || media.length === 0) return;
-
+      advancing = true;
       const leaving = media[current];
-      if (leaving) {
-        leaving.classList.remove('is-active');
-        pauseVideo(leaving);
+      if (leaving) pauseVideo(leaving);
+      try {
+        const nextIndex = (current + 1) % media.length;
+        const next = media[nextIndex];
+        if (!next) return;
+        if (next instanceof HTMLImageElement) {
+          next.loading = 'eager';
+          await next.decode().catch(() => {});
+          if (disposed) return;
+          if (!next.complete || !next.naturalWidth) {
+            if (leaving instanceof HTMLVideoElement) playVideo(leaving);
+            schedule(1000);
+            return;
+          }
+        }
+        finishFade();
+        // 旧图始终完全覆盖底色，新图在上层淡入；包括末张切回首张。
+        media.forEach(el => {
+          el.classList.toggle('is-previous', el === leaving && el !== next);
+          el.classList.toggle('is-active', el === next);
+        });
+        current = nextIndex;
+        if (next instanceof HTMLVideoElement) playVideo(next);
+        scheduleFor(next);
+      } finally {
+        advancing = false;
       }
-
-      current = (current + 1) % media.length;
-      media.forEach((el, index) => el.classList.toggle('is-active', index === current));
-
-      const next = media[current];
-      if (!next) return;
-      if (next instanceof HTMLVideoElement) playVideo(next);
-      scheduleFor(next);
     };
+
+    media.forEach(el => {
+      el.addEventListener('transitionend', event => {
+        if (event.propertyName === 'opacity' && el === media[current]) finishFade();
+      });
+    });
 
     // 没有自定义时长时,视频播完立即切下一张(比 duration 兜底计时器更准)。
     videos.forEach((video) => {
@@ -369,6 +392,7 @@ function bindHero() {
       disposed = true;
       clearTimer();
       clearMetadataTimer();
+      finishFade();
       videos.forEach((video) => video.pause());
     }, { once: true });
   }
@@ -501,7 +525,7 @@ document.addEventListener('astro:page-load', bindHero);
     min-height: 480px;
   }
   .hero--medium {
-    height: min(72vh, 600px);
+    height: min(66vh, 600px);
     min-height: 360px;
   }
 
@@ -511,33 +535,22 @@ document.addEventListener('astro:page-load', bindHero);
     width: 100%;
     height: 100%;
     object-fit: cover;
+    z-index: 0;
     opacity: 0;
     /* 柔和淡入淡出 */
     transition: opacity 2.4s ease-in-out;
   }
+  .hero-image.is-previous {
+    z-index: 1;
+    opacity: 1;
+    transition: none;
+  }
   .hero-image.is-active {
+    z-index: 2;
     opacity: 1;
   }
   /* 背景视频只是装饰,不拦截点击/滚动;自动静音、循环、内联播放 */
   .hero-video {
-    pointer-events: none;
-  }
-
-  .hero-veil {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    background: var(--hero-veil);
-    pointer-events: none;
-  }
-
-  /* 底部渐隐:柔和融入页面背景(弱化版) */
-  .hero-fade-bottom {
-    position: absolute;
-    inset: auto 0 0;
-    z-index: 2;
-    height: clamp(3.5rem, 8vh, 6.5rem);
-    background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--bg) 45%, transparent));
     pointer-events: none;
   }
 

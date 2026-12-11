@@ -2,7 +2,7 @@
 
 一个可以在「星空 / 海月 / 朝凪」三个世界之间下潜、浮起、等待天亮的三语个人博客。
 
-当前是 **M3 可运行切片**：Astro 7 + Tailwind 4 + Lenis，首页为「潮汐线 / 内容流 / 归港」三段、三主题切换、头像快捷菜单、三语路由、内容集合与站内 Sheet 渲染已经跑通。顶部导航已移除，右上角的球单击切语言、长按切主题。
+当前是 **M3 可运行切片**：Astro 7 + Tailwind 4 + Lenis，首页为「潮汐线 / 内容流 / 归港」三段、三主题切换、头像快捷菜单、三语路由、内容集合与站内 Sheet 渲染已经跑通。顶部导航已移除，右上角的球单击切主题；左上角头像单击展开 GitHub / 邮箱，长按切语言。
 
 ## 启动
 
@@ -25,8 +25,8 @@ GitHub Pages 地址为 <https://zes-z.github.io/Aitai/>。`astro.config.mjs` 会
 ## 已实现
 
 - **三段首页**：潮汐线 / 内容流 / 归港；内容流把 Zes4U posts 与 album 合并成 depth field，没有标题、eyebrow、说明或计数。
-- **三主题**：星空 / 海月（海上明月，不是水母）/ 朝凪；默认朝凪（`SiteConfig.theme.default` 可改）；长按主题球直接循环切换、全屏换界、localStorage 持久化、无闪首帧。
-- **头像菜单**：读取 `SiteConfig.identity.socials`，点击在右下方 90° 区域内等角度展开，基础半径 80px；长按 460ms 回到当前页面顶部，Space / Home 回顶，↓ 打开链接，Escape 关闭。GitHub / 邮件 / CV 图标沿用 funiki 的 SVG 风格。自定义图标用 `iconSrc`，空链接显示为不可点击的占位；CV 使用 `{ label: 'CV', href: '/resume/郑在时 cv.pdf', icon: 'cv' }`，头像、首屏、漂流物和尾幅的下载入口共用这条配置。
+- **三主题**：星空 / 海月（海上明月，不是水母）/ 朝凪；默认朝凪（`SiteConfig.theme.default` 可改）；单击主题球直接循环切换、全屏换界、localStorage 持久化、无闪首帧。
+- **头像菜单**：单击展开 GitHub / 邮箱，长按 560ms 切换中英日语言，Alt+L 也可切换语言；↓ 打开链接，Escape 关闭。下载简历继续使用首屏和页尾入口。桌面与移动端共用手势逻辑，移动超过 10px、抬起或取消触摸时清理计时器，长按后的松手不会再触发单击。
 - **对称边界**：头像按钮与主题球都是 46px，顶部与左右边缘使用相等的安全区边距。所有页面的内容留白由按钮内侧边界推导；窄屏标题、列表和相册随内容宽度排版。
 - **三语**：`/[lang]/`，zh / en / ja；一个键 × 三语的 `messages`；`hreflang` 与三语路由。
 - **友链**：共用 `friend.json` 与公共卡片组件，桌面三列、2:1 卡片、左右 1:5；头像、关于和故事图标切换右侧内容。`description`、`about`、`story` 按 `zh/en/ja` 填写，头像位于公共 `content/avatar/`；缺省正文使用当前语言的提示。
@@ -36,10 +36,10 @@ GitHub Pages 地址为 <https://zes-z.github.io/Aitai/>。`astro.config.mjs` 会
 - **语言切换**：不再播放主题内转场（Frame / Curtain / Slices 已停用）。通过 ClientRouter 原地换页，页面不刷新、不闪白、不锁定滚动；切换后保留当前滚动位置，URL 更新到目标语言路径。
 - **页面范围**：只生成三语首页、根首页与 404，共 5 页；根路径不再显示 meta refresh 预加载页；项目/相册/随想的归档页和详情页已移除。
 - **交互**：Lenis 平滑滚动、自定义光标、滚动揭示、数字滚动、轨道拖拽、复制邮箱 Toast；浏览器页面滚动条隐藏。
-- **角落长按**：控制球与左上角头像不再依赖 `setPointerCapture`，改用窗口级 `pointerup/pointercancel` + 420ms 指针抬起兜底；鼠标允许 36px 抖动、触控 18px，避免轻微移动取消长按；按钮 `touch-action: none`。
+- **头像手势**：共用 `scripts/browser/press.ts`，普通单击不显示长按进度，也不通过抬起时的时间差补触发长按；主题球只使用原生按钮单击。
 - **首页 Hero**：标题、副标题、欢迎页引用链接、简历/写信/GitHub 操作及状态与地点信息在宽窄屏幕上居中排列。
 - **内容流**：移植 funiki 02 Life in Frames 的 **depth field**——图片按深度散落、滚动穿越、鼠标磁性倾斜、可拖拽；reduced-motion / 无 JS 时回退到 justified 图片墙。Zes4U posts 与 album 按日期混合，无任何标题与提示。album 单图 / 视频点击打开 funiki lightbox 风格查看器；post 点击后用全屏 Sheet 原地渲染每篇独立的 md；父文章通过正文链接打开子文章，不跳转页面。缩略图统一生成 **AVIF 质量 90 / 900px**，点击查看器再加载原始 JPG。
-- **主题球**：46px 控制球；单击切换语言（按主题选择 Frame / Curtain / Slices），长按 460ms 按「朝凪 → 海月 → 星空」循环主题；键盘 Space / ↓ 切主题，Enter 切语言。朝凪恢复 CSS 太阳（从 12px 放大到 20px），去掉球内轨道圆圈，太阳沿 7 个关键点的闭合路径绕球心游走；海月直接使用 ReactBits Crystalized Ball（`eclipse` / `#DDEBFA` / 3 strands / 500 particles，按 46px 容器把 size 调到 0.9）；星空是 WebGL 三维光线追踪的黑洞与吸积盘。朝凪是轻量 CSS，海月是 ogl，星空是持久化 WebGL。
+- **主题球**：46px 控制球；单击（或 Enter / Space）按「朝凪 → 海月 → 星空」循环主题。朝凪恢复 CSS 太阳（从 12px 放大到 20px），去掉球内轨道圆圈，太阳沿 7 个关键点的闭合路径绕球心游走；海月直接使用 ReactBits Crystalized Ball（`eclipse` / `#DDEBFA` / 3 strands / 500 particles，按 46px 容器把 size 调到 0.9）；星空是 WebGL 三维光线追踪的黑洞与吸积盘。朝凪是轻量 CSS，海月是 ogl，星空是持久化 WebGL。
 - **Markdown**：`MarkdownArticle.astro` 统一阅读标题、元信息与正文布局；`styles/markdown.css`、`styles/reader.css` 沿用 Zes4U 的排版、明暗配色和代码字体。解析支持 GFM、KaTeX、directive、defList、GitHub alert、Shiki 高亮与代码复制；KaTeX 的渲染器和样式使用同一版本。
 - **首页友链**：根路径与 `/zh/`、`/en/`、`/ja/` 共用 `HomePage.astro`，都包含三列友链区；移动端自动变为两列或一列。
 - **作品集**：图片与说明直接显示，不再挂载滚动淡入动画、ScrollTrigger 或相应的 ResizeObserver。

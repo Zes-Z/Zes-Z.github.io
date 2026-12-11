@@ -55,27 +55,26 @@ pnpm newport        # 交互式新建作品集文件夹、三语 Markdown 和 me
 
 ```ts
 nav: [
-  { label: { cn: '首页', eng: 'Home', ja: 'ホーム' }, href: (lang) => `/${lang}`, external: false, icon: 'home' },
-  { label: { cn: '友链', eng: 'Friends', ja: '友達' }, href: (lang) => `/${lang}/links`, icon: 'friends' },
-  { label: { cn: '归档', eng: 'Archive', ja: 'アーカイブ' }, href: (lang) => `/${lang}/archive`, icon: 'database' },
-  // 带 children 的条目 = 一个"可向下展开的块",点击在顶栏下方弹出面板
   {
-    label: { cn: '联系', eng: 'contact', ja: '連絡' },
-    icon: 'link',
+    label: { cn: '首页', eng: 'Home', ja: 'ホーム' },
+    href: (lang) => `/${lang}`,
+    avatar: '/avatar/bear sun.jpg',
     children: [/* GitHub / Email / WeChat / 云盘 / RSS */],
   },
+  { label: { cn: '友链', eng: 'Friends', ja: '友達' }, href: (lang) => `/${lang}/links`, icon: 'friends' },
+  { label: { cn: '归档', eng: 'Archive', ja: 'アーカイブ' }, href: (lang) => `/${lang}/archive`, icon: 'database' },
+  { label: { cn: '相册', eng: 'Album', ja: '写真集' }, href: (lang) => `/${lang}/album`, icon: 'album' },
 ],
 ```
 
 - `href` 可以是字符串,也可以是接收当前语言的函数;`external: true` 会在新标签页打开;
 - `icon` 取值见下方「图标」一节;
-- **分组条目**(带 `children`)自身不带 `href`——点击它只负责开合面板;
+- **头像条目**：单击回首页，长按 560ms 展开联系子项，键盘 ↓ 展开；移动端头像常驻顶部。普通分组条目单击展开面板;
   当子项之一正好是当前页时,父项也会高亮。
 
-两个展开面板**共用同一套代码与样式**:触发按钮都是 `.icon-btn--label`(38px 胶囊、图标 + 文字),
-面板都是 `.nav-submenu.nav-submenu--icons`(竖向、图标-only、宽度自适应、水平居中于触发块)。
+联系与普通分组共用 `src/components/NavMenu.astro`，面板都是 `.nav-submenu.nav-submenu--icons`(竖向、图标-only、宽度自适应、水平居中于触发块)。
 
-- **不常驻**:只有点击才展开;页面一滚动(超过 `20px`)就自动收回;
+- **不常驻**:头像长按或分组单击时展开;页面一滚动(超过 `20px`)就自动收回;
   另外点击别处、按 `Esc`、点击面板内链接也会收回;
 - 触发按钮上的文字滚动后会像导航项一样收起,悬停胶囊时再滑出;窄屏(≤700px)只留图标。
 
@@ -339,3 +338,5 @@ pubDate = info.birthtime || info.ctime;
 这套兜底只在"文件本来就在本机创建"时符合预期。`git clone` 或 CI 检出后,
 `birthtime` 会变成检出时间,于是所有未写 `pubDate` 的文章都会显示同一个日期,
 排序也会一起失准。**建议每篇文章都显式写上 `pubDate`**(`pnpm newpost` 已自动盖章)。
+
+首页和联系合并为圆形头像入口；留言导航已移除。友链使用原留言图标，文件已按用途改为 `public/icon/friends.svg`；旧 `message.svg`、`home.svg` 已清理。

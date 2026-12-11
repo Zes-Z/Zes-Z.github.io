@@ -18,7 +18,7 @@
   overflow: hidden;
   isolation: isolate;
   cursor: pointer;
-  touch-action: none;
+  touch-action: manipulation;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
@@ -29,8 +29,7 @@
   box-shadow: 0 4px 18px rgb(0 0 0 / .14), 0 0 30px color-mix(in srgb, var(--glow) 28%, transparent);
 }
 .orb-button:focus-visible { outline-offset: 5px; border-radius: 50%; }
-.orb-button[data-pressing='true'] { transform: scale(.94); }
-.orb-scene, .orb-glass, .orb-hold {
+.orb-scene, .orb-glass {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -83,22 +82,6 @@
   background: radial-gradient(ellipse at 26% 12%, rgb(185 204 255 / .1), transparent 30%);
   box-shadow: inset 0 0 4px rgb(173 191 255 / .15);
 }
-.orb-hold {
-  z-index: 3;
-  overflow: visible;
-  opacity: 0;
-  transform: rotate(-90deg);
-}
-.orb-hold circle {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 1.4;
-  stroke-linecap: round;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-}
-.orb-button[data-pressing='true'] .orb-hold { opacity: 1; }
-.orb-button[data-pressing='true'] .orb-hold circle { animation: orb-hold 460ms linear forwards; }
 .orb-hint {
   position: absolute;
   top: calc(100% + 8px);
@@ -116,7 +99,6 @@
 }
 .theme-orb:hover .orb-hint,
 .theme-orb:focus-within .orb-hint { opacity: .8; transform: none; }
-.theme-orb:has([data-pressing='true']) .orb-hint { opacity: 0; }
 .orb-paused .orb-scene,
 .orb-paused .orb-scene *,
 .orb-paused .orb-scene *::after { animation-play-state: paused; }
@@ -130,9 +112,7 @@
   80%  { transform: translate(2px, 9px) scale(1.03); }
   100% { transform: translate(-5px, 6px) scale(.96); }
 }
-@keyframes orb-hold { to { stroke-dashoffset: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
   .theme-orb *, .theme-orb *::after { animation: none !important; transition: none !important; }
-  .orb-hold { display: none; }
 }

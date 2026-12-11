@@ -2,7 +2,8 @@
 import { siteConfig } from "@theme-root/SiteConfig";
 import { t, localize } from "@theme/i18n";
 import type { Language } from "@theme/types";
-import { withBase } from "@theme/utils/paths";
+import NavMenu from "./NavMenu.astro";
+import { assetHref, withBase } from "@theme/utils/paths";
 import { iconSrc } from "@theme/utils/paths";
 import LanguagePicker from "@components/LanguagePicker.astro";
 import ThemeToggle from "@components/ThemeToggle.astro";
@@ -47,7 +48,7 @@ type RawChild = {
   wechatId?: string;
 };
 
-type RawItem = RawChild & { children?: readonly RawChild[] };
+type RawItem = RawChild & { avatar?: string; children?: readonly RawChild[] };
 
 const navItems = (siteConfig.nav as readonly RawItem[]).map((item) => {
   const children = (item.children ?? []).map((child) => {
@@ -68,6 +69,7 @@ const navItems = (siteConfig.nav as readonly RawItem[]).map((item) => {
   return {
     label: localize(item.label as never, lang),
     href,
+    avatar: item.avatar ? assetHref(item.avatar) : undefined,
     external: Boolean(item.external),
     // 导航栏图标(public/icon/<name>.svg)
     icon: item.icon ? iconSrc(item.icon) : '',
@@ -76,14 +78,31 @@ const navItems = (siteConfig.nav as readonly RawItem[]).map((item) => {
   };
 });
 
+const profile = navItems.find(item => item.avatar);
+const avatarHint = {
+  zh: '单击：首页 · 长按：联系',
+  en: 'Click: home · Hold: contact',
+  ja: 'クリック：ホーム · 長押し：連絡先',
+}[lang];
+
 ---
 
 <header class="site-header" data-header data-ready="false" transition:animate="none">
   <div class="header-inner">
+    {profile && (
+      <div class="header-profile has-children">
+        <a class="header-avatar" href={profile.href} data-nav-profile
+          aria-label={`${profile.label} · ${avatarHint}`} title={avatarHint}
+          aria-haspopup="true" aria-expanded="false" aria-controls="profile-contacts" aria-keyshortcuts="ArrowDown">
+          <img src={profile.avatar} alt="" width="40" height="40" draggable="false" decoding="async" />
+        </a>
+        <NavMenu id="profile-contacts" items={profile.children} />
+      </div>
+    )}
     <nav class="site-nav" id="site-nav" data-nav>
       <ul>
         {
-          navItems.map((item) => (
+          navItems.filter(item => !item.avatar).map((item) => (
             <li class:list={{ 'has-children': item.children.length > 0 }}>
               {item.children.length > 0 ? (
                 /* button 与面板放在同一个 li 中，便于 menuOf() 定位对应面板。 */
@@ -123,44 +142,7 @@ const navItems = (siteConfig.nav as readonly RawItem[]).map((item) => {
               )}
 
               {item.children.length > 0 && (
-                <ul class="nav-submenu nav-submenu--icons" data-nav-menu hidden>
-                  {item.children.map((child) => (
-                    <li>
-                      {child.wechatId ? (
-                        <button
-                          class="nav-submenu-link"
-                          type="button"
-                          aria-label={child.label}
-                          data-copy-wechat
-                          data-copy-value={child.wechatId}
-                        >
-                          {child.icon && (
-                            <span class="nav-icon">
-                              <img src={child.icon} alt="" decoding="async" />
-                            </span>
-                          )}
-                          <span class="sr-only">{child.label}</span>
-                        </button>
-                      ) : (
-                        <a
-                          class:list={['nav-submenu-link', { 'is-active': child.active }]}
-                          href={child.href}
-                          aria-label={child.label}
-                          {...(child.external
-                            ? { target: '_blank', rel: 'noopener noreferrer' }
-                            : {})}
-                        >
-                          {child.icon && (
-                            <span class="nav-icon">
-                              <img src={child.icon} alt="" decoding="async" />
-                            </span>
-                          )}
-                          <span class="sr-only">{child.label}</span>
-                        </a>
-                      )}
-                    </li>
-                  ))}
-                </ul>
+                <NavMenu items={item.children} />
               )}
             </li>
           ))
@@ -196,11 +178,12 @@ const navItems = (siteConfig.nav as readonly RawItem[]).map((item) => {
 
 
 <script>
+  import { bindPress } from "@tools/browser/press.ts";
   const menuOf = (button: HTMLElement) =>
     button.parentElement?.querySelector<HTMLElement>('[data-nav-menu]') ?? null;
 
   const groupButtons = () =>
-    [...document.querySelectorAll<HTMLButtonElement>('#site-nav [data-nav-group]')];
+    [...document.querySelectorAll<HTMLElement>('[data-header] [data-nav-group], [data-header] [data-nav-profile]')];
 
   const closeGroups = (except?: HTMLElement) => {
     groupButtons().forEach((button) => {
@@ -234,46 +217,61 @@ const navItems = (siteConfig.nav as readonly RawItem[]).map((item) => {
     syncOverHero();
   };
 
+  let activeHeader: HTMLElement | null = null;
+  let controller: AbortController | null = null;
   const bindHeader = () => {
-    const header = document.querySelector<HTMLElement>(".site-header");
-    const toggle = document.querySelector<HTMLButtonElement>('[data-nav-toggle]');
-    const nav = document.querySelector<HTMLElement>('[data-nav]');
-
-    if (!header) return;
-
-    if (toggle && toggle.dataset.ready !== 'true') {
-      toggle.dataset.ready = 'true';
-      toggle.addEventListener('click', () => {
-        const open = nav?.classList.toggle('is-open') ?? false;
-        toggle.setAttribute('aria-expanded', String(open));
-      });
-    }
-
-    groupButtons().forEach((button) => {
-      if (button.dataset.ready === 'true') return;
-      button.dataset.ready = 'true';
-      button.addEventListener('click', (event) => {
+    const header = document.querySelector<HTMLElement>('[data-header]');
+    if (!header || activeHeader === header) return;
+    controller?.abort();
+    controller = new AbortController();
+    activeHeader = header;
+    const options = { signal: controller.signal };
+    const toggle = header.querySelector<HTMLButtonElement>('[data-nav-toggle]');
+    const nav = header.querySelector<HTMLElement>('[data-nav]');
+    toggle?.addEventListener('click', () => {
+      const open = nav?.classList.toggle('is-open') ?? false;
+      toggle.setAttribute('aria-expanded', String(open));
+    }, options);
+    const toggleMenu = (button: HTMLElement, focus = false) => {
+      const menu = menuOf(button);
+      if (!menu) return;
+      const willOpen = menu.hidden;
+      closeGroups(button);
+      menu.hidden = !willOpen;
+      button.setAttribute('aria-expanded', String(willOpen));
+      if (willOpen && focus) menu.querySelector<HTMLElement>('a, button')?.focus();
+    };
+    groupButtons().forEach(button => {
+      if (button.hasAttribute('data-nav-profile')) {
+        bindPress(button, { signal: controller!.signal, onHold: () => toggleMenu(button) });
+        button.addEventListener('keydown', event => {
+          if (event.key !== 'ArrowDown') return;
+          event.preventDefault();
+          toggleMenu(button, true);
+        }, options);
+      } else button.addEventListener('click', event => {
         event.stopPropagation();
-        const menu = menuOf(button);
-        if (!menu) return;
-        closeGroups(button);
-        const willOpen = menu.hasAttribute('hidden');
-        menu.toggleAttribute('hidden', !willOpen);
-        button.setAttribute('aria-expanded', String(willOpen));
-      });
+        toggleMenu(button);
+      }, options);
+      menuOf(button)?.addEventListener('keydown', event => {
+        const items = [...menuOf(button)!.querySelectorAll<HTMLElement>('a, button')];
+        const index = items.indexOf(document.activeElement as HTMLElement);
+        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+          event.preventDefault();
+          items[(index + (event.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length]?.focus();
+        } else if (event.key === 'Escape') button.focus();
+      }, options);
     });
-
     nav?.classList.remove('is-open');
     toggle?.setAttribute('aria-expanded', 'false');
     closeGroups();
     syncScroll();
-
-    if (header.dataset.ready !== 'true') {
-      requestAnimationFrame(() => {
-        if (header.isConnected) header.dataset.ready = 'true';
-      });
-    }
+    requestAnimationFrame(() => { if (header.isConnected) header.dataset.ready = 'true'; });
   };
+  document.addEventListener('astro:before-swap', () => {
+    controller?.abort();
+    activeHeader = null;
+  });
 
   document.addEventListener('click', (event) => {
     const target = event.target;
@@ -299,6 +297,8 @@ const navItems = (siteConfig.nav as readonly RawItem[]).map((item) => {
 <style>
   /* 灵动岛胶囊:悬浮吸顶、居中、宽度随内容收缩 */
   .site-header {
+    --nav-avatar-size: 40px;
+    --nav-inset: 8px;
     position: fixed;
     top: 8px;
     left: 50%;
@@ -310,14 +310,16 @@ const navItems = (siteConfig.nav as readonly RawItem[]).map((item) => {
     z-index: 40;
     display: block;
     /* 顶部状态:图标+文字全显示,略低的毛玻璃高度 */
-    height: 58px;
+    height: calc(var(--nav-avatar-size) + var(--nav-inset) * 2 + 2px);
     box-sizing: border-box;
     /* 初始无底色 */
     background: transparent;
     border: 1px solid transparent;
-    border-radius: 999px;
+    /* 两端圆弧与头像/按钮同心，外半径包含内边距和 1px 边框。 */
+    border-radius: calc(var(--nav-avatar-size) / 2 + var(--nav-inset) + 1px);
     transition:
       height 0.25s ease,
+      border-radius 0.25s ease,
       background-color 0.2s,
       border-color 0.15s,
       box-shadow 0.2s;
@@ -330,7 +332,7 @@ const navItems = (siteConfig.nav as readonly RawItem[]).map((item) => {
 
   /* 滚动后:毛玻璃胶囊(带底色/边框/阴影),并缩小为图标为主 */
   .site-header.not-top {
-    height: 52px;
+    --nav-inset: 5px;
     background: color-mix(in srgb, var(--bg) 72%, transparent);
     border-color: var(--border);
     box-shadow:
@@ -341,7 +343,7 @@ const navItems = (siteConfig.nav as readonly RawItem[]).map((item) => {
     -webkit-backdrop-filter: blur(12px);
   }
   /* 深色模式下底色更深些 */
-  html[data-theme='dark'] .site-header.not-top {
+  :global(html[data-theme='dark']) .site-header.not-top {
     background: color-mix(in srgb, var(--surface) 82%, transparent);
   }
 
@@ -352,9 +354,16 @@ const navItems = (siteConfig.nav as readonly RawItem[]).map((item) => {
     /* 导航、搜索/语言/主题与汉堡按钮之间的距离 */
     gap: 8px;
     height: 100%;
-    padding: 0 10px;
+    /* 右侧按钮比头像小 2px，额外留 1px 保持圆心对齐。 */
+    padding: 0 calc(var(--nav-inset) + 1px) 0 var(--nav-inset);
     white-space: nowrap;
+    transition: padding 0.25s ease;
   }
+
+  .header-profile { position: relative; display: flex; align-items: center; flex: none; }
+  .header-avatar { display: block; width: var(--nav-avatar-size); height: var(--nav-avatar-size); border-radius: 50%; touch-action: manipulation; user-select: none; -webkit-touch-callout: none; }
+  .header-avatar img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; pointer-events: none; }
+  .header-avatar:focus-visible { outline: 2px solid var(--sky); outline-offset: 3px; }
 
   .site-nav {
     display: flex;
@@ -372,6 +381,7 @@ const navItems = (siteConfig.nav as readonly RawItem[]).map((item) => {
 
   /* 导航项:默认只显示图标,悬停整条胶囊(或当前页)时文字滑出 */
   .nav-link {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -447,6 +457,12 @@ const navItems = (siteConfig.nav as readonly RawItem[]).map((item) => {
     max-width: 120px;
     opacity: 1;
     margin-left: 0;
+  }
+  @media (min-width: 981px) {
+    /* 文字收起时连同间距一起收起，让底纹中心由图标的相对布局决定。 */
+    .site-header.not-top:not(:hover) .nav-link {
+      gap: 0;
+    }
   }
   .nav-link:hover {
     color: var(--sky);
@@ -524,94 +540,6 @@ const navItems = (siteConfig.nav as readonly RawItem[]).map((item) => {
     }
   }
 
-  /* ---------- 向下弹出的面板 ---------- */
-
-  /* 与顶栏"同源但不同款":
-     同样是一枚胶囊 + 同色系描边 + 毛玻璃,但底色更实一些(--surface 混 --bg)、
-     模糊更强(14px vs 顶栏 12px)、圆角收小到 --radius-lg,让它是"顶栏延伸出来的
-     一层",而不是顶栏的复制品。 */
-  .site-header .nav-submenu {
-    position: absolute;
-    top: calc(100% + 10px);
-    /* 与上方分组按钮水平居中对齐 */
-    left: 50%;
-    translate: -50% 0;
-    z-index: 45;
-    display: flex;
-    /* 竖向排列 */
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    /* 宽度自适应内容;上限同时防止"居中于触发块"时溢出视口左右边缘 */
-    width: max-content;
-    max-width: min(80vw, calc(100vw - 24px), 240px);
-    margin: 0;
-    padding: 6px;
-    list-style: none;
-    background: color-mix(in srgb, var(--surface) 80%, var(--bg));
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-strong);
-    backdrop-filter: blur(14px) saturate(1.35);
-    -webkit-backdrop-filter: blur(14px) saturate(1.35);
-    animation: nav-submenu-in 0.16s ease-out;
-  }
-  .site-header .nav-submenu[hidden] {
-    display: none;
-  }
-  @keyframes nav-submenu-in {
-    from {
-      opacity: 0;
-      transform: translateY(-6px) scale(0.98);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .site-header .nav-submenu {
-      animation: none;
-    }
-  }
-
-  /* 面板条目:图标-only 的圆形按钮,竖向一列 */
-  .site-header .nav-submenu-link {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0;
-    width: 38px;
-    height: 38px;
-    padding: 0;
-    border: 0;
-    border-radius: 999px;
-    background: transparent;
-    color: var(--text);
-    font-family: inherit;
-    cursor: pointer;
-    transition:
-      background-color 0.2s,
-      transform 0.2s;
-  }
-  .site-header .nav-submenu-link .nav-icon {
-    display: block;
-  }
-  .site-header .nav-submenu-link :global(img) {
-    display: block;
-    width: auto;
-    height: auto;
-    max-width: 20px;
-    max-height: 20px;
-  }
-  .site-header .nav-submenu-link:hover {
-    background: color-mix(in srgb, var(--sky) 12%, transparent);
-    transform: scale(1.08);
-  }
-  .site-header .nav-submenu-link.is-active {
-    background: color-mix(in srgb, var(--sky) 18%, transparent);
-  }
-
   .header-actions {
     display: flex;
     align-items: center;
@@ -681,21 +609,6 @@ const navItems = (siteConfig.nav as readonly RawItem[]).map((item) => {
       margin-left: 0;
     }
 
-    /* 窄屏:面板从"向下浮层"改为就地纵向展开,避免飞出视口 */
-    .site-header .nav-submenu {
-      position: static;
-      left: auto;
-      translate: none;
-      width: auto;
-      max-width: none;
-      margin: 2px 0 2px 12px;
-      padding: 4px;
-      background: transparent;
-      border: 0;
-      box-shadow: none;
-      backdrop-filter: none;
-      -webkit-backdrop-filter: none;
-      animation: none;
-    }
+
   }
 </style>

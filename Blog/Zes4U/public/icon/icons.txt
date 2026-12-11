@@ -1,22 +1,21 @@
 # Icon index
 #
 # All top-bar icons live in `public/icon/<name>.svg` and are referenced directly
-# by URL (`/icon/<name>.svg`, base-aware via `iconSrc()` in `src/icons/index.ts`).
+# by URL (`/icon/<name>.svg`, base-aware via `iconSrc()` in `src/utils/paths.ts`).
 #
 # There is no `color/` layer and no monochrome fallback set anymore: an icon is
 # just a file in this directory, resolved by its basename from `SiteConfig.ts`.
 #
 # ---------------------------------------------------------------------------
 # NAVIGATION (SiteConfig.ts nav[].icon)
-#   home     -> /icon/home.svg
-#   archive  -> /icon/archive.svg
-#   gallery  -> /icon/gallery.svg
-#   friends  -> /icon/friends.svg
+#   database -> /icon/database.svg
+#   album    -> /icon/album.svg
+#   friends  -> /icon/friends.svg (原留言图标，已按友链用途重命名)
 #
 # LANGUAGE BUTTON
 #   globe    -> /icon/globe.svg
 #
-# 「链接」 PANEL (SiteConfig.ts menu[].icon)
+# AVATAR CONTACT PANEL (SiteConfig.ts nav[0].children[].icon)
 #   link     -> /icon/link.svg
 #   github   -> /icon/github.svg
 #   email    -> /icon/email.svg

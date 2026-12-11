@@ -26,7 +26,6 @@ const post = defineCollection({
     description: z.string().optional(),
     postImage: z.preprocess(value => typeof value === 'string' && value.trim() ? value.trim() : undefined, image().optional()),
     coverAlt: z.string().optional(),
-    frame: z.enum(['stamp', 'deckle', 'hairline']).catch('hairline'),
     order: z.number().default(0), draft: z.boolean().default(false),
     isSubpage: z.boolean().default(false),
   }),

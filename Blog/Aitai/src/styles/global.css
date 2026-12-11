@@ -543,6 +543,7 @@ html[data-docked='true'] .header-nav { pointer-events: auto; margin-left: clamp(
   overflow: clip;
 }
 .hero-inner {
+  translate: 0 clamp(-64px, -6svh, -36px);
   position: relative;
   z-index: 1;
   width: 100%;
@@ -1804,6 +1805,7 @@ section[id] { scroll-margin-top: calc(var(--header-h) + 16px); }
   .wordmark .ja { display: none; }
   .lang-switch { display: none; }
   .hero { min-height: auto; padding-top: calc(var(--header-h) + 3.4rem); padding-bottom: 4rem; }
+  .hero-inner { translate: 0 -24px; }
   .hero-title { font-size: clamp(2.4rem, 24cqi, 7rem); }
   .hero-title .latin { font-size: 0.3em; letter-spacing: 0.16em; }
   .hero-tagline { font-size: clamp(1.2rem, 5vw, 1.6rem); }

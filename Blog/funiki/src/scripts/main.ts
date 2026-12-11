@@ -12,7 +12,7 @@ import { initSheets } from './sheet';
 import { initProjectRail } from './rail';
 import { initLifeWall } from './lifeWall';
 import { initDepthField } from './depthField';
-import { initThoughtsRail } from './thoughtsRail';
+import { initThoughtsGallery } from './thoughtsGallery';
 import { initTail } from './tail';
 import { initMarkdown } from './markdown';
 
@@ -57,7 +57,7 @@ function initPage(): void {
   initProjectRail();
   initLifeWall();
   initDepthField();
-  initThoughtsRail();
+  initThoughtsGallery();
   initTail();
   // Restore after rebuilding the depth track, whose height affects later sections.
   motion.lenis?.resize();

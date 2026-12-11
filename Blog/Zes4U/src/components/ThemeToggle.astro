@@ -39,8 +39,14 @@ const { lang } = Astro.props;
   const STORAGE_KEY = 'zest-theme';
   const MEDIA = window.matchMedia('(prefers-color-scheme: dark)');
 
-  const root = document.documentElement;
   const LABELS = { light: 'sun', dark: 'moon' } as const;
+  let animationTimer: number | undefined;
+
+  function stopAnimation() {
+    window.clearTimeout(animationTimer);
+    animationTimer = undefined;
+    document.documentElement.classList.remove('theme-anim');
+  }
 
   function storedMode(): ThemeMode | null {
     const value = localStorage.getItem(STORAGE_KEY);
@@ -52,22 +58,23 @@ const { lang } = Astro.props;
     return storedMode() ?? (MEDIA.matches ? 'dark' : 'light');
   }
 
-  function apply(mode: ThemeMode) {
+  function apply(mode: ThemeMode, animate = true) {
+    window.clearTimeout(animationTimer);
+    const root = document.documentElement;
+    root.classList.toggle('theme-anim', animate);
     root.setAttribute('data-theme', mode);
     root.setAttribute('data-code-scheme', mode === 'dark' ? 'dark' : 'light');
-      // theme-color 与背景色都取自 BaseLayout 内联的两个变量(SiteConfig.ts 里的
+    // theme-color 与页面底色都取自 BaseLayout 内联的两个变量(SiteConfig.ts 里的
     // theme.light.bg / theme.dark.bg),不再写死颜色,避免两处不同步。
     const styles = getComputedStyle(root);
+    const bg = styles
+      .getPropertyValue(mode === 'dark' ? '--site-dark-bg' : '--site-light-bg')
+      .trim();
+    if (bg) root.style.backgroundColor = bg;
     const meta = document.querySelector<HTMLMetaElement>("meta[name='theme-color']");
-    if (meta) {
-      const bg = styles
-        .getPropertyValue(mode === 'dark' ? '--site-dark-bg' : '--site-light-bg')
-        .trim();
-      if (bg) meta.content = bg;
-    }
+    if (meta && bg) meta.content = bg;
     // 切换时短暂启用过渡,让颜色柔和变化;页面加载/导航不触发
-    root.classList.add('theme-anim');
-    window.setTimeout(() => root.classList.remove('theme-anim'), 420);
+    if (animate) animationTimer = window.setTimeout(stopAnimation, 420);
     syncIcon();
   }
 
@@ -98,7 +105,7 @@ const { lang } = Astro.props;
         apply(next);
       });
     });
-    syncIcon();
+    apply(resolvedMode(), false);
   }
 
   MEDIA.addEventListener('change', () => {
@@ -110,6 +117,7 @@ const { lang } = Astro.props;
   });
 
   setup();
+  document.addEventListener('astro:before-swap', stopAnimation);
   document.addEventListener('astro:page-load', setup);
 </script>
 
