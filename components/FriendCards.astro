@@ -1,0 +1,161 @@
+---
+import { getImage } from 'astro:assets';
+import { friendMessages, type FriendGroup, type FriendLanguage } from '@tools/content/friends.ts';
+import { normalizeContentGlob } from '@tools/content/normalize-content-glob.ts';
+
+interface Props { groups: FriendGroup[]; lang: FriendLanguage; appearance: 'funiki' | 'aitai' | 'zes4u'; hideFirstGroupHeading?: boolean }
+const { groups, lang, appearance, hideFirstGroupHeading = false } = Astro.props;
+const labels = friendMessages[lang];
+const images = normalizeContentGlob(import.meta.glob<Parameters<typeof getImage>[0]['src']>('@content/avatar/**/*.{jpg,jpeg,png,webp,avif,gif,svg}', { eager: true, import: 'default' }));
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+async function avatarSource(value: string): Promise<string | undefined> {
+  if (!value) return;
+  const image = images['@content/' + value.replace(/^\/+/, '')];
+  if (image) return (await getImage({ src: image, width: 128, height: 128, fit: 'cover', format: 'webp' })).src;
+  if (/^https?:\/\//i.test(value)) return value;
+  if (/^(?:[a-z][\w+.-]*:|\/\/)/i.test(value)) return;
+  return base && (value === base || value.startsWith(base + '/')) ? value : base + '/' + value.replace(/^\/+/, '');
+}
+const cards = await Promise.all(groups.map(async group => ({ ...group, items: await Promise.all(group.items.map(async friend => ({
+  ...friend, image: await avatarSource(friend.avatar),
+  initials: friend.name.trim().split(/\s+/u).slice(0, 2).map(word => Array.from(word)[0]).join('').toUpperCase(),
+  host: friend.link ? new URL(friend.link).hostname.replace(/^www\./, '') : '',
+}))) })));
+---
+
+<div class:list={['friend-groups', appearance]}>
+  {cards.map((group, groupIndex) => <div class="friend-group">
+    {!(hideFirstGroupHeading && groupIndex === 0) && (group.name || group.description) && <div class="friend-group-heading">
+      {group.name && <h3>{group.name}</h3>}
+      {group.description && <p>{group.description}</p>}
+    </div>}
+    <ul class="friend-grid">
+      {group.items.map((friend, index) => {
+        const id = `friend-${lang}-${groupIndex}-${index}`;
+        return <li>
+          <friend-card class="friend-card" data-friend-id={friend.id} data-active="profile" aria-label={friend.name}>
+            <div class="friend-rail" role="tablist" aria-orientation="vertical" aria-label={`${labels.sections} — ${friend.name}`}>
+              <button type="button" class="friend-tab" role="tab" id={`${id}-profile-tab`} data-friend-tab="profile" aria-controls={`${id}-profile`} aria-selected="true" tabindex="0" aria-label={labels.profile} title={labels.profile}>
+                <span class="friend-tab-mark friend-avatar" aria-hidden="true">
+                  <span>{friend.initials}</span>
+                  {friend.image && <img src={friend.image} alt="" width="128" height="128" loading="lazy" decoding="async" />}
+                </span>
+              </button>
+              <button type="button" class="friend-tab" role="tab" id={`${id}-about-tab`} data-friend-tab="about" aria-controls={`${id}-about`} aria-selected="false" tabindex="-1" aria-label={labels.about} title={labels.about}>
+                <span class="friend-tab-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="8" r="4" /><path d="M5 21v-2a7 7 0 0 1 14 0v2" /></svg></span>
+              </button>
+              <button type="button" class="friend-tab" role="tab" id={`${id}-story-tab`} data-friend-tab="story" aria-controls={`${id}-story`} aria-selected="false" tabindex="-1" aria-label={labels.story} title={labels.story}>
+                <span class="friend-tab-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5c-3-2-6-2-9-1v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-3-1-6-1-9 1v15" /><path d="M6 8h3m-3 4h3m6-4h3m-3 4h3" /></svg></span>
+              </button>
+            </div>
+            <div class:list={['friend-content', { 'has-website': friend.link }]}>
+              <h4 class="friend-name">{friend.name}</h4>
+              <div class="friend-body">
+                <div class="friend-panel" id={`${id}-profile`} role="tabpanel" aria-labelledby={`${id}-profile-tab`} tabindex="0"><p>{friend.description}</p></div>
+                <div class="friend-panel" id={`${id}-about`} role="tabpanel" aria-labelledby={`${id}-about-tab`} tabindex="0" hidden><p>{friend.about || labels.emptyAbout}</p></div>
+                <div class="friend-panel" id={`${id}-story`} role="tabpanel" aria-labelledby={`${id}-story-tab`} tabindex="0" hidden><p>{friend.story || labels.emptyStory}</p></div>
+              </div>
+              {friend.link && <a class="friend-website" href={friend.link} target="_blank" rel="noopener noreferrer" aria-label={`${labels.visit} — ${friend.name}`}>
+                <span>{friend.host}</span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10" /></svg>
+              </a>}
+            </div>
+          </friend-card>
+        </li>;
+      })}
+    </ul>
+  </div>)}
+</div>
+
+<script>
+  const selected = new Map<string, string>();
+  if (!customElements.get('friend-card')) customElements.define('friend-card', class extends HTMLElement {
+    #events?: AbortController;
+    #observer?: ResizeObserver;
+    connectedCallback() {
+      this.#events?.abort();
+      this.#observer?.disconnect();
+      this.#events = new AbortController();
+      const options = { signal: this.#events.signal };
+      const tabs = Array.from(this.querySelectorAll<HTMLButtonElement>('[data-friend-tab]'));
+      this.addEventListener('click', event => {
+        const tab = event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-friend-tab]') : null;
+        if (tab && tabs.includes(tab)) this.#select(tab.dataset.friendTab!);
+      }, options);
+      this.addEventListener('keydown', event => {
+        if (!(event.target instanceof HTMLButtonElement) || !tabs.includes(event.target)) return;
+        const current = tabs.indexOf(event.target);
+        const next = event.key === 'ArrowDown' ? (current + 1) % tabs.length : event.key === 'ArrowUp' ? (current + tabs.length - 1) % tabs.length : event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : -1;
+        if (next < 0) return;
+        event.preventDefault();
+        this.#select(tabs[next].dataset.friendTab!);
+        tabs[next].focus();
+      }, options);
+      this.querySelectorAll('img').forEach(image => {
+        if (image.complete && !image.naturalWidth) image.remove();
+        else image.addEventListener('error', () => image.remove(), { ...options, once: true });
+      });
+      this.#observer = new ResizeObserver(() => this.#nestedScroll());
+      const body = this.querySelector('.friend-body');
+      if (body) this.#observer.observe(body);
+      this.#select(selected.get(this.dataset.friendId || '') || 'profile');
+    }
+    #select(value: string) {
+      this.querySelectorAll<HTMLButtonElement>('[data-friend-tab]').forEach(tab => {
+        const active = tab.dataset.friendTab === value;
+        tab.setAttribute('aria-selected', String(active));
+        tab.tabIndex = active ? 0 : -1;
+        const panel = this.querySelector<HTMLElement>(`#${tab.getAttribute('aria-controls')}`);
+        if (panel) panel.hidden = !active;
+      });
+      this.dataset.active = value;
+      selected.set(this.dataset.friendId || '', value);
+      this.#nestedScroll();
+    }
+    #nestedScroll() {
+      this.querySelectorAll<HTMLElement>('.friend-panel').forEach(panel => {
+        panel.toggleAttribute('data-lenis-prevent', !panel.hidden && panel.scrollHeight > panel.clientHeight + 1);
+      });
+    }
+    disconnectedCallback() { this.#events?.abort(); this.#observer?.disconnect(); }
+  });
+</script>
+
+<style>
+  .friend-groups {
+    --friend-icon-size: 24px;
+    --friend-avatar-size: 48px;
+    --friend-ink: var(--ink, #24231f); --friend-muted: var(--ink-3, #716c60); --friend-paper: var(--paper, #fffefa); --friend-rail: var(--paper-sink, #f2f1eb); --friend-line: var(--line, #e5e2d8); --friend-selected: var(--paper-deep, #e2dfd2); color: var(--friend-ink);
+  }
+  .friend-groups:is(.aitai, .zes4u) { --friend-ink: var(--text); --friend-muted: var(--muted, var(--text-soft)); --friend-paper: var(--surface); --friend-rail: var(--surface-2); --friend-line: var(--border); --friend-selected: color-mix(in srgb, var(--friend-ink) 13%, transparent); }
+  .friend-groups.zes4u { --friend-muted: var(--text-soft); }
+  .friend-group + .friend-group { margin-top: 32px; }
+  .friend-group-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 18px; margin-bottom: 16px; }
+  .friend-group-heading h3 { margin: 0; font-size: 14px; font-weight: 500; }
+  .friend-group-heading p { margin: 0; color: var(--friend-muted); font-size: 13px; }
+  .friend-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; list-style: none; margin: 0; padding: 0; }
+  .friend-grid > li { min-width: 0; }
+  .friend-card { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 5fr); aspect-ratio: 2 / 1; min-width: 0; min-height: 0; border: 1px solid var(--friend-line); border-radius: 8px; overflow: hidden; background: var(--friend-paper); }
+  .friend-rail { display: grid; grid-template-rows: repeat(3, minmax(0, 1fr)); place-items: center; min-width: 0; min-height: 0; background: var(--friend-rail); }
+  .friend-tab { display: grid; place-items: center; width: 100%; height: 100%; min-width: 0; min-height: 0; margin: 0; padding: 0; border: 0; background: none; color: var(--friend-muted); font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .friend-tab-mark { display: grid; place-items: center; width: min(var(--friend-avatar-size), calc(100% - 8px)); aspect-ratio: 1; border-radius: 6px; transition: background-color .15s, color .15s; }
+  .friend-tab[aria-selected='true'] { color: var(--friend-ink); }
+  .friend-tab[aria-selected='true'] .friend-tab-mark { background: var(--friend-selected); }
+  .friend-tab:focus-visible { outline: 2px solid var(--accent, currentColor); outline-offset: -3px; }
+  .friend-tab-mark svg { display: block; width: var(--friend-icon-size); height: var(--friend-icon-size); }
+  .friend-avatar { position: relative; overflow: hidden; background: var(--friend-selected); font: 500 11px/1 var(--font-mono, monospace); }
+  .friend-avatar img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+  .friend-content { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 10px; min-width: 0; min-height: 0; padding: clamp(12px, 1.2vw, 20px); }
+  .friend-content.has-website { grid-template-rows: auto minmax(0, 1fr) auto; }
+  .friend-name { margin: 0; font: 500 17px/1.2 var(--font-sans, var(--font-body, system-ui)); letter-spacing: -.025em; overflow-wrap: anywhere; }
+  .friend-body { min-width: 0; min-height: 0; }
+  .friend-panel { height: 100%; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--friend-line) transparent; }
+  .friend-panel[hidden] { display: none; }
+  .friend-panel p { margin: 0; color: var(--friend-muted); font-size: 13px; line-height: 1.7; white-space: pre-line; overflow-wrap: anywhere; }
+  .friend-website { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 8px; color: var(--friend-muted); text-decoration: none; font-size: 11px; line-height: 1.5; }
+  .friend-website span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .friend-website svg { flex: none; width: 14px; height: 14px; }
+  @media (hover: hover) { .friend-tab:hover { color: var(--friend-ink); } .friend-tab:hover .friend-tab-mark { background: var(--friend-selected); } .friend-website:hover { color: var(--accent, var(--friend-ink)); } }
+  @media (max-width: 1000px) { .friend-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; } }
+  @media (max-width: 640px) { .friend-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; } .friend-content { padding: 12px; gap: 8px; } }
+  @media (prefers-reduced-motion: reduce) { .friend-tab-mark { transition: none; } }
+</style>
