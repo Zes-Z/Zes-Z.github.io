@@ -5,6 +5,7 @@ year: "2026"
 role: "デザイン・開発"
 summary: "フレームワークや実行時依存を持たない、Web Component の軽量音楽プレイヤー。"
 tags: ["Web Components", "JavaScript", "Audio"]
+cover: "./cover.png"
 palette: ["#271e34", "#86609c", "#eadced"]
 draft: false
 link: "https://github.com/Zes-Z/zsplayer"

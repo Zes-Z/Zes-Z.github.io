@@ -1,10 +1,11 @@
 #!/usr/bin/env node
+import { portable, below, present, readJSON as json, writeJSON, treeCopier, copyEntryAllowed } from './workspace-files.mjs';
 import {
   copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync,
   readdirSync, realpathSync, renameSync, rmSync, writeFileSync,
 } from 'node:fs';
 import { builtinModules } from 'node:module';
-import { dirname, extname, relative, resolve, sep, basename } from 'node:path';
+import { dirname, extname, relative, resolve, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse, parseAllDocuments, stringify } from 'yaml';
 import ts from 'typescript';
@@ -13,16 +14,10 @@ import { runProcess, InterruptedError } from './run-command.mjs';
 import { moduleReferences } from './share-theme-sources.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const portable = path => path.split(sep).join('/');
-const present = path => { try { lstatSync(path); return true; } catch (e) { if (e.code === 'ENOENT') return false; throw e; } };
-const below = (base, path) => path === base || path.startsWith(base + sep);
 const textTypes = new Set(['.mjs', '.cjs', '.mts', '.cts', '.js', '.ts', '.tsx', '.jsx', '.astro', '.css']);
-const omitted = new Set(['node_modules', '.git', '.astro', '.pnpm-store', '.theme-workspace', 'dist', '.DS_Store', '__pycache__', '__tests__', 'tests', 'test', 'coverage', '.cache', '.vite']);
 const builtins = new Set([...builtinModules, ...builtinModules.map(name => 'node:' + name)]);
 const imports = /\b(?:from\s*|import\s*\(\s*|import\s+|require\s*\(\s*|import\.meta\.resolve\s*\(\s*)(['"])([^'"\r\n]+)\1/g;
 const dependencies = ['dependencies', 'devDependencies', 'optionalDependencies'];
-const json = file => JSON.parse(readFileSync(file, 'utf8'));
-const writeJSON = (file, data) => writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
 
 export function parseExportArgs(args) {
   const options = { theme: args[0], sourceOnly: false, offline: false };
@@ -75,8 +70,8 @@ export function standaloneLockfile(source, projectPath, manifest, fileMappings =
   }
   const retained = new Set();
   const queue = dependencies.flatMap(section => Object.entries(importer[section] || {}).map(([name, entry]) => [name, entry.version]));
-  while (queue.length) {
-    const [name, version] = queue.shift();
+  for (let index = 0; index < queue.length; index++) {
+    const [name, version] = queue[index];
     const key = [`${name}@${version}`, version].find(key => Object.hasOwn(lock.snapshots || {}, key));
     if (!key) throw new Error(`锁文件依赖图不完整：${name}@${version}`);
     if (retained.has(key)) continue;
@@ -152,27 +147,14 @@ export async function exportTheme(root = ROOT, requested, options = {}) {
   const sourceBoundary = realpathSync(root);
   let helperRoot;
 
-  function copy(from, to, parents = new Set()) {
-    const actual = realpathSync(from);
-    if (!below(sourceBoundary, actual)) throw new Error(`源文件链接越过工作区：${from}`);
-    const info = lstatSync(actual);
-    if (info.isDirectory()) {
-      if (parents.has(actual)) throw new Error(`源目录存在循环链接：${from}`);
-      const next = new Set(parents).add(actual);
-      mkdirSync(to, { recursive: true });
-      for (const entry of readdirSync(actual)) {
-        if (omitted.has(entry) || /(?:^|[._-])(?:test|spec)(?:[._-]|$)/i.test(entry)) continue;
-        if (from === resolve(source, 'src') && entry === 'content' && content.length === 0) continue;
-        if (from === source && (/^astro\.config\./.test(entry) || ['pnpm-lock.yaml', 'pnpm-workspace.yaml'].includes(entry))) continue;
-        if (from === resolve(source, 'src/content') && !content.includes(entry)) continue;
-        copy(resolve(from, entry), resolve(to, entry), next);
-      }
-    } else if (info.isFile()) {
-      mkdirSync(dirname(to), { recursive: true });
-      copyFileSync(actual, to);
-      copied.push({ from: actual, to });
-    } else throw new Error(`不支持导出的文件类型：${from}`);
-  }
+  const copy = treeCopier({
+    boundary: sourceBoundary,
+    filter: (from, name) => copyEntryAllowed(name)
+      && !(from === resolve(source, 'src') && name === 'content' && content.length === 0)
+      && !(from === source && (/^astro\.config\./.test(name) || ['pnpm-lock.yaml', 'pnpm-workspace.yaml'].includes(name)))
+      && !(from === resolve(source, 'src/content') && !content.includes(name)),
+    onFile: (from, to) => copied.push({ from, to }),
+  });
   function copyScript(name) {
     const path = inside(root, 'scripts/' + name);
     if (!existsSync(path) || lstatSync(path).isDirectory()) throw new Error(`工具脚本不存在：${name}`);

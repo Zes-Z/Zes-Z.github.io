@@ -1,10 +1,11 @@
 #!/usr/bin/env node
+import { portable, below, present, readJSON as json, writeJSON, fileHash as digest, treeCopier, copyEntryAllowed } from './workspace-files.mjs';
 import {
   copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync,
   readdirSync, realpathSync, renameSync, rmSync, rmdirSync, writeFileSync,
 } from 'node:fs';
-import { createHash } from 'node:crypto';
-import { basename, dirname, relative, resolve, sep } from 'node:path';
+
+import { basename, dirname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse, parseAllDocuments, stringify } from 'yaml';
 import { inside, synchronizeWorkspace, moveDirectory, prepare, themeCommandManifest, verify } from './manage-themes.mjs';
@@ -12,13 +13,6 @@ import { workspaceCache } from './workspace-cache.mjs';
 import { InterruptedError, runProcess } from './run-command.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const portable = path => path.split(sep).join('/');
-const below = (root, path) => path === root || path.startsWith(root + sep);
-const present = path => { try { lstatSync(path); return true; } catch (e) { if (e.code === 'ENOENT') return false; throw e; } };
-const json = file => JSON.parse(readFileSync(file, 'utf8'));
-const writeJSON = (file, value) => writeFileSync(file, JSON.stringify(value, null, 2) + '\n');
-const hash = file => createHash('sha256').update(readFileSync(file)).digest('hex');
-const ignored = new Set(['node_modules', '.git', '.astro', '.pnpm-store', '.theme-workspace', 'dist', '.DS_Store', '__pycache__', '__tests__', 'tests', 'test', 'coverage', '.cache', '.vite']);
 const sections = ['dependencies', 'devDependencies', 'optionalDependencies'];
 
 /** Reuse a standalone project's locked versions instead of resolving its graph again. */
@@ -209,13 +203,13 @@ export async function importTheme(root = ROOT, requested, options = {}) {
     if (!existsSync(archive) || !/\.tgz$/i.test(archive) || !below(realpathSync(source), realpathSync(archive))) throw new Error(`${name} 必须指向此独立项目内部的 .tgz 文件。`);
     let filename = basename(archive);
     let target = inside(root, 'vendor/' + filename);
-    const occupiedHash = target => present(target) ? hash(target) : plannedArchives.get(target);
-    if (occupiedHash(target) && occupiedHash(target) !== hash(archive)) {
-      filename = `${id}-${hash(archive).slice(0, 10)}-${filename}`;
+    const occupiedHash = target => present(target) ? digest(target) : plannedArchives.get(target);
+    if (occupiedHash(target) && occupiedHash(target) !== digest(archive)) {
+      filename = `${id}-${digest(archive).slice(0, 10)}-${filename}`;
       target = inside(root, 'vendor/' + filename);
-      if (occupiedHash(target) && occupiedHash(target) !== hash(archive)) throw new Error(`组件包文件名冲突：${filename}`);
+      if (occupiedHash(target) && occupiedHash(target) !== digest(archive)) throw new Error(`组件包文件名冲突：${filename}`);
     }
-    plannedArchives.set(target, hash(archive));
+    plannedArchives.set(target, digest(archive));
     archives.push({ source: archive, target, existed: present(target) });
     manifest[section][name] = 'file:' + portable(relative(destination, target));
     if (!Object.values(config.projects).some(p => p.path === portable(relative(root, target)))) {
@@ -253,18 +247,8 @@ export async function importTheme(root = ROOT, requested, options = {}) {
   const componentRoot = inside(root, config.shared.components);
   const componentDirectories = new Set(listDirectories(componentRoot));
   let committed = false;
-  function copy(from, to, parents = new Set()) {
-    const actual = realpathSync(from);
-    if (!below(realpathSync(source), actual)) throw new Error(`独立项目包含外部链接：${portable(relative(source, from))}`);
-    const info = lstatSync(actual);
-    if (info.isDirectory()) {
-      if (parents.has(actual)) throw new Error(`独立项目存在循环链接：${portable(relative(source, from))}`);
-      const next = new Set(parents).add(actual);
-      mkdirSync(to, { recursive: true });
-      for (const entry of readdirSync(actual)) if (!ignored.has(entry) && !/(?:^|[._-])(?:test|spec)(?:[._-]|$)/i.test(entry)) copy(resolve(from, entry), resolve(to, entry), next);
-    } else if (info.isFile()) { mkdirSync(dirname(to), { recursive: true }); copyFileSync(actual, to); }
-    else throw new Error(`不支持的文件类型：${from}`);
-  }
+  const copy = treeCopier({ boundary: source, filter: (_, name) => copyEntryAllowed(name) });
+
   try {
     copy(source, temporary);
     manifest.packageManager = json(resolve(root, 'package.json')).packageManager;
@@ -310,7 +294,7 @@ export async function importTheme(root = ROOT, requested, options = {}) {
         if (event.project !== id || !['moved', 'component-shared'].includes(event.action) || !event.target) continue;
         const target = inside(root, event.target);
         const boundary = event.action === 'component-shared' ? componentRoot : contentRoot;
-        if (!below(boundary, target) || !existsSync(target) || hash(target) !== event.sha256) continue;
+        if (!below(boundary, target) || !existsSync(target) || digest(target) !== event.sha256) continue;
         rmSync(target);
         for (let dir = dirname(target); dir !== boundary && below(boundary, dir); dir = dirname(dir)) parents.add(dir);
       }

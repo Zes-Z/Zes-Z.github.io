@@ -10,9 +10,14 @@ let generated = 0;
 async function prepare(folder, widths, quality) {
   const sourceDir = join(publicDir, folder);
   const previewDir = join(publicDir, 'previews', folder);
+  const entries = await readdir(sourceDir, { withFileTypes: true }).catch(error => {
+    if (error.code === 'ENOENT') return [];
+    throw error;
+  });
+  if (entries.length === 0) return;
   await mkdir(previewDir, { recursive: true });
 
-  for (const entry of await readdir(sourceDir, { withFileTypes: true })) {
+  for (const entry of entries) {
     if (!entry.isFile() || !imagePattern.test(entry.name)) continue;
     const source = join(sourceDir, entry.name);
     const sourceInfo = await stat(source);

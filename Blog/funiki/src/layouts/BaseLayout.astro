@@ -3,7 +3,7 @@ import '@fontsource-variable/instrument-sans';
 import '@fontsource-variable/bricolage-grotesque';
 import '../styles/global.css';
 import '../styles/markdown.css';
-import settings from '../../siteconfig';
+import settings from '../../SiteConfig';
 import { assetUrl } from '../utils/assetUrl';
 import { homePath } from '../utils/paths';
 import { getSiteConfig, t } from '../i18n';
@@ -46,10 +46,10 @@ const avatarRadius =
     <link rel="canonical" href={canonical} />
     {siteConfig.site.langs.map(language => <link rel="alternate" hreflang={language} href={new URL(homePath(language), canonical)} />)}
     <link rel="alternate" hreflang="x-default" href={new URL(homePath(siteConfig.site.defaultLang), canonical)} />
-    <link rel="icon" type="image/jpeg" href={assetUrl('/favicon.jpeg')} />
+    <link rel="icon" href={assetUrl(siteConfig.identity.avatar)} />
     <style is:inline set:html={`:root{--hero-avatar-radius:${avatarRadius};--avatar-size:${siteConfig.hero.avatarSize};}`} />
     <link rel="preload" as="image" href={assetUrl(siteConfig.identity.avatar)} fetchpriority="high" />
-    <link rel="apple-touch-icon" href={assetUrl('/avatar.jpg')} />
+    <link rel="apple-touch-icon" href={assetUrl('/avatar/avatar.jpg')} />
 
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />

@@ -1,72 +1,78 @@
-[
-  {
-    "name": {
-      "eng": "friends",
-      "cn": "朋友",
-      "ja": "友達"
+{
+  "cyou-daii": {
+    "avatar": "/avatar/cyou daii.jpg",
+    "link": "https://davis-blog.vercel.app/",
+    "description": {
+      "zh": "感谢他的协作。",
+      "en": "It takes many.",
+      "ja": "三人寄れば文殊の知恵。"
     },
-    "desc": {
-      "eng": "Friendship forever.",
-      "cn": "常联系。",
-      "ja": "一期一会。"
+    "about": {
+      "zh": "",
+      "en": "",
+      "ja": ""
     },
-    "items": [
-      {
-        "name": {
-          "eng": "cyou daii",
-          "cn": "cyou daii",
-          "ja": "cyou daii"
-        },
-        "desc": {
-          "eng": "It takes many.",
-          "cn": "感谢他的协作。",
-          "ja": "三人寄れば文殊の知恵。"
-        },
-        "avatar": "/avatar/cyou daii.jpg",
-        "link": "https://davis-blog.vercel.app/"
-      },
-      {
-        "name": {
-          "eng": "kosame",
-          "cn": "kosame",
-          "ja": "kosame"
-        },
-        "desc": {
-          "eng": "It starts raining.",
-          "cn": "感谢她的倾听。",
-          "ja": "言うより聞く。"
-        },
-        "avatar": "/avatar/kosame.jpg",
-        "link": "https://example.com"
-      },
-      {
-        "name": {
-          "eng": "cyou shiyu",
-          "cn": "cyou shiyu",
-          "ja": "cyou shiyu"
-        },
-        "desc": {
-          "eng": "The same wavelength.",
-          "cn": "感谢她的同理心。",
-          "ja": "情けは人のためならず。"
-        },
-        "avatar": "/avatar/cyou shiyu.jpg",
-        "link": "https://example.com"
-      },
-      {
-        "name": {
-          "eng": "kim",
-          "cn": "kim",
-          "ja": "kim"
-        },
-        "desc": {
-          "eng": ".",
-          "cn": "感谢她的存在。",
-          "ja": "。"
-        },
-        "avatar": "",
-        "link": "https://example.com"
-      }
-    ]
+    "story": {
+      "zh": "",
+      "en": "",
+      "ja": ""
+    }
+  },
+  "kosame": {
+    "avatar": "/avatar/kosame.jpg",
+    "link": "",
+    "description": {
+      "zh": "感谢她的倾听。",
+      "en": "It starts raining.",
+      "ja": "言うより聞く。"
+    },
+    "about": {
+      "zh": "",
+      "en": "",
+      "ja": ""
+    },
+    "story": {
+      "zh": "",
+      "en": "",
+      "ja": ""
+    }
+  },
+  "cyou-shiyu": {
+    "avatar": "/avatar/cyou shiyu.jpg",
+    "link": "",
+    "description": {
+      "zh": "感谢她的同理心。",
+      "en": "The same wavelength.",
+      "ja": "情けは人のためならず。"
+    },
+    "about": {
+      "zh": "",
+      "en": "",
+      "ja": ""
+    },
+    "story": {
+      "zh": "",
+      "en": "",
+      "ja": ""
+    }
+  },
+  "kim": {
+    "avatar": "",
+    "link": "",
+    "description": {
+      "zh": "感谢她的存在。",
+      "en": "Thankful for her presence.",
+      "ja": "彼女の存在に感謝。"
+    },
+    "about": {
+      "zh": "",
+      "en": "",
+      "ja": ""
+    },
+    "story": {
+      "zh": "",
+      "en": "",
+      "ja": ""
+    }
   }
-]
+}

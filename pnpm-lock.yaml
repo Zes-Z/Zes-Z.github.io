@@ -191,9 +191,6 @@ importers:
       sharp:
         specifier: ^0.35.3
         version: 0.35.6(@types/node@26.6.11)
-      zsplayer:
-        specifier: file:vendor/zsplayer-0.1.0.tgz
-        version: file:vendor/zsplayer-0.1.0.tgz
     devDependencies:
       astro:
         specifier: 7.4.14
@@ -397,9 +394,6 @@ importers:
       unist-util-visit:
         specifier: ^5.0.0
         version: 5.2.0
-      zsplayer:
-        specifier: file:../../vendor/zsplayer-0.1.0.tgz
-        version: file:vendor/zsplayer-0.1.0.tgz
     devDependencies:
       '@astrojs/check':
         specifier: ^0.9.10
@@ -3951,12 +3945,6 @@ packages:
 
   zod@4.6.7:
     resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
-
-  zsplayer@file:vendor/zsplayer-0.1.0.tgz:
-    resolution: {integrity: sha512-krMZP8b7a0qnI4fv1fh5uPpisLByx9OtvcLHRDbjOgLRzYr5QLiwOeNU9zkjtqchN7C0PYdBvsfVlOGHXKp4aQ==, tarball: file:vendor/zsplayer-0.1.0.tgz}
-    version: 0.1.0
-    engines: {node: '>=22'}
-    hasBin: true
 
   zwitch@2.0.4:
     resolution: {integrity: sha512-bXE4cR/kVZhKZX/RjPEflHaKVhUVl85noU3v6b8apfQEc1x4A+zBxjZ4lN8LqGd6WZ3dl98pY4o717VFmoPp+A==}
@@ -7589,7 +7577,5 @@ snapshots:
   zod@3.25.76: {}
 
   zod@4.6.7: {}
-
-  zsplayer@file:vendor/zsplayer-0.1.0.tgz: {}
 
   zwitch@2.0.4: {}

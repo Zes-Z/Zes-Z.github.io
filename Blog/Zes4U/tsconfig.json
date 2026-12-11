@@ -2,7 +2,8 @@
   "extends": "astro/tsconfigs/strict",
   "include": [
     ".astro/types.d.ts",
-    "**/*"
+    "**/*",
+    "../../components/FriendCards.astro"
   ],
   "exclude": [
     "dist"
@@ -12,6 +13,12 @@
     "paths": {
       "@/*": [
         "./src/*"
+      ],
+      "@components/FriendCards.astro": [
+        "../../components/FriendCards.astro"
+      ],
+      "@components/FriendCards": [
+        "../../components/FriendCards.astro"
       ],
       "@components/*": [
         "./src/components/*",

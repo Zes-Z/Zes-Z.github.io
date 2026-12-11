@@ -47,6 +47,8 @@ pnpm newport        # 交互式新建作品集文件夹、三语 Markdown 和 me
 
 所有站点级自定义集中在根目录 `SiteConfig.ts`:站点名称/副标题/描述(三语)、favicon、默认语言、全屏图、置顶数量等。
 
+站点与友链头像统一放在公共 `content/avatar/`，简历放在 `content/resume/`；配置路径使用 `/avatar/…`、`/resume/…`。导出独立主题后位于 `src/content/`。壁纸等主题素材继续保留在 `public/`。
+
 ### 顶部导航
 
 导航栏由 `SiteConfig.ts` 的 `nav` 数组驱动,可自由增改条目(内置页面用函数生成各语言路径,外链直接写 URL):
@@ -202,18 +204,17 @@ draft: false
 
 ### 友链数据(`SiteConfig.ts` 的 `friends`)
 
-友链分组配置在 `SiteConfig.ts` 的 `friends` 数组里;好友条目数据从 `src/content/friend.json` 读取:
+`SiteConfig.ts` 的 `friends` 读取公共 `content/friend.json`（独立导出后为 `src/content/friend.json`）。数据以朋友标识为键，无需重复 `id` 或默认名称；如 `cyou-daii` 默认显示为 `cyou daii`，可选填 `name` 设置昵称或译名。三个主题共用 2:1 卡片，左侧头像、关于和故事切换右侧内容。`description`、`about`、`story` 使用 `zh/en/ja`；旧数组、`desc` 与 `cn/eng/ja` 继续兼容。公共头像位于 `content/avatar/`，未填写的网站和故事可以留空。
 
 ```json
-[
-  {
-    "name": { "cn": "博主", "eng": "Bloggers", "ja": "ブロガー" },
-    "desc": { "cn": "我常读的博客。" },
-    "items": [
-      { "name": { "cn": "某博客" }, "desc": { "cn": "描述" }, "avatar": "https://…", "link": "https://…" }
-    ]
+{
+  "friend-id": {
+    "avatar": "/avatar/friend.jpg", "link": "",
+    "description": { "zh": "简短介绍", "en": "Introduction", "ja": "紹介" },
+    "about": { "zh": "", "en": "", "ja": "" },
+    "story": { "zh": "", "en": "", "ja": "" }
   }
-]
+}
 ```
 
 ## 语言与主题切换
@@ -277,13 +278,6 @@ Astro 7 · TypeScript · Tailwind CSS 4 · @astrojs/rss · unified(remark-gfm / 
 - 换图标:直接用同名文件覆盖 `public/icon/<name>.svg` 即可,不用改配置或组件;
 - 搜索 / 主题 / 汉堡 这几个功能性按钮仍内联 `currentColor` 单色 SVG,
   以便在大图 Hero 上跟随文字变白;
-- 音乐播放器的默认唱片图保存在 本地 `zsplayer` 依赖包的 `public/record.svg`。
-
-### 全局音乐播放器
-
-公共布局使用 `ZsPlayer.astro` 接入 `zsplayer` 依赖包的独立 Web Component，并通过全站 `ClientRouter` 和 `transition:persist="zsplayer"` 保留同一个音频实例。站内导航、返回、切换语言和搜索跳转不会重建播放器；刷新、离开博客或在新标签页打开属于新页面，会重新初始化。
-
-音频放在 `public/music/`，子文件夹作为歌单。`pnpm dev`、`pnpm build` 之前自动扫描生成 `public/music/data.json`，也可手动执行 `pnpm music:sync`。播放器跟随博客的语言和深浅主题。播放器通过根目录的 `vendor/zsplayer-0.1.0.tgz` 安装；更新组件时替换该压缩包并重新运行 `pnpm install`。不需要解压源码目录。
 
 ### 顶栏图标配色
 

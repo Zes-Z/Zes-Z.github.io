@@ -5,7 +5,7 @@ year: "2026"
 role: "Design & development"
 summary: "A local desktop checklist that makes daily progress easy to follow."
 tags: ["Qt 6", "QML", "C++", "SQLite"]
-cover: "./IMG_1199_1.JPG"
+cover: "./cover.png"
 palette: ["#0b1026", "#243a8f", "#8fb3ff"]
 draft: false
 link: "https://github.com/Zes-Z/QtCreator/tree/main/DailyUp"

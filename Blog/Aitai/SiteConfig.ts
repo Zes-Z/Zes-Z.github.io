@@ -8,7 +8,7 @@ export const siteConfig = {
   identity: {
     name: 'KIM',
     nameJa: 'キム',
-    avatar: '/avatar.jpg',
+    avatar: '/avatar/avatar.jpg',
     email: 'zes234@proton.me',
     location: { zh: '京都', en: 'KyoTo', ja: '京都' } satisfies L10n,
     timezone: 'Asia/Tokyo',
@@ -20,7 +20,7 @@ export const siteConfig = {
     socials: [
       { label: 'GitHub', href: 'https://github.com/', icon: 'github' },
       { label: 'Email', href: 'mailto:zes234@proton.me', icon: 'mail' },
-      { label: 'CV', href: '/郑在时 cv.pdf', icon: 'cv' },
+      { label: 'CV', href: '/resume/郑在时 cv.pdf', icon: 'cv' },
     ] satisfies SocialLink[],
   },
 

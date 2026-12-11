@@ -5,7 +5,7 @@ year: "2026"
 role: "デザイン・開発"
 summary: "日々の進捗を見渡せる、ローカル保存のデスクトップ用タスクリスト。"
 tags: ["Qt 6", "QML", "C++", "SQLite"]
-cover: "./IMG_1199_1.JPG"
+cover: "./cover.png"
 palette: ["#0b1026", "#243a8f", "#8fb3ff"]
 draft: false
 link: "https://github.com/Zes-Z/QtCreator/tree/main/DailyUp"

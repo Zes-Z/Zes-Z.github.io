@@ -1,5 +1,5 @@
 import friendsData from "../../content/friend.json";
-import type { Language, LocalizedText, FriendGroup } from './src/types';
+import type { Language, LocalizedText } from './src/types';
 
 /**
  * Central site configuration for the Zest theme.
@@ -68,8 +68,8 @@ welcome: [
   // Language cycle order for the single-click switcher: zh → en → ja → zh.
   langs: ['zh', 'en', 'ja'] as const,
 
-  // 网站小图标，默认存放在public下
-  favicon: '/favicon.ico',
+  // 网站小图标，存放在公共 content/avatar/ 下
+  favicon: '/avatar/favicon.ico',
 
   /**
    * Top navigation (modular). Add / remove / reorder entries freely.
@@ -247,7 +247,7 @@ welcome: [
   // ============================================================
   // 友链
   // ============================================================
-  friends: friendsData as FriendGroup[],
+  friends: friendsData,
 
   // ============================================================
   // 自定义网站主题背景色

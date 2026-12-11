@@ -10,14 +10,14 @@ Astro 多主题博客工作区，对应 [Zes-Z/Zes-Z.github.io](https://github.c
 
 ```sh
 pnpm status                 # 查看当前主题、目录和项目类型
-pnpm dev Aitai              # 选择 Aitai，启动 http://localhost:4327
+pnpm dev Aitai              # 选择 Aitai，默认从 http://localhost:4321 启动
 pnpm dev Zes4U              # 选择 Zes4U，用同一个地址预览
 pnpm build funiki           # 选择 funiki，构建到根目录 dist/
 pnpm preview                # 预览已经构建的 dist/
 pnpm select Zes4U           # 仅保存下次推送部署的主题
 ```
 
-换主题时先按一次 Ctrl+C 停止服务，再启动另一个主题。同一端口只运行一个服务。`dev` 和 `build` 都会保存选择；这些本地命令不会自动提交或推送。
+默认端口读取 `blog.config.json` 的 `site.port`；端口被其他项目占用时自动尝试后续空闲端口，以终端打印的地址为准。也可以运行 `pnpm dev Aitai --port 4322` 指定起始端口。换主题时先按一次 Ctrl+C 停止原服务，再启动另一个主题。`dev` 和 `build` 都会保存选择；这些本地命令不会自动提交或推送。
 
 统一格式为 `pnpm <操作> [主题名] [参数]`。主题名不区分大小写；省略时使用 `blog.config.json` 中的 `activeTheme`。
 
@@ -31,7 +31,7 @@ pnpm select Zes4U           # 仅保存下次推送部署的主题
 | `pnpm in [主题名]` | 从 io-theme/ 导入，或重新准备、验证已接入主题 |
 | `pnpm out [主题名]` | 导出为 io-theme/<主题名>/ 下的普通 Astro 项目 |
 | `pnpm newpost [主题名] "文章名"` / `pnpm newport [主题名] "作品集名"` | 调用公共内容创建工具；带名称参数时请明确填写主题名 |
-| `pnpm gallery:sync [主题名]` / `pnpm music:sync [主题名]` | 同步作品集照片索引或主题音乐索引 |
+| `pnpm gallery:sync [主题名]` | 同步作品集照片索引 |
 | `pnpm images:prepare [主题名]` | 准备该主题的 public 图片 |
 | `pnpm format [主题名]` | 调用该主题的 format 脚本；不存在时明确报错 |
 | `pnpm astro [主题名] [参数]` | 使用该主题安装的 Astro CLI |
@@ -47,7 +47,6 @@ pnpm select Zes4U           # 仅保存下次推送部署的主题
 | `pnpm status` / `pnpm scan` | 查看登记、默认主题或自动发现结果 |
 | `pnpm prepare:themes` | 手动重整工作区；in 已包含相应准备 |
 | `pnpm verify` | 校验唯一内容目录、组件映射和差异归档 |
-| `pnpm check:player` | 检查公共播放器包 |
 | `postinstall` | 安装依赖后自动记录状态，无需手动调用 |
 
 命令定义在根 `package.json`，由 `scripts/manage-themes.mjs` 分发。所有主题共用固定操作入口，新增主题不需要注册同名 pnpm 命令。
@@ -190,15 +189,14 @@ ZesBlog/
 │   ├── import-theme.mjs             # 导入主题与复用已锁依赖
 │   ├── export-theme.mjs             # out 的实现
 │   ├── share-theme-sources.mjs      # 组件交集、源码解析/改写与类型别名
+│   ├── workspace-files.mjs          # 路径边界、文件复制与按需写入
 │   ├── workspace-cache.mjs          # 工作区外的临时目录
 │   ├── configure-astro.mjs          # 站点、组件解析与内容别名
 │   ├── resolve-theme-paths.mjs      # 工具的共享/独立路径解析
 │   ├── create-content.ts           # 新建文章和项目
 │   ├── sync-album-metadata.mjs      # 相册元数据和 EXIF
-│   ├── sync-music-index.mjs         # 主题自己的音乐索引
 │   ├── prepare-public-images.mjs   # 主题 public 图片预览
 │   ├── run-command.mjs             # 子进程与 Ctrl+C
-│   ├── check-player.mjs
 │   └── content/
 │       ├── load-content.ts         # 递归加载器
 │       ├── resolve-content-paths.ts # 内容标识与章节链接
@@ -279,7 +277,7 @@ funiki 的文章读取字段已对齐公共内容规范。主题不支持的 fra
 - 章节相对路径、../、{lang}、查询和锚点由公共函数处理，解析不得越过 content/post/。
 - isSubpage 区分章节与顶层文章，主题自行将内容标识转换成自己的 URL 和布局。
 
-Zes4U 生成独立章节页；Aitai、funiki 按文章分别生成阅读模板，通过正文链接进入子文章。作品集统一使用 `content/album/<作品集>/portfolio.md`（作品集介绍与元数据）和 `mediameta.json`（照片记录）；Zes4U、Aitai 均读取这两个文件，新建与同步工具不再生成 `zh.md/en.md/ja.md`。播放器使用 vendor/zsplayer-0.1.0.tgz。
+Zes4U 生成独立章节页；Aitai、funiki 按文章分别生成阅读模板，通过正文链接进入子文章。作品集统一使用 `content/album/<作品集>/portfolio.md`（作品集介绍与元数据）和 `mediameta.json`（照片记录）；Zes4U、Aitai 均读取这两个文件，新建与同步工具不再生成 `zh.md/en.md/ja.md`。
 
 ## 配置字段与适配范围
 
@@ -338,7 +336,7 @@ git push origin main
 ZesBlog 是唯一仓库根目录，保留原 Zes4U 的提交历史。整个工作区更换电脑后从根运行 pnpm install；若要独立维护某个主题，先使用 pnpm out [主题名]。
 
 
-funiki 页脚左下角的矩形图片由 `Blog/funiki/siteconfig.ts` 中 `footer.image` 独立配置，路径相对于该主题 public/；`footer.imageAlt` 设置替代文字，`footer.imagePosition` 设置裁切位置。留空 image 可隐藏该图片区，不会回退到 identity.avatar。当前使用该主题现有的 hero.jpg，可直接改成自己的图片路径。
+funiki 页脚左下角的矩形图片由 `Blog/funiki/SiteConfig.ts` 中 `footer.image` 独立配置，路径相对于该主题 public/；`footer.imageAlt` 设置替代文字，`footer.imagePosition` 设置裁切位置。留空 image 可隐藏该图片区，不会回退到 identity.avatar。当前使用该主题现有的 hero.jpg，可直接改成自己的图片路径。
 
 
 funiki 的项目区使用公共 project 集合，以 index 排序（兼容旧 order）。显式 cover 优先；未配置时依次选择同一项目目录中的 cover 图片、该目录的其他图片、主题占位图。草稿始终按 draft 过滤，不会因增加图片或读取适配自动发布。
@@ -346,10 +344,32 @@ funiki 的项目区使用公共 project 集合，以 index 排序（兼容旧 or
 
 公共内容遵循项目优先：`scripts/content/content-contract.ts` 统一标准键优先级及公共缺省值，文章和项目在 `load-content.ts` 中先归一化再交给主题校验。显式标准字段（包括空值）不会被旧主题别名覆盖。主题只决定视觉样式、排版和展示层选项，不另建内容对象或私有索引。所有相册以 `content/album/mediameta.json` 为主，旧索引在准备阶段迁移，运行时统一读取 mediameta.json。
 
-funiki 的两个条带位于 siteconfig.ts 的 bands.craft 和 bands.life，分别设置 words、duration、reverse，并独立响应悬停。页脚图片与署名作为同一组在左栏居中，较原先左对齐整体右移。
+funiki 的两个条带位于 SiteConfig.ts 的 bands.craft 和 bands.life，分别设置 words、duration、reverse，并独立响应悬停。页脚图片与署名作为同一组在左栏居中，较原先左对齐整体右移。
 
 主题的占位图、相框和排版属于展示层；内容字段、兼容来源、索引选择及公共缺省键值由根目录公共层决定。
 
 ## 友链
 
-公共数据统一维护在 `content/friend.json`。Funiki 与 Aitai 将友链区放在首屏下方，其余区域依次顺延；Zes4U 的原有友链页读取同一份数据。支持普通条目数组或带 `items` 的分组数组，条目使用 `name`、`desc`、`link`；名称与简介可使用字符串或 `zh/en/ja` 多语言对象，现有 `cn/eng/ja` 键继续兼容。`draft: true` 隐藏条目或分组。暂用简洁文字卡片，不依赖头像。
+公共数据统一维护在 `content/friend.json`。Funiki、Aitai 和 Zes4U 共用 `components/FriendCards.astro`：桌面三列、卡片宽高比 2:1、左右分区 1:5、8px 圆角。左侧的头像、关于和故事图标均匀分布，点击后在右侧切换内容；栏目名仅用于图标提示，不显示重复标题或身份标签。Funiki 与 Aitai 将友链区放在首屏下方，Zes4U 保留原有友链页。
+
+数据使用以朋友标识为键的对象，不再重复填写 `id`、`name` 或分组包装。键名同时作为稳定标识，显示名默认将 `-`、`_` 转为空格，例如 `cyou-daii` 显示为 `cyou daii`；需要昵称或不同译名时可选填 `name`（字符串或三语对象）。`description` 是头像页的简短介绍，`about` 和 `story` 分别是详细介绍与故事，正文可包含换行。三个内容字段统一使用 `zh/en/ja`。旧数组、分组数组以及 `desc`、`cn/eng/ja` 字段继续兼容。
+
+未填 `about` 时沿用当前语言的简短介绍，未填 `story` 时显示对应语言的空状态，不混入其他语言的正文。未配置网站或头像的朋友仍会显示；空头像使用姓名首字母。`draft: true` 隐藏条目。默认的分组名称与寄语属于界面翻译，保留在公共读取层，不再混入人物数据。
+
+```json
+{
+  "cyou-daii": {
+    "avatar": "/avatar/cyou daii.jpg",
+    "link": "https://davis-blog.vercel.app/",
+    "description": { "zh": "感谢他的协作。", "en": "It takes many.", "ja": "三人寄れば文殊の知恵。" },
+    "about": { "zh": "", "en": "", "ja": "" },
+    "story": { "zh": "", "en": "", "ja": "" }
+  }
+}
+```
+
+站点头像与友链头像统一放在 `content/avatar/`，简历放在 `content/resume/`，配置路径分别写 `/avatar/文件名`、`/resume/文件名`。主题的资源工具通过公共 `scripts/content/assets.ts` 解析实际 URL，开发、构建和部署子路径均可使用；友链卡片另生成缩略图。导出主题时会一并带上头像、简历和卡片组件。Hero 图、壁纸、OG 图等主题素材继续放在各自 `public/`。长正文在卡片内容区内滚动；切换语言时保留当前选中的栏目。
+
+五个项目的简略封面分别位于 `content/project/{zesblog,zsplayer,simpleme,dailyup,daybook}/cover.png`，中英日 Markdown 共用各自的封面。
+
+图标尺寸集中在 `components/FriendCards.astro` 的 `.friend-groups` 中：`--friend-icon-size` 控制关于/故事图标（默认 24px），`--friend-avatar-size` 控制头像与选中背景（默认 40px，窄卡片自动收小）。Funiki 的首组名称与寄语显示在友链区标题右侧。

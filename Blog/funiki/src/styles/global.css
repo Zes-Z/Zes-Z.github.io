@@ -40,7 +40,7 @@
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-soft: cubic-bezier(0.33, 1, 0.68, 1);
 
-  /* dock avatar geometry (overridden from siteconfig at runtime) */
+  /* dock avatar geometry (overridden from SiteConfig at runtime) */
   --dock-size: 56px;
   --dock-x: 26px;
   --dock-y: 24px;

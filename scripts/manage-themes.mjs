@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { portable, present, readJSON as json, writeJSON, fileHash as digest, write } from './workspace-files.mjs';
 import {
   cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, readlinkSync,
   realpathSync, renameSync, rmdirSync, rmSync, statSync, symlinkSync, unlinkSync,
@@ -15,16 +16,12 @@ import { normalizeAlbumIndex } from './content/normalize-shared-content.ts';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const MARKER = '// Managed by scripts/manage-themes.mjs; edit astro.theme.config instead.';
-const json = (file) => JSON.parse(readFileSync(file, 'utf8'));
-const present = (file) => { try { lstatSync(file); return true; } catch (e) { if (e.code === 'ENOENT') return false; throw e; } };
-const portable = (file) => file.split(sep).join('/');
 const isArchive = project => project.type === 'package' && /\.tgz$/i.test(project.path);
 const isWorkspaceProject = project => ['theme', 'package'].includes(project.type) && !isArchive(project);
-const digest = (file) => createHash('sha256').update(readFileSync(file)).digest('hex');
 
 export const THEME_COMMANDS = Object.freeze([
   'dev', 'build', 'preview', 'check', 'select', 'in', 'out',
-  'newpost', 'newport', 'gallery:sync', 'music:sync', 'images:prepare', 'format', 'astro',
+  'newpost', 'newport', 'gallery:sync', 'images:prepare', 'format', 'astro',
 ]);
 
 /** Static action entries work for registered themes and first-time imports alike. */
@@ -63,11 +60,6 @@ export function inside(root, value, physicalBoundary = root) {
   return path;
 }
 
-function write(file, value) {
-  mkdirSync(dirname(file), { recursive: true });
-  if (!existsSync(file) || readFileSync(file, 'utf8') !== value) writeFileSync(file, value);
-}
-const writeJSON = (file, value) => write(file, JSON.stringify(value, null, 2) + '\n');
 
 export function loadConfig(root = ROOT) {
   const config = json(resolve(root, 'blog.config.json'));
@@ -654,7 +646,7 @@ async function main() {
     return;
   }
   if (command === 'dev') selectTheme(id);
-  const commonTools = { newpost: 'create-content.ts', newport: 'create-content.ts', 'gallery:sync': 'sync-album-metadata.mjs', 'music:sync': 'sync-music-index.mjs', 'images:prepare': 'prepare-public-images.mjs' };
+  const commonTools = { newpost: 'create-content.ts', newport: 'create-content.ts', 'gallery:sync': 'sync-album-metadata.mjs', 'images:prepare': 'prepare-public-images.mjs' };
   if (commonTools[command]) {
     await runProcess(process.execPath, [resolve(ROOT, 'scripts', commonTools[command]), ...(['newpost', 'newport'].includes(command) ? [command] : []), '--theme', id, ...flags], { cwd: ROOT, stdio: 'inherit' });
   } else if (command === 'astro') {

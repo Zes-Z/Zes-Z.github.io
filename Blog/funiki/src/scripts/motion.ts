@@ -1,7 +1,7 @@
 import gsap from 'gsap';
 import ScrollTrigger from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import siteConfig from '../../siteconfig';
+import siteConfig from '../../SiteConfig';
 import { onPageCleanup } from './page';
 
 gsap.registerPlugin(ScrollTrigger);

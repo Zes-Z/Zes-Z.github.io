@@ -1,4 +1,4 @@
-import siteConfig from '../../siteconfig';
+import siteConfig from '../../SiteConfig';
 import { messages, type MessageKey } from './messages';
 import { isLang, type Lang } from '../types';
 

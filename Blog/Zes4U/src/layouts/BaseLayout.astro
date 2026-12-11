@@ -5,7 +5,6 @@ import '../styles/katex.css';
 
 import Header from "@components/Header.astro";
 import SearchPalette from "@components/SearchPalette.astro";
-import ZsPlayer from "@components/ZsPlayer.astro";
 import ProgressiveImages from "@components/ProgressiveImages.astro";
 import SmoothScroll from "@components/SmoothScroll.astro";
 import { ClientRouter } from 'astro:transitions';
@@ -126,7 +125,6 @@ const pageDescription =
 
     <link
       rel="icon"
-      type="image/svg+xml"
       href={withBase(siteConfig.favicon)}
     />
 
@@ -195,7 +193,6 @@ const pageDescription =
 
     <SearchPalette lang={lang} />
 
-    <ZsPlayer lang={lang} />
     <ProgressiveImages />
     <SmoothScroll />
 

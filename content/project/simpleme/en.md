@@ -5,6 +5,7 @@ year: "2026"
 role: "Design & development"
 summary: "A minimal Astro blog centered on avatars and Markdown writing."
 tags: ["Astro", "Markdown", "CSS"]
+cover: "./cover.png"
 palette: ["#282724", "#8c887f", "#ebe8e0"]
 draft: false
 link: "https://github.com/Zes-Z/SimpleMe"

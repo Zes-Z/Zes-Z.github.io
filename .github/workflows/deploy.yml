@@ -54,10 +54,8 @@ jobs:
           REQUESTED_THEME: ${{ inputs.theme }}
         run: pnpm select "$REQUESTED_THEME"
 
-      - name: Check migration and shared package
-        run: |
-          pnpm verify
-          pnpm check:player
+      - name: Check workspace
+        run: pnpm verify
 
       - name: Configure GitHub Pages
         id: pages

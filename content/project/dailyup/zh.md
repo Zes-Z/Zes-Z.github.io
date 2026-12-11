@@ -5,7 +5,7 @@ year: "2026"
 role: "设计与开发"
 summary: "本地存储的桌面每日任务清单，让每天的进度清晰可见。"
 tags: ["Qt 6", "QML", "C++", "SQLite"]
-cover: "./IMG_1199_1.JPG"
+cover: "./cover.png"
 palette: ["#0b1026", "#243a8f", "#8fb3ff"]
 draft: false
 link: "https://github.com/Zes-Z/QtCreator/tree/main/DailyUp"

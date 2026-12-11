@@ -5,7 +5,7 @@
 
 | 用途 | 文件 | 原始地址 |
 | --- | --- | --- |
-| 头像 | public/avatar.jpg | https://images.unsplash.com/photo-1438761681033-6461ffad8d80 |
+| 头像 | content/avatar/avatar.jpg | https://images.unsplash.com/photo-1438761681033-6461ffad8d80 |
 | 项目封面 | src/content/internship·project/shanwu/cover.jpg | https://images.unsplash.com/photo-1476362555312-ab9e108a0b7e |
 | 项目图 | src/content/internship·project/shanwu/gallery-01.jpg | https://images.unsplash.com/photo-1470770841072-f978cf4d019e |
 | 项目图 | src/content/internship·project/shanwu/gallery-02.jpg | https://images.unsplash.com/photo-1564890369478-c89ca6d9cde9 |

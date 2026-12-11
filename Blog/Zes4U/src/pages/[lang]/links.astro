@@ -1,9 +1,10 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Hero from "@components/Hero.astro";
+import FriendCards from "@components/FriendCards.astro";
+import { friendGroups } from "@tools/content/friends.ts";
 import { siteConfig } from '../../../SiteConfig';
-import { t, localize } from '../../i18n';
-import { assetHref, publicPreviewHref, IMAGE_FALLBACK } from '../../utils/paths';
+import { t } from '../../i18n';
 import type { Language } from '../../types';
 
 export async function getStaticPaths() {
@@ -11,10 +12,7 @@ export async function getStaticPaths() {
 }
 
 const { lang } = Astro.params as { lang: Language };
-const groups = siteConfig.friends;
-
-/** 未配置头像时退回内置占位图,并统一补上部署 base 前缀。 */
-const AVATAR_FALLBACK = IMAGE_FALLBACK;
+const groups = friendGroups(siteConfig.friends, lang);
 
 ---
 
@@ -27,164 +25,10 @@ const AVATAR_FALLBACK = IMAGE_FALLBACK;
   />
 
   <div class="container-x links-content">
-    {
-      groups.map((group) => (
-        <section class="links-group">
-          <div class="links-group-header">
-  {group.name && (
-    <h2 class="links-group-title">
-      {localize(group.name, lang)}
-    </h2>
-  )}
-
-  {group.desc && (
-    <p class="links-group-desc">
-      {localize(group.desc, lang)}
-    </p>
-  )}
-</div>
-          <div class="links-grid">
-            {
-              group.items.map((friend) => {
-                const preview = publicPreviewHref(friend.avatar, 160);
-                const original = assetHref(friend.avatar, AVATAR_FALLBACK);
-                return <a class="friend-card card" href={friend.link} target="_blank" rel="noopener noreferrer">
-                  <img
-                    class="friend-avatar"
-                    src={preview ?? original}
-                    data-progressive-original={preview ? original : undefined}
-                    data-progressive-role={preview ? 'avatar' : undefined}
-                    data-fallback={original}
-                    alt={localize(friend.name, lang)}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                  <span class="friend-text">
-                    <span class="friend-name">{localize(friend.name, lang)}</span>
-                    <span class="friend-desc">{localize(friend.desc, lang)}</span>
-                  </span>
-                </a>;
-              })
-            }
-          </div>
-        </section>
-      ))
-    }
+    <FriendCards groups={groups} lang={lang} appearance="zes4u" />
   </div>
 </BaseLayout>
 
 <style>
-  .links-content {
-    display: flex;
-    flex-direction: column;
-    gap: 2.4rem;
-    margin-top: 1.2rem;
-    margin-bottom: 2rem;
-  }
-
-.links-group-title {
-  margin: 0;
-  font-size: 1.3rem;
-  font-weight: 800;
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-}
-
-.links-group-title::before {
-  content: '';
-  width: 5px;
-  height: 1.2rem;
-  border-radius: 999px;
-  background: linear-gradient(180deg, var(--accent), transparent);
-}
-
-.links-group-desc {
-  margin: 0;
-  color: var(--text-soft);
-  font-size: 0.92rem;
-}
-  .links-group-header {
-  display: flex;
-  align-items: baseline;
-  gap: 1rem;
-  margin-bottom: 1.2rem;
-}
-
-  .links-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr); /* 桌面 3 列 */
-    /* 收窄每个朋友块宽度 + 增大左右/上下间距 */
-    gap: 32px;
-    max-width: 960px;
-    width: 100%;
-    margin: 0 auto;
-  }
-
-  @media (max-width: 1000px) {
-    .links-grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-  @media (max-width: 640px) {
-    .links-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  .friend-card {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 14px; /* 紧凑内边距,贴近 TRpuppy */
-    border-radius: 16px;
-    color: inherit;
-    transition:
-      transform var(--transition-fast),
-      box-shadow var(--transition-fast),
-      border-color var(--transition-fast);
-  }
-  .friend-card:hover {
-    transform: translateY(-3px);
-    box-shadow: var(--shadow-strong);
-    border-color: var(--border-strong);
-    color: inherit;
-  }
-
-  .friend-avatar {
-    flex: none;
-    width: 60px;
-    height: 60px;
-    border-radius: 14px;
-    object-fit: cover;
-    background: var(--surface-2);
-  }
-
-  .friend-text {
-    display: flex;
-    flex-direction: column; /* 右侧两行文字 */
-    gap: 3px;
-    min-width: 0;
-  }
-
-  .friend-name {
-    font-weight: 700;
-    color: var(--text);
-    line-height: 1.4;
-  }
-  .friend-card:hover .friend-name {
-    color: var(--accent-strong);
-  }
-
-  .friend-desc {
-    color: var(--text-soft);
-    font-size: 0.84rem;
-    line-height: 1.45;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
-
+  .links-content { margin-top: 1.2rem; margin-bottom: 2rem; }
 </style>

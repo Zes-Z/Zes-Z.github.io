@@ -26,9 +26,10 @@ GitHub Pages 地址为 <https://zes-z.github.io/Aitai/>。`astro.config.mjs` 会
 
 - **三段首页**：潮汐线 / 内容流 / 归港；内容流把 Zes4U posts 与 album 合并成 depth field，没有标题、eyebrow、说明或计数。
 - **三主题**：星空 / 海月（海上明月，不是水母）/ 朝凪；默认朝凪（`SiteConfig.theme.default` 可改）；长按主题球直接循环切换、全屏换界、localStorage 持久化、无闪首帧。
-- **头像菜单**：读取 `SiteConfig.identity.socials`，点击在右下方 90° 区域内等角度展开，基础半径 80px；长按 460ms 回到当前页面顶部，Space / Home 回顶，↓ 打开链接，Escape 关闭。GitHub / 邮件 / CV 图标沿用 funiki 的 SVG 风格。自定义图标用 `iconSrc`，空链接显示为不可点击的占位；CV 使用 `{ label: 'CV', href: '/kim cv.pdf', icon: 'cv' }`，头像、首屏、漂流物和尾幅的下载入口共用这条配置。
+- **头像菜单**：读取 `SiteConfig.identity.socials`，点击在右下方 90° 区域内等角度展开，基础半径 80px；长按 460ms 回到当前页面顶部，Space / Home 回顶，↓ 打开链接，Escape 关闭。GitHub / 邮件 / CV 图标沿用 funiki 的 SVG 风格。自定义图标用 `iconSrc`，空链接显示为不可点击的占位；CV 使用 `{ label: 'CV', href: '/resume/郑在时 cv.pdf', icon: 'cv' }`，头像、首屏、漂流物和尾幅的下载入口共用这条配置。
 - **对称边界**：头像按钮与主题球都是 46px，顶部与左右边缘使用相等的安全区边距。所有页面的内容留白由按钮内侧边界推导；窄屏标题、列表和相册随内容宽度排版。
 - **三语**：`/[lang]/`，zh / en / ja；一个键 × 三语的 `messages`；`hreflang` 与三语路由。
+- **友链**：共用 `friend.json` 与公共卡片组件，桌面三列、2:1 卡片、左右 1:5；头像、关于和故事图标切换右侧内容。`description`、`about`、`story` 按 `zh/en/ja` 填写，头像位于公共 `content/avatar/`；缺省正文使用当前语言的提示。
 - **内容集合**：`src/content/post/<slug>/{zh,en,ja}.md` 为 md 文章，`<slug>/<chapter>/{zh,en,ja}.md` 为子章节；`zestLoader` 自动标记 `isSubpage`。另保留 `content/project`（项目 md）、`content/album`、`welcome-site`、`friend.json`。
 - **相册**：`src/content/album` 整体复制，`utils/album.ts` 直接读取 `mediameta.json`、`portfolio.md` 和文件夹资源；相册条目不进 content collection，与 Zes4U 的 gallery 管线一致。
 - **页面转场**：Tide / Constellate / Develop / Veil 四种；ClientRouter 负责导航，自研 overlay + Web Animations API 负责「封面 + 揭示」；支持返回、中断、reduced-motion；Astro 默认转场已关闭。
@@ -85,7 +86,7 @@ SiteConfig.ts            身份、站点、主题
 
 - 朝凪球使用 CSS；海月与星空由原生 WebGL 实时渲染，全部材质程序化生成，不使用图片纹理、视频或外部模型文件。无 WebGL 时降级为 Canvas 绘制的动态海水与三维投影吸积盘。黑洞造型参考 [NASA 黑洞可视化](https://svs.gsfc.nasa.gov/14619)。
 - 语言转场的 Frame / Curtain / Slices 编排参考并改写自 [Codrops Interlude](https://github.com/codrops/interlude)，以原生 Web Animations API 接入；保留 [MIT 许可证](third-party/interlude-LICENSE.txt)。全部颜色读取当前主题变量。
-- 头像是 `public/avatar.svg` 占位，CV 是 `public/kim cv.pdf`，发布前替换。
+- 头像位于公共 `content/avatar/avatar.jpg`，CV 位于 `content/resume/郑在时 cv.pdf`；在 `SiteConfig.ts` 使用 `/avatar/…`、`/resume/…` 配置，导出独立项目后对应 `src/content/`。主题素材继续放在 `public/`。
 - 相册目前用 `palette` 渐变和 `cover.svg` 占位；`mediameta.json` 的 `src` 指向尚未放入的真实照片。
 - 三主题、头像快捷菜单、三语路由、内容集合、页面转场、媒体查看器与内容 Sheet 已可交互。
 - 顶部导航与移动端 Dock 已移除；全站导航靠滚动和右上角的主题球。

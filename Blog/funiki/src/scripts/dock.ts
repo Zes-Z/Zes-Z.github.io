@@ -1,6 +1,6 @@
 import { listen, pageSignal, pageTimeout } from './page';
 import { getMotion, scrollToTarget } from './motion';
-import siteConfig from '../../siteconfig';
+import siteConfig from '../../SiteConfig';
 import { switchLanguage } from './language';
 
 /**

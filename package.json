@@ -21,21 +21,18 @@
     "build": "node scripts/manage-themes.mjs build",
     "preview": "node scripts/manage-themes.mjs preview",
     "check": "node scripts/manage-themes.mjs check",
-    "check:player": "node scripts/check-player.mjs",
     "select": "node scripts/manage-themes.mjs select",
     "in": "node scripts/manage-themes.mjs in",
     "out": "node scripts/manage-themes.mjs out",
     "newpost": "node scripts/manage-themes.mjs newpost",
     "newport": "node scripts/manage-themes.mjs newport",
     "gallery:sync": "node scripts/manage-themes.mjs gallery:sync",
-    "music:sync": "node scripts/manage-themes.mjs music:sync",
     "images:prepare": "node scripts/manage-themes.mjs images:prepare",
     "format": "node scripts/manage-themes.mjs format",
     "astro": "node scripts/manage-themes.mjs astro"
   },
   "dependencies": {
     "gray-matter": "^4.0.3",
-    "zsplayer": "file:vendor/zsplayer-0.1.0.tgz",
     "exifr": "^7.1.3",
     "sharp": "^0.35.3"
   },

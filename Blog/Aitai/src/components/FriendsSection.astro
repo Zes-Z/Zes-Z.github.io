@@ -1,6 +1,7 @@
 ---
 import friends from '@content/friend.json';
 import { friendGroups } from '@tools/content/friends.ts';
+import FriendCards from '@components/FriendCards.astro';
 import { siteConfig } from '../../SiteConfig';
 import { l10n } from '../i18n';
 import type { Lang } from '../types';
@@ -18,39 +19,11 @@ const empty = { zh: '暂时还没有友链。', en: 'No friend links yet.', ja: 
         <h2 id="friends-title" class="collection-title">{l10n(siteConfig.friends.title, lang)}</h2>
       </div>
     </header>
-    {groups.length ? groups.map(group => (
-      <div class="friend-group">
-        {(group.name || group.description) && <div class="friend-group-heading">
-          {group.name && <h3>{group.name}</h3>}
-          {group.description && <p>{group.description}</p>}
-        </div>}
-        <ul class="friend-list">
-          {group.items.map(friend => <li>
-            <a class="friend-card" href={friend.link} target="_blank" rel="noopener noreferrer">
-              <div class="friend-card-top"><span class="friend-name">{friend.name}</span><span aria-hidden="true">↗</span></div>
-              {friend.description && <p>{friend.description}</p>}
-            </a>
-          </li>)}
-        </ul>
-      </div>
-    )) : <p class="friend-empty">{empty}</p>}
+    {groups.length ? <FriendCards groups={groups} lang={lang} appearance="aitai" /> : <p class="friend-empty">{empty}</p>}
   </div>
 </section>
 
 <style>
   .friends { scroll-margin-top: 80px; }
-  .friend-group + .friend-group { margin-top: 32px; }
-  .friend-group-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 18px; margin-bottom: 16px; }
-  h3 { margin: 0; font-size: 14px; font-weight: 500; }
-  .friend-group-heading p { margin: 0; color: var(--muted); font-size: 13px; }
-  .friend-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 32px; margin: 0; padding: 0; list-style: none; }
-  .friend-card { display: block; height: 100%; padding: 32px; border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); background: var(--surface); text-decoration: none; overflow-wrap: anywhere; transition: border-color .2s, background-color .2s; }
-  .friend-card:hover, .friend-card:focus-visible { border-color: var(--accent); background: var(--surface-2); }
-  .friend-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
-  .friend-card-top { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
-  .friend-name { font-size: 17px; }
-  .friend-card p { margin: 14px 0 0; color: var(--muted); font-size: 13px; line-height: 1.7; }
   .friend-empty { color: var(--muted); }
-  @media (max-width: 1000px) { .friend-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 640px) { .friend-list { grid-template-columns: minmax(0, 1fr); gap: 24px; } .friend-card { padding: 24px; } }
 </style>

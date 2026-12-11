@@ -16,12 +16,14 @@ pnpm preview
 
 工作区中的内容来自 ZesBlog 的公共 `content/`；独立项目读取自己的 `src/content/`。依赖使用项目自己的 `package.json`，Markdown 与 Zes4U 使用相同的解析链及正文样式。类型、Vite 与图片缓存存放在系统临时目录。
 
+站点头像放在公共 `content/avatar/`，简历放在 `content/resume/`；`SiteConfig.ts` 使用 `/avatar/…`、`/resume/…` 路径。Hero 图等主题素材保留在 `public/`。素材脚本仅在显式指定 `--only avatar` 或 `--only resume` 时重新生成共享头像或简历。
+
 ## 语言与文件结构
 
-`/` 直接渲染 `siteconfig.ts` 中的默认语言；`/zh/`、`/en/`、`/ja/` 是独立的语言页面。头像右键轮换语言，保留当前阅读位置、查询参数和段落锚点。部署在 `/funiki/` 等子路径时，链接与资源自动带上部署前缀。
+`/` 直接渲染 `SiteConfig.ts` 中的默认语言；`/zh/`、`/en/`、`/ja/` 是独立的语言页面。头像右键轮换语言，保留当前阅读位置、查询参数和段落锚点。部署在 `/funiki/` 等子路径时，链接与资源自动带上部署前缀。
 
 ```text
-siteconfig.ts                       个人信息、三语文案、图片及动效配置
+SiteConfig.ts                       个人信息、三语文案、图片及动效配置
 astro.theme.config.mjs              Astro 语言与构建配置
 src/
   types.ts                          Lang、语言名称与日期 locale
@@ -53,7 +55,7 @@ src/
 
 ## 配置文案
 
-`siteconfig.ts` 中的介绍、所在地、座右铭、区块标题、提示和图片替代文字采用 `{ zh, en, ja }`。通用按钮与阅读器提示放在 `src/i18n/messages.ts`。修改图片、链接、动效参数时，保留原来的配置项即可。
+`SiteConfig.ts` 中的介绍、所在地、区块标题、提示和图片替代文字采用 `{ zh, en, ja }`。座右铭 `hero.motto.lines` 使用与 Zes4U 一致的原文列表，各语言共用。通用按钮与阅读器提示放在 `src/i18n/messages.ts`。修改图片、链接、动效参数时，保留原来的配置项即可。
 
 ```ts
 sections: {
@@ -89,14 +91,14 @@ content/                            独立项目中对应 src/content/
       portfolio.md                  作品集标题、简介及封面
       mediameta.json                该作品集的照片元信息
       photo.jpg
-  friend.json                       分组友链及三语名称、描述
+  friend.json                       以朋友标识为键的三语友链数据
 ```
 
 每个页面仅列出对应语言且未标记 `draft` 的文章和项目。缺少某种译文时，不会把其他语言的正文混入列表；列表为空时显示当前语言的提示。旧的 `index.md` 或与项目目录同名的 Markdown 按中文处理。
 
 文章可使用 `title`、`date` / `pubDate`、`image` / `postImage`、`description`、`tag`、`frame`（`stamp` / `deckle` / `hairline`）。项目支持 `title`、`index` / `order`、`year`、`role`、`summary`、`cover`、`tags`、`video`。相对图片路径照常书写；章节链接可写成 `./chapter/{lang}.md`、`../index.md`，也支持标题锚点。按 Zes4U 的内容 ID 解析任意层级路径，显式指定其他语言时进入对应语言页面。每个 Markdown 文件单独渲染标题、目录和正文，子文章不拼入父文章，也不出现在首页列表。
 
-相册字段与公共数据约定一致：`title` 的数组顺序为 `[en, zh, ja]`，`text` 为 `[zh, en, ja]`，也可使用语言对象。友链使用公共 `friend.json` 的 `cn` / `eng` / `ja` 字段。正文内容由作者提供译文，界面翻译不会改写原文。
+相册字段与公共数据约定一致：`title` 的数组顺序为 `[en, zh, ja]`，`text` 为 `[zh, en, ja]`，也可使用语言对象。友链使用公共 `friend.json` 的对象键作为标识与默认显示名（连字符转为空格），昵称可选填 `name`；`description`、`about`、`story` 按 `zh/en/ja` 填写，兼容旧数组、`desc` 与 `cn/eng/ja`。卡片保持 2:1，左侧头像、关于与故事切换右侧内容；公共头像位于 `content/avatar/`，未填故事显示当前语言的空状态。正文内容由作者提供译文，界面翻译不会改写原文。
 
 ## 交互
 

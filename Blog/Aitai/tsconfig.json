@@ -3,6 +3,7 @@
   "include": [
     ".astro/types.d.ts",
     "**/*",
+    "../../components/FriendCards.astro",
     "../../components/MarkdownArticle.astro",
     "../../components/FriendLinks.astro"
   ],
@@ -12,6 +13,12 @@
   "compilerOptions": {
     "strictNullChecks": true,
     "paths": {
+      "@components/FriendCards.astro": [
+        "../../components/FriendCards.astro"
+      ],
+      "@components/FriendCards": [
+        "../../components/FriendCards.astro"
+      ],
       "@components/MarkdownArticle.astro": [
         "../../components/MarkdownArticle.astro"
       ],

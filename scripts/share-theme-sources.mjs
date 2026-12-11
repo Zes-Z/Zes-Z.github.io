@@ -1,12 +1,10 @@
-import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, readlinkSync, realpathSync, renameSync, rmSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs';
+import { portable, below, present, writeJSON } from './workspace-files.mjs';
+import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { dirname, extname, relative, resolve, sep, basename } from 'node:path';
+import { dirname, extname, relative, resolve, basename } from 'node:path';
 import ts from 'typescript';
 import { workspaceArchive } from './workspace-cache.mjs';
 
-const portable = path => path.split(sep).join('/');
-const below = (root, file) => file === root || file.startsWith(root + sep);
-const present = file => { try { lstatSync(file); return true; } catch (e) { if (e.code === 'ENOENT') return false; throw e; } };
 const sha = data => createHash('sha256').update(data).digest('hex');
 const sourceTypes = new Set(['.astro', '.tsx', '.ts', '.jsx', '.js', '.mjs', '.cjs', '.mts', '.cts', '.css']);
 const omitted = new Set(['node_modules', '.git', '.astro', '.theme-workspace', 'dist', 'public', 'vendor', 'content', 'components', 'component']);
@@ -200,7 +198,7 @@ export function syncThemeAliases(root, config, id) {
   data.include = (data.include || ['.astro/types.d.ts', '**/*']).filter(value => !below(components, resolve(themeRoot, value)));
   for (const value of Object.values(project.componentMap || {})) data.include.push(portable(relative(themeRoot, resolve(components, value))));
   data.include = [...new Set(data.include)];
-  writeFileSync(resolve(themeRoot, 'tsconfig.json'), JSON.stringify(data, null, 2) + '\n');
+  writeJSON(resolve(themeRoot, 'tsconfig.json'), data);
 }
 
 /** Keep private implementations in their themes; share identical sources used by multiple themes. */

@@ -46,15 +46,18 @@
         "post",
         "album",
         "welcome-site",
-        "friend.json"
+        "friend.json",
+        "avatar",
+        "resume"
       ],
       "tools": [
-        "sync-music-index.mjs",
         "sync-album-metadata.mjs",
         "prepare-public-images.mjs",
         "create-content.ts"
       ],
-      "componentMap": {}
+      "componentMap": {
+        "FriendCards.astro": "FriendCards.astro"
+      }
     },
     "Aitai": {
       "path": "Blog/Aitai",
@@ -65,18 +68,15 @@
         "album",
         "project",
         "welcome-site",
-        "friend.json"
+        "friend.json",
+        "avatar",
+        "resume"
       ],
       "componentMap": {
+        "FriendCards.astro": "FriendCards.astro",
         "MarkdownArticle.astro": "MarkdownArticle.astro",
         "FriendLinks.astro": "FriendLinks.astro"
       }
-    },
-    "zsplayer": {
-      "path": "vendor/zsplayer-0.1.0.tgz",
-      "type": "package",
-      "format": "tgz",
-      "name": "zsplayer"
     },
     "funiki": {
       "path": "Blog/funiki",
@@ -86,10 +86,13 @@
         "album",
         "post",
         "project",
-        "friend.json"
+        "friend.json",
+        "avatar",
+        "resume"
       ],
-      "astroConfig": "astro.theme.config.imported.mjs",
+      "astroConfig": "astro.theme.config.mjs",
       "componentMap": {
+        "FriendCards.astro": "FriendCards.astro",
         "MarkdownArticle.astro": "MarkdownArticle.astro",
         "FriendLinks.astro": "FriendLinks.astro"
       }

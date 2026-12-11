@@ -1,6 +1,6 @@
 import { listen, onPageCleanup, pageObserver } from './page';
 import { getMotion } from './motion';
-import siteConfig from '../../siteconfig';
+import siteConfig from '../../SiteConfig';
 
 /**
  * Keyboard typewriter for the motto list.

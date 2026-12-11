@@ -1,3 +1,5 @@
+import { contentAssetUrl } from '@tools/content/assets.ts';
+
 /**
  * Prefix a public/ asset path with Astro's configured base.
  *
@@ -10,6 +12,8 @@ const prefix = base.endsWith('/') ? base : `${base}/`;
 
 export function assetUrl(path: string): string {
   if (!path) return path;
+  const shared = contentAssetUrl(path);
+  if (shared) return shared;
   if (/^(?:[a-z][a-z0-9+.-]*:)?\/\//i.test(path) || path.startsWith('data:') || path.startsWith('#')) {
     return path;
   }

@@ -8,9 +8,9 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "predev": "node ../../scripts/sync-music-index.mjs --theme Zes4U && node ../../scripts/sync-album-metadata.mjs --theme Zes4U && node ../../scripts/prepare-public-images.mjs --theme Zes4U",
+    "predev": "node ../../scripts/sync-album-metadata.mjs --theme Zes4U && node ../../scripts/prepare-public-images.mjs --theme Zes4U",
     "build": "astro check && astro build",
-    "prebuild": "node ../../scripts/sync-music-index.mjs --theme Zes4U && node ../../scripts/sync-album-metadata.mjs --theme Zes4U && node ../../scripts/prepare-public-images.mjs --theme Zes4U",
+    "prebuild": "node ../../scripts/sync-album-metadata.mjs --theme Zes4U && node ../../scripts/prepare-public-images.mjs --theme Zes4U",
     "images:prepare": "node ../../scripts/prepare-public-images.mjs --theme Zes4U",
     "preview": "astro preview",
     "astro": "astro",
@@ -18,8 +18,7 @@
     "newpost": "node ../../scripts/create-content.ts newpost --theme Zes4U",
     "newport": "node ../../scripts/create-content.ts newport --theme Zes4U",
     "gallery:sync": "node ../../scripts/sync-album-metadata.mjs --theme Zes4U",
-    "format": "prettier --write .",
-    "music:sync": "node ../../scripts/sync-music-index.mjs --theme Zes4U"
+    "format": "prettier --write ."
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.19",
@@ -46,8 +45,7 @@
     "remark-rehype": "^11.1.2",
     "sharp": "^0.35.3",
     "unified": "^11.0.5",
-    "unist-util-visit": "^5.0.0",
-    "zsplayer": "file:../../vendor/zsplayer-0.1.0.tgz"
+    "unist-util-visit": "^5.0.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.10",

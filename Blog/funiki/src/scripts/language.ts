@@ -1,5 +1,5 @@
 import { navigate } from 'astro:transitions/client';
-import siteConfig from '../../siteconfig';
+import siteConfig from '../../SiteConfig';
 import { documentLang } from '../i18n';
 import { localizePath } from '../utils/paths';
 import { parseReaderHash, readerHash } from '../utils/reader-links';

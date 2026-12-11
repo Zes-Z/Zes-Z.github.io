@@ -1,4 +1,5 @@
 import { LANGUAGES, type Language } from '../types';
+import { contentAssetUrl } from '@tools/content/assets.ts';
 
 /**
  * 站点部署子路径(base,如 GitHub Pages 项目页的 `/repo/`)。
@@ -10,6 +11,8 @@ function basePath(): string {
 
 /** 给站内绝对路径加上部署 base 前缀。 */
 export function withBase(path: string): string {
+  const shared = contentAssetUrl(path);
+  if (shared) return shared;
   if (/^(https?:|mailto:|#|data:)/.test(path)) return path;
   return `${basePath()}${path.startsWith('/') ? path : `/${path}`}`;
 }
@@ -38,6 +41,7 @@ export function publicPreviewHref(
   width: 160 | 960 | 1600,
 ): string | undefined {
   const value = path?.trim();
+  if (value && contentAssetUrl(value)) return undefined;
   if (!value || !/^\/(wallpaper|avatar)\/[^?#]+\.(?:jpe?g|png|webp|avif)$/i.test(value)) {
     return undefined;
   }

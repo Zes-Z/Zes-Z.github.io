@@ -1,4 +1,4 @@
-import siteConfig from '../../siteconfig';
+import siteConfig from '../../SiteConfig';
 import { onPageCleanup } from './page';
 
 export function initClock() {

@@ -1,6 +1,6 @@
 import { listen } from './page';
 import { getMotion } from './motion';
-import siteConfig from '../../siteconfig';
+import siteConfig from '../../SiteConfig';
 
 export function initCursor() {
   if (!siteConfig.motion.customCursor) return;

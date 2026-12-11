@@ -5,6 +5,7 @@ year: "2026"
 role: "デザイン・開発"
 summary: "収支・口座・カテゴリ別予算をまとめて管理する、ローカル優先の家計簿アプリ。"
 tags: ["Qt 6", "QML", "C++", "SQLite"]
+cover: "./cover.png"
 palette: ["#22352e", "#7caa92", "#e4eee5"]
 draft: false
 link: "https://github.com/Zes-Z/QtCreator/tree/main/DayBook"

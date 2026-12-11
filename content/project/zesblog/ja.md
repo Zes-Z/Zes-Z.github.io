@@ -5,6 +5,7 @@ year: "2026"
 role: "デザイン・開発"
 summary: "複数の Astro テーマで、コンテンツ・コンポーネント・依存関係・デプロイを共有。"
 tags: ["Astro", "TypeScript", "pnpm"]
+cover: "./cover.png"
 palette: ["#182b35", "#517c80", "#dcebe7"]
 draft: false
 link: "https://github.com/Zes-Z/Zes-Z.github.io"

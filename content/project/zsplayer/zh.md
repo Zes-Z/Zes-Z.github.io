@@ -5,6 +5,7 @@ year: "2026"
 role: "设计与开发"
 summary: "基于原生 Web Component 的轻量音乐播放器，无框架与运行时依赖。"
 tags: ["Web Components", "JavaScript", "Audio"]
+cover: "./cover.png"
 palette: ["#271e34", "#86609c", "#eadced"]
 draft: false
 link: "https://github.com/Zes-Z/zsplayer"

@@ -7,10 +7,12 @@ Downloads every photographic asset from the Unsplash CDN, applies one shared
 and derives the short H.264 loops (project hovers + live photos), the avatar,
 the one-page CV and the Open Graph card.
 
-Only writes into public/ and src/content/ (plus scripts/asset-credits.md).
+Theme assets stay in public/ and src/content/ (plus scripts/asset-credits.md).
+The shared avatar and CV are only regenerated explicitly with --only avatar/resume.
 
     python3 scripts/generate-assets.py            # build everything
     python3 scripts/generate-assets.py --only avatar
+    python3 scripts/generate-assets.py --only resume
     python3 scripts/generate-assets.py --force    # re-download sources
 
 Requires: Pillow, numpy, PyMuPDF (fitz), ffmpeg (imageio_ffmpeg binary).
@@ -30,6 +32,10 @@ import numpy as np
 from PIL import Image, ImageEnhance, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
+WORKSPACE = ROOT.parent.parent
+CONFIG = WORKSPACE / "blog.config.json"
+CONTENT = (WORKSPACE / json.loads(CONFIG.read_text())["shared"]["content"]
+           if CONFIG.is_file() else ROOT / "src/content")
 CACHE = Path(os.environ.get("FUNIKI_ASSET_CACHE", "/tmp/funiki-asset-cache"))
 PROXY = os.environ.get("FUNIKI_PROXY", "http://127.0.0.1:7897")
 FFMPEG = os.environ.get(
@@ -199,7 +205,7 @@ def make_avatar(dest):
 
 # image jobs: (slot, out, w, h, fx, fy, max_kb)
 IMAGE_JOBS = [
-    # note: public/avatar.jpg is graded by the design lead (warm monochrome) —
+    # note: content/avatar/avatar.jpg is shared (warm monochrome) —
     # only regenerated with --only avatar, see make_avatar() below.
 
     # --- projects  cover 4:5 / gallery 14:9 / gallery 3:4 ---
@@ -338,7 +344,7 @@ def make_resume(dest):
     txt(52, 66, "CURRICULUM VITAE / RESUME 2026", 7.2, ink3, helv)
     page.insert_text((52, 118), "Funiki", fontsize=54, fontname=helv, color=ink)
     page.insert_text((52, 156), "浮尼奇", fontsize=23, fontname=song, color=ink)
-    txt(52, 186, "独立设计师 & 前端开发者  ·  杭州，中国", 12.5, ink2)
+    txt(52, 186, "独立设计师 · 杭州，中国", 12.5, ink2)
     txt(52, 206, "zzs234@yeah.net    ·    funiki.design    ·    github.com/funiki", 8.6, ink3, helv)
     page.draw_line(fitz.Point(52, 224), fitz.Point(543, 224), color=rule, width=0.8)
     txt(52, 248, "做品牌、做产品，也做自己觉得有趣的小东西。相信好的设计是克制的，好的代码也是。", 8.8, ink2)
@@ -428,7 +434,7 @@ def make_resume(dest):
     txt(433, 822, "2026", 7.0, ink3, helv)
 
     doc.set_metadata({"title": "Funiki — 简历 2026", "author": "Funiki",
-                      "subject": "独立设计师 & 前端开发者"})
+                      "subject": "独立设计师"})
     doc.subset_fonts()
     dest.parent.mkdir(parents=True, exist_ok=True)
     doc.save(str(dest), garbage=4, deflate=True)
@@ -451,7 +457,7 @@ def make_og(dest):
     f_big = ImageFont.truetype(HELV, 64, index=0)
     f_small = ImageFont.truetype(SONGTI, 22, index=0)
     d.text((64, 416), "Funiki", font=f_big, fill=(22, 21, 20))
-    d.text((66, 502), "浮尼记 · 独立设计师 & 前端开发者 · 杭州", font=f_small, fill=(78, 75, 70))
+    d.text((66, 502), "浮尼记 · 独立设计师 · 杭州", font=f_small, fill=(78, 75, 70))
     d.line([(64, 560), (1136, 560)], fill=(200, 196, 188), width=1)
     d.text((64, 578), "BRAND / PRODUCT / WEB / MOTION / PHOTOGRAPHY", font=ImageFont.truetype(HELV, 12, index=0), fill=(120, 116, 110))
     return save_jpeg(canvas, dest, 380)
@@ -496,9 +502,9 @@ def main():
         return only == "all" or only == kind
 
     if only == "avatar":
-        size = make_avatar(ROOT / "public/avatar.jpg")
+        size = make_avatar(CONTENT / "avatar/avatar.jpg")
         total += size
-        print("  img  %-72s 900x1100  %4d KB" % ("public/avatar.jpg", size))
+        print("  img  %-72s 900x1100  %4d KB" % (str(CONTENT / "avatar/avatar.jpg"), size))
 
     if want("projects") or want("life") or want("thoughts"):
         for slot, rel, w, h, fx, fy, kb in IMAGE_JOBS:
@@ -508,8 +514,6 @@ def main():
                 if "album/photos" in rel and only != "life":
                     continue
                 if "post/" in rel and only != "thoughts":
-                    continue
-                if rel.startswith("public/avatar") and only != "avatar":
                     continue
             im = grade(fetch(slot, force=args.force))
             out = crop_to(im, w, h, fx, fy)
@@ -531,7 +535,7 @@ def main():
             print("  vid  %-72s %dx%d  %4d KB" % (rel, w, h, size))
 
     if only == "credits":
-        used.append(("头像", "public/avatar.jpg", "portrait_sea"))
+        used.append(("头像", "content/avatar/avatar.jpg", "portrait_sea"))
         for slot, rel, w, h, fx, fy, kb in IMAGE_JOBS:
             role = ("项目封面" if rel.endswith("cover.jpg") and "internship" in rel
                     else "项目图" if "internship" in rel
@@ -545,10 +549,10 @@ def main():
         print("  credits -> scripts/asset-credits.md (%d rows)" % len(used))
         return
 
-    if want("resume"):
-        kb = make_resume(ROOT / "public/郑在时 cv.pdf")
+    if only == "resume":
+        kb = make_resume(CONTENT / "resume/郑在时 cv.pdf")
         total += kb
-        print("  pdf  %-72s        %4d KB" % ("public/郑在时 cv.pdf", kb))
+        print("  pdf  %-72s        %4d KB" % (str(CONTENT / "resume/郑在时 cv.pdf"), kb))
 
     if want("og"):
         kb = make_og(ROOT / "public/og.jpg")
