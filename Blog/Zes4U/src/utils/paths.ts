@@ -96,7 +96,8 @@ export function localizePath(
   const suffix = suffixAt < 0 ? '' : withoutBase.slice(suffixAt);
   const segments = pathOnly.split('/').filter(Boolean);
 
-  if (LANGUAGES.some((lang) => lang === segments[0])) segments.shift();
+  const currentLang = segments[0]?.replace(/\.html$/, '');
+  if (LANGUAGES.some((lang) => lang === currentLang)) segments.shift();
 
   const localizedPath = `/${targetLang}${segments.length ? `/${segments.join('/')}` : ''}`;
 

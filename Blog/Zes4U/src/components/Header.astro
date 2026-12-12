@@ -319,6 +319,8 @@ const avatarHint = {
     --nav-avatar-size: 40px;
     --nav-inset: 8px;
     --nav-motion: 260ms cubic-bezier(0.25, 0.1, 0.25, 1);
+    --nav-label-track: 1fr;
+    --nav-label-opacity: 1;
     position: fixed;
     top: 8px;
     left: 50%;
@@ -346,13 +348,15 @@ const avatarHint = {
   }
 
   .site-header[data-ready='false'],
-  .site-header[data-ready='false'] * {
+  .site-header[data-ready='false'] :global(*) {
     transition: none !important;
   }
 
   /* 滚动后:毛玻璃胶囊(带底色/边框/阴影),并缩小为图标为主 */
   .site-header.not-top {
     --nav-inset: 5px;
+    --nav-label-track: 0fr;
+    --nav-label-opacity: 0;
     background: color-mix(in srgb, var(--bg) 72%, transparent);
     border-color: var(--border);
     box-shadow:
@@ -434,17 +438,24 @@ const avatarHint = {
   }
   .nav-label {
     display: grid;
-    grid-template-columns: 1fr;
-    opacity: 1;
+    grid-template-columns: var(--nav-label-track);
+    opacity: var(--nav-label-opacity);
     white-space: nowrap;
     transition: grid-template-columns var(--nav-motion), opacity var(--nav-motion);
   }
   .nav-label__clip { min-width: 0; overflow: hidden; }
   .nav-label__text { display: block; padding-inline-start: 5px; }
   /* 直接按文字实际宽度展开，避免 max-width 上限造成先停顿后跳动。 */
-  .site-header.not-top .nav-label { grid-template-columns: 0fr; opacity: 0; }
-  .site-header.not-top:hover .nav-label,
-  .site-header.not-top:has(.site-nav :focus-visible) .nav-label { grid-template-columns: 1fr; opacity: 1; }
+  .site-header.not-top:has(:global(:focus-visible)) {
+    --nav-label-track: 1fr;
+    --nav-label-opacity: 1;
+  }
+  @media (hover: hover) {
+    .site-header.not-top:hover {
+      --nav-label-track: 1fr;
+      --nav-label-opacity: 1;
+    }
+  }
   .nav-link.is-active {
     color: var(--sky);
     background: color-mix(in srgb, var(--sky) 15%, transparent);

@@ -36,7 +36,7 @@ if (postPath) {
     <span class="nav-icon">
       <img src={iconSrc('globe')} alt="" decoding="async" />
     </span>
-    <span class="lang-current">{lang.toUpperCase()}</span>
+    <span class="lang-current"><span class="lang-current__clip"><span class="lang-current__text">{lang.toUpperCase()}</span></span></span>
   </a>
 </language-picker>
 
@@ -59,12 +59,13 @@ if (postPath) {
 <style>
   language-picker {
     display: inline-flex;
+    flex: none;
   }
 
   .lang-btn {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 0;
     width: auto;
     height: 38px;
     padding: 0 12px;
@@ -84,8 +85,17 @@ if (postPath) {
   }
 
   .lang-current {
+    display: grid;
+    flex: none;
+    grid-template-columns: var(--nav-label-track, 1fr);
+    opacity: var(--nav-label-opacity, 1);
     font-size: 0.78rem;
     font-weight: 700;
     letter-spacing: 0.04em;
+    white-space: nowrap;
+    transition: grid-template-columns var(--nav-motion), opacity var(--nav-motion);
   }
+
+  .lang-current__clip { min-width: 0; overflow: hidden; }
+  .lang-current__text { display: block; padding-inline-start: 5px; }
 </style>
