@@ -15,21 +15,20 @@ import { zestLoader } from './loaders/zest';
  * Album media lives outside the collection in src/content/album and is read
  * by utils/album.ts, matching Zes4U's gallery pipeline.
  */
-const palette = z.array(z.string()).length(3);
-
 export const collections = {
   project: defineCollection({
     loader: astroProjectLoader(glob, { base: contentDirectory("project") }),
     schema: z.object({
       title: z.string(),
       index: z.string(),
-      year: z.string(),
-      role: z.string(),
+      date: z.string(),
+      category: z.string(),
       summary: z.string(),
       cover: z.string().optional(),
       tags: z.array(z.string()).default([]),
-      palette,
       draft: z.boolean().default(false),
+      link: z.string().optional(),
+      linkLabel: z.string().optional(),
     }),
   }),
 

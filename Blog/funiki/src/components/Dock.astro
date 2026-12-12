@@ -25,17 +25,18 @@ const isExternal = (social: (typeof socials)[number]) => social.icon !== 'mailco
     class="dock__button"
     type="button"
     data-dock-button
-    aria-label={t('openLinks', lang)}
+    aria-label={`${t('avatarHint', lang)} · ${t('avatarActions', lang)}`}
     aria-expanded="false"
     aria-controls="dock-menu"
     aria-haspopup="true"
-    aria-keyshortcuts="Alt+L"
+    aria-keyshortcuts="Enter Space ArrowDown Alt+L"
     aria-describedby="avatar-hint"
-    title={t('avatarHint', lang)}
   >
-    <img src={assetUrl(identity.avatar)} alt={identity.avatarAlt} width="720" height="720" decoding="async" draggable="false" />
-    <span class="dock__ring" aria-hidden="true"></span>
-    <span class="dock__dot" aria-hidden="true"></span>
+    <span class="dock__portrait">
+      <img src={assetUrl(identity.avatar)} alt={identity.avatarAlt} width="720" height="720" decoding="async" draggable="false" />
+      <span class="dock__ring" aria-hidden="true"></span>
+      <span class="dock__dot" aria-hidden="true"></span>
+    </span>
   </button>
   <span class="dock__hint" id="avatar-hint" role="tooltip">
     <span>{t('avatarHint', lang)}</span>
@@ -52,7 +53,6 @@ const isExternal = (social: (typeof socials)[number]) => social.icon !== 'mailco
             target={isExternal(social) ? '_blank' : undefined}
             rel={isExternal(social) ? 'noopener noreferrer' : undefined}
             aria-label={social.label}
-            title={social.label}
             data-label={social.label}
             data-dock-item
           >
@@ -60,19 +60,6 @@ const isExternal = (social: (typeof socials)[number]) => social.icon !== 'mailco
           </a>
         </li>
       ))}
-      <li>
-        <a
-          class="dock__item"
-          href={assetUrl(identity.resume)}
-          download
-          aria-label={identity.resumeLabel}
-          title={identity.resumeLabel}
-          data-label={`CV · ${identity.resumeLabel}`}
-          data-dock-item
-        >
-          <Icon name="cv" size={17} />
-        </a>
-      </li>
     </ul>
   </div>
 </div>
@@ -125,12 +112,36 @@ const isExternal = (social: (typeof socials)[number]) => social.icon !== 'mailco
     touch-action: manipulation;
   }
 
+  .dock__portrait {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    animation: dock-float 5s ease-in-out infinite paused;
+  }
+
+  .dock[aria-hidden='false'] .dock__portrait { animation-play-state: running; }
+  .dock__button:is(:focus-visible, :active, [data-pressing]) .dock__portrait,
+  .dock.is-open .dock__portrait,
+  .dock.is-inviting .dock__portrait { animation-play-state: paused; }
+
+  @media (hover: hover) {
+    .dock__button:hover .dock__portrait { animation-play-state: paused; }
+  }
+
+  @keyframes dock-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-2px); }
+  }
+
   .dock__hint { position: absolute; top: var(--dock-y, 24px); left: calc(var(--dock-x, 26px) + var(--dock-size, 56px) + 16px); display: grid; gap: 4px; max-width: calc(100vw - var(--dock-x, 26px) - var(--dock-size, 56px) - 32px); padding: 10px 13px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper-raise); color: var(--ink-2); font: 11px/1.5 var(--font-mono); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .2s, visibility .2s; }
   .dock__hint span:first-child { color: var(--ink); }
-  .dock__button:hover + .dock__hint, .dock__button:focus-visible + .dock__hint { opacity: 1; visibility: visible; }
+  .dock__button:hover + .dock__hint, .dock__button:focus-visible + .dock__hint, .dock.is-inviting .dock__hint { opacity: 1; visibility: visible; }
   .dock.is-open .dock__hint { opacity: 0; visibility: hidden; }
 
   .dock__button img {
+    display: block;
     width: 100%;
     height: 100%;
     border-radius: 50%;
@@ -159,6 +170,31 @@ const isExternal = (social: (typeof socials)[number]) => social.icon !== 'mailco
   .dock.is-open .dock__ring {
     opacity: 1;
     transform: scale(1);
+  }
+
+  .dock.is-inviting .dock__ring {
+    border-color: var(--accent);
+    animation: dock-invite-ring 1.7s ease-out 2;
+  }
+
+  .dock.is-inviting .dock__button img {
+    animation: dock-invite-avatar 1.7s ease-in-out 2;
+  }
+
+  @keyframes dock-invite-ring {
+    from { opacity: .65; transform: scale(.92); }
+    to { opacity: 0; transform: scale(1.4); }
+  }
+
+  @keyframes dock-invite-avatar {
+    0%, 100% { transform: scale(1); }
+    45% { transform: scale(1.035); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dock__portrait,
+    .dock.is-inviting .dock__ring,
+    .dock.is-inviting .dock__button img { animation: none; }
   }
 
   .dock__dot {

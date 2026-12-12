@@ -1,6 +1,6 @@
-import { contentDirectory } from '../scripts/_workspace/content/content-location.mjs';
+import { contentDirectory } from '@tools/content/content-location.mjs';
 import { astroPostLoader } from '../scripts/_workspace/content/load-content.ts';
-import { astroProjectLoader } from '../scripts/_workspace/content/load-content.ts';
+import { astroProjectLoader } from '@tools/content/load-content.ts';
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
@@ -9,7 +9,7 @@ const project = defineCollection({
   loader: astroProjectLoader(glob, { base: contentDirectory('project') }),
   schema: ({ image }) => z.object({
     title: z.string(), subtitle: z.string().optional(), index: z.coerce.string().optional(),
-    year: z.coerce.string().default(''), role: z.string().default(''),
+    date: z.coerce.string().default(''), category: z.string().default(''),
     summary: z.string().default(''), cover: z.preprocess(value => typeof value === 'string' && value.trim() ? value.trim() : undefined, image().optional()),
     coverAlt: z.string().optional(), video: z.string().optional(),
     tags: z.array(z.string()).default([]), order: z.number().default(0),

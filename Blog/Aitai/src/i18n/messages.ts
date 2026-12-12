@@ -48,8 +48,8 @@ export const messages = {
   'lang.switch': { zh: '语言', en: 'Language', ja: '言語' },
   'orb.label': { zh: '单击切换主题', en: 'Click to change theme', ja: 'クリックでテーマを切り替え' },
   'orb.hint': { zh: '切换主题', en: 'Change theme', ja: 'テーマ切替' },
-  'avatar.label': { zh: '单击展开个人链接，长按切换语言；Alt+L 切换语言', en: 'Click for personal links. Hold or press Alt+L to change language.', ja: 'クリックでリンク、長押し・Alt+Lで言語を切り替え' },
-  'avatar.hint': { zh: '单击：个人链接 · 长按：切换语言', en: 'Click: links · Hold: language', ja: 'クリック：リンク · 長押し：言語切替' },
+  'avatar.label': { zh: '单击切换语言，长按展开个人链接，右键返回首页；Alt+L 切换语言', en: 'Click to change language. Hold for personal links. Right-click to return home. Alt+L changes language.', ja: 'クリックで言語切替、長押しでリンク、右クリックでホームへ。Alt+Lでも言語切替' },
+  'avatar.hint': { zh: '单击：切换语言 · 长按：个人链接 · 右键：返回首页', en: 'Click: language · Hold: links · Right-click: home', ja: 'クリック：言語 · 長押し：リンク · 右クリック：ホーム' },
   'avatar.links': { zh: '个人链接', en: 'Personal links', ja: '個人リンク' },
   'avatar.pending': { zh: '待配置', en: 'Not configured', ja: '未設定' },
 

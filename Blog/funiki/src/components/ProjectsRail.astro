@@ -42,7 +42,7 @@ const prepared = await Promise.all(
 const slugOf = (entry: (typeof projects)[number]) => entry.id.replace(/\/index$/, '');
 
 const years = projects
-  .map((entry) => Number.parseInt(entry.data.year, 10))
+  .map((entry) => Number.parseInt(entry.data.date, 10))
   .filter((year) => Number.isFinite(year))
   .sort((a, b) => a - b);
 const yearRange = years.length ? `${years[0]} — ${years[years.length - 1]}` : '';
@@ -109,8 +109,8 @@ const yearRange = years.length ? `${years[0]} — ${years[years.length - 1]}` : 
                   <span class="work-card__foot">
                     <span class="work-card__title">{data.title}</span>
                     <span class="work-card__meta">
-                      <span>{data.role}</span>
-                      <span class="work-card__year">{data.year}</span>
+                      <span>{data.category}</span>
+                      <span class="work-card__date">{data.date}</span>
                     </span>
                   </span>
                 </button>
@@ -141,7 +141,7 @@ const yearRange = years.length ? `${years[0]} — ${years[years.length - 1]}` : 
     return (
       <template data-sheet-template={`project:${slug}`} data-sheet-kicker={t('caseStudy', lang)}>
         <MarkdownArticle lang={lang} title={data.title} subtitle={data.subtitle} description={data.summary}
-          dateText={data.year} category={data.role} tags={data.tags} html={html} />
+          dateText={data.date} category={data.category} tags={data.tags} html={html} />
       </template>
     );
   })}
@@ -320,7 +320,7 @@ const yearRange = years.length ? `${years[0]} — ${years[years.length - 1]}` : 
     white-space: nowrap;
   }
 
-  .work-card__year {
+  .work-card__date {
     color: var(--ink-4);
   }
 

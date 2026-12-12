@@ -7347,6 +7347,13 @@
       "target": "Blog/funiki/src/components/ThoughtsWall.astro",
       "bytes": 13645,
       "sha256": "7fb82e142d75b7344e16ba511b5423d73926e96e27d07301024b250a8b84097e"
+    },
+    {
+      "action": "component-local",
+      "project": "Zes4U",
+      "target": "Blog/Zes4U/src/components/Header.astro",
+      "bytes": 20055,
+      "sha256": "ccf0af7ef7b7f102eca6d58d6394b2e18bb74f546bfeebde2d19c1b5d9db941a"
     }
   ]
 }

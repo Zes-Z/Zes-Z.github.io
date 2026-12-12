@@ -1,15 +1,14 @@
 ---
 title: "ZsPlayer"
-index: "02"
-year: "2026"
-role: "Design & development"
+date: "2026"
 summary: "A lightweight native Web Component music player with no framework or runtime dependencies."
+category: "Design & development"
 tags: ["Web Components", "JavaScript", "Audio"]
 cover: "./cover.png"
-palette: ["#271e34", "#86609c", "#eadced"]
 draft: false
 link: "https://github.com/Zes-Z/zsplayer"
 linkLabel: "GitHub"
+index: "02"
 ---
 
 Embed playlists, synchronized lyrics, playback modes and multilingual controls in different websites. A companion CLI indexes local audio, covers and lyrics.

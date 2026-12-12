@@ -91,14 +91,14 @@ content/                            独立项目中对应 src/content/
       portfolio.md                  作品集标题、简介及封面
       mediameta.json                该作品集的照片元信息
       photo.jpg
-  friend.json                       以朋友标识为键的三语友链数据
+  friend.json                       title 三语标题、items 朋友对象
 ```
 
 每个页面仅列出对应语言且未标记 `draft` 的文章和项目。缺少某种译文时，不会把其他语言的正文混入列表；列表为空时显示当前语言的提示。旧的 `index.md` 或与项目目录同名的 Markdown 按中文处理。
 
-文章可使用 `title`、`date` / `pubDate`、`image` / `postImage`、`description`、`tag`。项目支持 `title`、`index` / `order`、`year`、`role`、`summary`、`cover`、`tags`、`video`。相对图片路径照常书写；章节链接可写成 `./chapter/{lang}.md`、`../index.md`，也支持标题锚点。按 Zes4U 的内容 ID 解析任意层级路径，显式指定其他语言时进入对应语言页面。每个 Markdown 文件单独渲染标题、目录和正文，子文章不拼入父文章，也不出现在首页列表。
+文章可使用 `title`、`date` / `pubDate`、`image` / `postImage`、`description`、`tag`。项目使用 `title`、`date`、`summary`、`category`、`tags`、`cover`、`draft`、`link`、`linkLabel`、`index`；兼容旧 `year`、`role`、`order`，也支持 `video`。相对图片路径照常书写；章节链接可写成 `./chapter/{lang}.md`、`../index.md`，也支持标题锚点。按 Zes4U 的内容 ID 解析任意层级路径，显式指定其他语言时进入对应语言页面。每个 Markdown 文件单独渲染标题、目录和正文，子文章不拼入父文章，也不出现在首页列表。
 
-相册字段与公共数据约定一致：`title` 的数组顺序为 `[en, zh, ja]`，`text` 为 `[zh, en, ja]`，也可使用语言对象。友链使用公共 `friend.json` 的对象键作为标识与默认显示名（连字符转为空格），昵称可选填 `name`；`description`、`about`、`story` 按 `zh/en/ja` 填写，兼容旧数组、`desc` 与 `cn/eng/ja`。卡片保持 2:1，左侧头像、关于与故事切换右侧内容；公共头像位于 `content/avatar/`，未填故事显示当前语言的空状态。正文内容由作者提供译文，界面翻译不会改写原文。
+相册字段与公共数据约定一致：`title` 的数组顺序为 `[en, zh, ja]`，`text` 为 `[zh, en, ja]`，也可使用语言对象。公共 `friend.json` 使用 `{ "title": ["朋友，常联系", "Friend forever", "友達、一期一会"], "items": { "cyou-daii": { … } } }` 结构，`title` 按 `[zh, en, ja]` 显示副标题，`items` 的键作为朋友标识与默认显示名（连字符转为空格），昵称可选填 `name`；`description`、`about`、`story` 按 `zh/en/ja` 填写，兼容旧分组标题键、平铺对象、数组、`desc` 与 `cn/eng/ja`。卡片保持 2:1，左侧头像、关于与故事切换右侧内容；公共头像位于 `content/avatar/`，未填故事显示当前语言的空状态。正文内容由作者提供译文，界面翻译不会改写原文。
 
 ## 交互
 
@@ -106,6 +106,6 @@ content/                            独立项目中对应 src/content/
 
 文章目录由 `src/scripts/reader-toc.ts` 在阅读器打开时根据 h2–h4 生成，桌面显示在正文左侧，独立滚动并高亮当前位置；点击目录只滚动阅读器。目录仅包含当前文章的 h2–h4，沿用 Markdown 渲染器生成的标题 ID，数学标题保留公式。与 Zes4U 一致，1024px 及以下收起左栏；没有对应标题时不显示空目录。
 
-头像单击打开个人链接，长按 560ms 轮换语言（键盘 Alt+L）；悬停或键盘聚焦显示操作说明。切换语言使用 Astro ClientRouter，保留页面位置、查询参数和章节锚点，不重新播放开场动画。每次页面切换会清理事件、定时器、图片流动画与滚动实例。随想列表超过拖动阈值后拦截本次点击，普通单击与键盘阅读正常。
+头像单击轮换语言（键盘 Alt+L），长按 560ms 打开个人链接（键盘 ArrowDown）；悬停或键盘聚焦显示操作说明。头像首次到达左上角时轻轻呼吸两次，并短暂显示三语切换提示，同一标签页内不重复提示；开启减少动态效果时只显示提示。头像菜单使用与 Zes4U 共用的缩放、淡入和逐项浮现动画。切换语言使用 Astro ClientRouter，保留页面位置、查询参数和章节锚点，不重新播放开场动画。每次页面切换会清理事件、定时器、图片流动画与滚动实例。随想列表超过拖动阈值后拦截本次点击，普通单击与键盘阅读正常。
 
 随想区使用原生 WebGL 绘制横向循环图片带，左右边缘拆解成方块，移回中央后重新拼合；鼠标、触摸拖动与横向触控板滚动均可浏览，点击打开原文章阅读器。`SiteConfig.thoughts` 配置自动速度、方块尺寸、边缘范围和桌面/移动端高度。不可见、后台或阅读器打开时停止绘制；减少动态效果时使用原生横向列表，不支持 WebGL 时保留图片列表。

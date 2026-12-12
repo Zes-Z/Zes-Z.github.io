@@ -1,7 +1,7 @@
 /** Shared metadata policy. Theme schemas validate this data and adapt its presentation. */
 export const CONTENT_DEFAULTS = Object.freeze({
   category: '随笔', draft: false, pined: 0,
-  projectIndex: '99', projectPalette: ['#0b1026', '#243a8f', '#8fb3ff'] as readonly string[],
+  projectIndex: '99',
 });
 
 export function contentField(data: Record<string, unknown>, canonical: string, legacy?: string): unknown {
@@ -24,7 +24,6 @@ export function normalizeProjectData(data: Record<string, unknown>) {
     summary: String(contentField(data, 'summary', 'description') ?? ''),
     tags: contentTags(contentField(data, 'tags', 'tag')),
     cover: contentImage(data.cover), draft: data.draft ?? CONTENT_DEFAULTS.draft,
-    palette: Array.isArray(data.palette) && data.palette.length === 3 ? data.palette : [...CONTENT_DEFAULTS.projectPalette],
   };
 }
 

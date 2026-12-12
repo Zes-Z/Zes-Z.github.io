@@ -79,7 +79,8 @@ const resolveImage = async (baseSlug: string, url: string) => {
 };
 
 const svgData = (svg: string) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-const projectCover = (title: string, palette: string[]) => {
+const emptyProjectCover = svgData('<svg xmlns="http://www.w3.org/2000/svg" width="720" height="480"><rect width="720" height="480" fill="#e6e6e6"/></svg>');
+const postCover = (title: string, palette: string[]) => {
   const safe = title.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]!));
   return svgData(`<svg xmlns="http://www.w3.org/2000/svg" width="720" height="480" viewBox="0 0 720 480"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${palette[0]}"/><stop offset=".55" stop-color="${palette[1]}"/><stop offset="1" stop-color="${palette[2]}"/></linearGradient></defs><rect width="720" height="480" fill="url(#g)"/><circle cx="560" cy="120" r="160" fill="${palette[2]}" fill-opacity=".22"/><text x="52" y="380" fill="#fff" fill-opacity=".9" font-family="Georgia,serif" font-size="54">${safe}</text></svg>`);
 };
@@ -99,7 +100,7 @@ const langProjects = await Promise.all(
         ? (image.format === 'svg' ? image.src : (await getImage({ src: image, width: 900, format: 'avif', quality: 90 })).src)
         : entry.data.cover && /^(https?:|\/)/.test(entry.data.cover)
           ? (/^https?:/.test(entry.data.cover) ? entry.data.cover : withBase(entry.data.cover))
-          : projectCover(entry.data.title, entry.data.palette);
+          : emptyProjectCover;
       const coverFile = Object.keys(projectImageModules).find((path) => projectImageModules[path] === image);
       const accent = await coverAccent(coverFile ?? cover);
       const { html } = await renderMarkdown(entry.body ?? '', {
@@ -114,11 +115,10 @@ const langProjects = await Promise.all(
         slug,
         sheetKey: 'project:' + slug,
         title: entry.data.title,
-        category: entry.data.role,
-        year: entry.data.year,
+        category: entry.data.category,
+        date: entry.data.date,
         summary: entry.data.summary,
         tags: entry.data.tags,
-        palette: entry.data.palette,
         cover,
         accent,
         html,
@@ -167,7 +167,7 @@ const preparedPosts = await Promise.all(
         }
       }
       const palette = paletteFor(entry.data.category + slug);
-      const cover = thumb ?? projectCover(entry.data.title, palette);
+      const cover = thumb ?? postCover(entry.data.title, palette);
       const coverFile = Object.keys(postImageModules).find((path) => postImageModules[path] === image);
       const accent = await coverAccent(coverFile ?? cover);
 
@@ -262,7 +262,7 @@ const grids = [
     empty: t('content.projects.empty', lang),
     items: langProjects.map((project) => ({
       id: project.slug, title: project.title, image: project.cover, sheetKey: project.sheetKey,
-      subtitle: [project.category, project.year].filter(Boolean).join(' · '), accent: project.accent,
+      subtitle: [project.category, project.date].filter(Boolean).join(' · '), accent: project.accent,
     })),
   },
   {
@@ -368,7 +368,7 @@ const grids = [
 {langProjects.map((project) => (
   <template data-content-sheet={project.sheetKey}>
     <MarkdownArticle lang={lang} title={project.title} description={project.summary}
-      dateText={project.year} category={project.category} tags={project.tags} html={project.html} />
+      dateText={project.date} category={project.category} tags={project.tags} html={project.html} />
   </template>
 ))}
 

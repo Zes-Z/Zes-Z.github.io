@@ -1,78 +1,85 @@
 {
-  "cyou-daii": {
-    "avatar": "/avatar/cyou daii.jpg",
-    "link": "https://davis-blog.vercel.app/",
-    "description": {
-      "zh": "感谢他的协作。",
-      "en": "It takes many.",
-      "ja": "三人寄れば文殊の知恵。"
+  "title": [
+    "朋友，常联系",
+    "Friend forever",
+    "友達、一期一会"
+  ],
+  "items": {
+    "cyou-daii": {
+      "avatar": "/avatar/cyou daii.jpg",
+      "link": "https://davis-blog.vercel.app/",
+      "description": {
+        "zh": "感谢他的协作。",
+        "en": "It takes many.",
+        "ja": "三人寄れば文殊の知恵。"
+      },
+      "about": {
+        "zh": "",
+        "en": "",
+        "ja": ""
+      },
+      "story": {
+        "zh": "",
+        "en": "",
+        "ja": ""
+      }
     },
-    "about": {
-      "zh": "",
-      "en": "",
-      "ja": ""
+    "kosame": {
+      "avatar": "/avatar/kosame.jpg",
+      "link": "",
+      "description": {
+        "zh": "感谢她的倾听。",
+        "en": "It starts raining.",
+        "ja": "言うより聞く。"
+      },
+      "about": {
+        "zh": "",
+        "en": "",
+        "ja": ""
+      },
+      "story": {
+        "zh": "",
+        "en": "",
+        "ja": ""
+      }
     },
-    "story": {
-      "zh": "",
-      "en": "",
-      "ja": ""
-    }
-  },
-  "kosame": {
-    "avatar": "/avatar/kosame.jpg",
-    "link": "",
-    "description": {
-      "zh": "感谢她的倾听。",
-      "en": "It starts raining.",
-      "ja": "言うより聞く。"
+    "cyou-shiyu": {
+      "avatar": "/avatar/cyou shiyu.jpg",
+      "link": "",
+      "description": {
+        "zh": "感谢她的同理心。",
+        "en": "The same wavelength.",
+        "ja": "情けは人のためならず。"
+      },
+      "about": {
+        "zh": "",
+        "en": "",
+        "ja": ""
+      },
+      "story": {
+        "zh": "",
+        "en": "",
+        "ja": ""
+      }
     },
-    "about": {
-      "zh": "",
-      "en": "",
-      "ja": ""
-    },
-    "story": {
-      "zh": "",
-      "en": "",
-      "ja": ""
-    }
-  },
-  "cyou-shiyu": {
-    "avatar": "/avatar/cyou shiyu.jpg",
-    "link": "",
-    "description": {
-      "zh": "感谢她的同理心。",
-      "en": "The same wavelength.",
-      "ja": "情けは人のためならず。"
-    },
-    "about": {
-      "zh": "",
-      "en": "",
-      "ja": ""
-    },
-    "story": {
-      "zh": "",
-      "en": "",
-      "ja": ""
-    }
-  },
-  "kim": {
-    "avatar": "",
-    "link": "",
-    "description": {
-      "zh": "感谢她的存在。",
-      "en": "Thankful for her presence.",
-      "ja": "彼女の存在に感謝。"
-    },
-    "about": {
-      "zh": "",
-      "en": "",
-      "ja": ""
-    },
-    "story": {
-      "zh": "",
-      "en": "",
-      "ja": ""
+    "kim": {
+      "avatar": "",
+      "link": "",
+      "description": {
+        "zh": "感谢她的存在。",
+        "en": "Thankful for her presence.",
+        "ja": "彼女の存在に感謝。"
+      },
+      "about": {
+        "zh": "",
+        "en": "",
+        "ja": ""
+      },
+      "story": {
+        "zh": "",
+        "en": "",
+        "ja": ""
+      }
     }
   }
 }

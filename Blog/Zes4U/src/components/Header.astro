@@ -2,7 +2,7 @@
 import { siteConfig } from "@theme-root/SiteConfig";
 import { t, localize } from "@theme/i18n";
 import type { Language } from "@theme/types";
-import NavMenu from "./NavMenu.astro";
+import NavMenu from "@components/NavMenu.astro";
 import { assetHref, withBase } from "@theme/utils/paths";
 import { iconSrc } from "@theme/utils/paths";
 import LanguagePicker from "@components/LanguagePicker.astro";
@@ -22,8 +22,15 @@ type Href = string | ((l: Language) => string);
 const resolveHref = (href: Href | undefined) =>
   href === undefined ? '#' : withBase(typeof href === 'function' ? href(lang) : href);
 
-const isActive = (href: string) =>
-  !href.startsWith('http') && (pathname === href || pathname.startsWith(`${href}/`));
+// 静态构建会使用 .html 路径；高亮判定不受尾斜杠和查询参数影响。
+const routePath = (value: string) =>
+  (value.split(/[?#]/, 1)[0] || '/').replace(/\.html\/?$/, '').replace(/\/+$/, '') || '/';
+const currentPath = routePath(Astro.url.pathname);
+const isActive = (href: string) => {
+  if (/^(?:[a-z][\w+.-]*:|\/\/|#)/i.test(href)) return false;
+  const target = routePath(href);
+  return currentPath === target || currentPath.startsWith(`${target}/`);
+};
 
 const home = withBase(`/${lang}`);
 
@@ -31,7 +38,7 @@ const home = withBase(`/${lang}`);
 function entryActive(href: string | undefined, childHrefs: string[]): boolean {
   const own = href ? isActive(href) : false;
   // "首页" 的 isActive 会匹配 site 根,需排除,避免所有页面都高亮首页。
-  const self = href === home ? pathname === home : own;
+  const self = href === home ? currentPath === routePath(home) : own;
   return self || childHrefs.some(isActive);
 }
 
@@ -92,7 +99,7 @@ const avatarHint = {
     {profile && (
       <div class="header-profile has-children">
         <a class="header-avatar" href={profile.href} data-nav-profile
-          aria-label={`${profile.label} · ${avatarHint}`} title={avatarHint}
+          aria-label={`${profile.label} · ${avatarHint}`}
           aria-haspopup="true" aria-expanded="false" aria-controls="profile-contacts" aria-keyshortcuts="ArrowDown">
           <img src={profile.avatar} alt="" width="40" height="40" draggable="false" decoding="async" />
         </a>
@@ -124,7 +131,7 @@ const avatarHint = {
                       <img src={item.icon} alt="" width="20" height="20" loading="eager" fetchpriority="high" decoding="sync" />
                     </span>
                   )}
-                  <span class="nav-label">{item.label}</span>
+                  <span class="nav-label"><span class="nav-label__clip"><span class="nav-label__text">{item.label}</span></span></span>
                 </button>
               ) : (
                 <a
@@ -137,7 +144,7 @@ const avatarHint = {
                       <img src={item.icon} alt="" width="20" height="20" loading="eager" fetchpriority="high" decoding="sync" />
                     </span>
                   )}
-                  <span class="nav-label">{item.label}</span>
+                  <span class="nav-label"><span class="nav-label__clip"><span class="nav-label__text">{item.label}</span></span></span>
                 </a>
               )}
 
@@ -179,42 +186,47 @@ const avatarHint = {
 
 <script>
   import { bindPress } from "@tools/browser/press.ts";
+  import { createPopover } from "@tools/browser/popover.ts";
+  const menus = new WeakMap<HTMLElement, ReturnType<typeof createPopover>>();
   const menuOf = (button: HTMLElement) =>
     button.parentElement?.querySelector<HTMLElement>('[data-nav-menu]') ?? null;
 
   const groupButtons = () =>
     [...document.querySelectorAll<HTMLElement>('[data-header] [data-nav-group], [data-header] [data-nav-profile]')];
 
+  const setGroupOpen = (button: HTMLElement, open: boolean) => {
+    const menu = menuOf(button);
+    button.setAttribute('aria-expanded', String(open));
+    if (menu) {
+      const animate = menus.get(menu);
+      if (animate) animate(open);
+      else menu.hidden = !open;
+    }
+  };
+
   const closeGroups = (except?: HTMLElement) => {
     groupButtons().forEach((button) => {
       if (button === except) return;
-      button.setAttribute('aria-expanded', 'false');
-      menuOf(button)?.setAttribute('hidden', '');
+      setGroupOpen(button, false);
     });
   };
 
-  const syncOverHero = () => {
-    const header = document.querySelector<HTMLElement>(".site-header");
-    if (!header) return;
-    const hero = document.querySelector<HTMLElement>(".hero");
-    if (!hero) {
-      header.classList.remove('is-over-hero');
-      return;
-    }
-    header.classList.toggle(
-      'is-over-hero',
-      window.scrollY < hero.getBoundingClientRect().height - 40,
-    );
-  };
-
   const syncScroll = () => {
-    const header = document.querySelector<HTMLElement>(".site-header");
+    const header = document.querySelector<HTMLElement>('[data-header]');
     if (!header) return;
-    header.classList.toggle('not-top', window.scrollY > 20);
-    if (window.scrollY > 20 && groupButtons().some((button) => button.getAttribute('aria-expanded') === 'true')) {
-      closeGroups();
-    }
-    syncOverHero();
+    const y = window.scrollY;
+    // 先读尺寸再更新样式，避免滚动事件中交替读写而强制重排。
+    const heroHeight = document.querySelector<HTMLElement>('.hero')?.getBoundingClientRect().height ?? 0;
+    const menuOpen = groupButtons().some(button => button.getAttribute('aria-expanded') === 'true');
+    // 回到顶部与离开顶部采用不同阈值，避免触控板在边界来回抖动。
+    header.classList.toggle('not-top', y > (header.classList.contains('not-top') ? 8 : 24));
+    header.classList.toggle('is-over-hero', heroHeight > 0 && y < heroHeight - 40);
+    if (y > 20 && menuOpen) closeGroups();
+  };
+  let scrollFrame = 0;
+  const scheduleScroll = () => {
+    if (scrollFrame) return;
+    scrollFrame = requestAnimationFrame(() => { scrollFrame = 0; syncScroll(); });
   };
 
   let activeHeader: HTMLElement | null = null;
@@ -235,13 +247,17 @@ const avatarHint = {
     const toggleMenu = (button: HTMLElement, focus = false) => {
       const menu = menuOf(button);
       if (!menu) return;
-      const willOpen = menu.hidden;
+      const willOpen = button.getAttribute('aria-expanded') !== 'true';
       closeGroups(button);
-      menu.hidden = !willOpen;
-      button.setAttribute('aria-expanded', String(willOpen));
+      setGroupOpen(button, willOpen);
       if (willOpen && focus) menu.querySelector<HTMLElement>('a, button')?.focus();
     };
     groupButtons().forEach(button => {
+      const menu = menuOf(button);
+      if (menu) menus.set(menu, createPopover(menu, {
+        signal: controller!.signal,
+        items: [...menu.querySelectorAll<HTMLElement>(':scope > li')],
+      }));
       if (button.hasAttribute('data-nav-profile')) {
         bindPress(button, { signal: controller!.signal, onHold: () => toggleMenu(button) });
         button.addEventListener('keydown', event => {
@@ -270,6 +286,8 @@ const avatarHint = {
   };
   document.addEventListener('astro:before-swap', () => {
     controller?.abort();
+    cancelAnimationFrame(scrollFrame);
+    scrollFrame = 0;
     activeHeader = null;
   });
 
@@ -287,9 +305,10 @@ const avatarHint = {
     if (event.key === 'Escape') closeGroups();
   });
 
-  window.addEventListener('scroll', syncScroll, { passive: true });
+  window.addEventListener('scroll', scheduleScroll, { passive: true });
+  window.addEventListener('resize', scheduleScroll, { passive: true });
   window.addEventListener('pageshow', bindHeader);
-  document.addEventListener('astro:after-swap', syncScroll);
+  document.addEventListener('astro:after-swap', scheduleScroll);
   document.addEventListener('astro:page-load', bindHeader);
   bindHeader();
 </script>
@@ -299,6 +318,7 @@ const avatarHint = {
   .site-header {
     --nav-avatar-size: 40px;
     --nav-inset: 8px;
+    --nav-motion: 260ms cubic-bezier(0.25, 0.1, 0.25, 1);
     position: fixed;
     top: 8px;
     left: 50%;
@@ -318,8 +338,8 @@ const avatarHint = {
     /* 两端圆弧与头像/按钮同心，外半径包含内边距和 1px 边框。 */
     border-radius: calc(var(--nav-avatar-size) / 2 + var(--nav-inset) + 1px);
     transition:
-      height 0.25s ease,
-      border-radius 0.25s ease,
+      height var(--nav-motion),
+      border-radius var(--nav-motion),
       background-color 0.2s,
       border-color 0.15s,
       box-shadow 0.2s;
@@ -357,7 +377,7 @@ const avatarHint = {
     /* 右侧按钮比头像小 2px，额外留 1px 保持圆心对齐。 */
     padding: 0 calc(var(--nav-inset) + 1px) 0 var(--nav-inset);
     white-space: nowrap;
-    transition: padding 0.25s ease;
+    transition: padding var(--nav-motion);
   }
 
   .header-profile { position: relative; display: flex; align-items: center; flex: none; }
@@ -385,8 +405,8 @@ const avatarHint = {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    /* 与 .icon-btn--label 统一:图标与文字之间固定 5px */
-    gap: 5px;
+    /* 间距包含在文字轨道内，收起时一并归零。 */
+    gap: 0;
     padding: 10px 12px;
     border-radius: 999px;
     font-size: 0.88rem;
@@ -413,56 +433,21 @@ const avatarHint = {
     object-fit: contain;
   }
   .nav-label {
-    display: inline-block;
-    max-width: 120px;
+    display: grid;
+    grid-template-columns: 1fr;
     opacity: 1;
-    overflow: hidden;
     white-space: nowrap;
-    /* 文字只在"收起/滑出"时靠 margin-left 做动画,静止间距由上面的 gap 提供;
-       因此这里必须为 0,否则静止时会变成 gap + margin 双重间距。 */
-    margin-left: 0;
-    transition:
-      max-width 0.35s cubic-bezier(0.4, 0, 0.2, 1),
-      opacity 0.25s ease,
-      margin-left 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: grid-template-columns var(--nav-motion), opacity var(--nav-motion);
   }
-  /* 滚动缩小后:只显示图标,文字收起;悬停胶囊时再次滑出 */
-  .site-header.not-top .nav-label {
-    max-width: 0;
-    opacity: 0;
-    margin-left: 0;
-  }
-  .site-header.not-top:hover .nav-label {
-    max-width: 120px;
-    opacity: 1;
-    margin-left: 0;
-  }
-  /* 当前页:天蓝高亮(顶部状态文字常显) */
+  .nav-label__clip { min-width: 0; overflow: hidden; }
+  .nav-label__text { display: block; padding-inline-start: 5px; }
+  /* 直接按文字实际宽度展开，避免 max-width 上限造成先停顿后跳动。 */
+  .site-header.not-top .nav-label { grid-template-columns: 0fr; opacity: 0; }
+  .site-header.not-top:hover .nav-label,
+  .site-header.not-top:has(.site-nav :focus-visible) .nav-label { grid-template-columns: 1fr; opacity: 1; }
   .nav-link.is-active {
     color: var(--sky);
     background: color-mix(in srgb, var(--sky) 15%, transparent);
-  }
-  .nav-link.is-active .nav-label {
-    max-width: 120px;
-    opacity: 1;
-    margin-left: 0;
-  }
-  /* 滚动缩小后:即使当前页也收起文字,随悬停滑出 */
-  .site-header.not-top .nav-link.is-active .nav-label {
-    max-width: 0;
-    opacity: 0;
-    margin-left: 0;
-  }
-  .site-header.not-top:hover .nav-link.is-active .nav-label {
-    max-width: 120px;
-    opacity: 1;
-    margin-left: 0;
-  }
-  @media (min-width: 981px) {
-    /* 文字收起时连同间距一起收起，让底纹中心由图标的相对布局决定。 */
-    .site-header.not-top:not(:hover) .nav-link {
-      gap: 0;
-    }
   }
   .nav-link:hover {
     color: var(--sky);
@@ -509,25 +494,12 @@ const avatarHint = {
     width: auto;
     height: 38px;
     padding: 0 12px;
-    /* 与 .nav-link 统一:图标与文字之间固定 5px */
-    gap: 5px;
+    gap: 0;
     border-radius: 999px;
     font-size: 0.88rem;
     font-weight: 600;
     line-height: 1;
     white-space: nowrap;
-  }
-  /* 与导航文字同一套收起/滑出行为:滚动后只留图标,悬停胶囊时文字滑出
-     (静止间距由 gap 提供,margin-left 只负责动画,故恒为 0) */
-  .site-header.not-top .icon-btn--label .nav-label {
-    max-width: 0;
-    opacity: 0;
-    margin-left: 0;
-  }
-  .site-header.not-top:hover .icon-btn--label .nav-label {
-    max-width: 96px;
-    opacity: 1;
-    margin-left: 0;
   }
   /* 窄屏:直接只留图标,避免把胶囊挤宽(语言/主题按钮的样式保持不变) */
   @media (max-width: 700px) {
@@ -598,16 +570,9 @@ const avatarHint = {
       justify-content: flex-start;
       width: 100%;
     }
-    /* 移动端无悬停:文字常显(单行);间距由 .nav-link 的 gap 提供 */
-    .nav-label {
-      max-width: none;
-      opacity: 1;
-      margin-left: 0;
-    }
-    .site-header:hover .nav-label {
-      max-width: none;
-      margin-left: 0;
-    }
+    /* 弹出的移动导航始终显示完整文字。 */
+    .site-header .site-nav .nav-label { grid-template-columns: 1fr; opacity: 1; }
+
 
 
   }

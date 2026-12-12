@@ -1,7 +1,7 @@
 /** Shared metadata policy. Theme schemas validate this data and adapt its presentation. */
 export const CONTENT_DEFAULTS = Object.freeze({
   category: '随笔', draft: false, pined: 0,
-  projectIndex: '99', projectPalette: ['#0b1026', '#243a8f', '#8fb3ff'] as readonly string[],
+  projectIndex: '99',
 });
 
 export function contentField(data: Record<string, unknown>, canonical: string, legacy?: string): unknown {
@@ -17,14 +17,18 @@ export function contentImage(value: unknown): string | undefined {
 }
 
 export function normalizeProjectData(data: Record<string, unknown>) {
+  const rawDate = contentField(data, 'date', 'year');
+  const date = rawDate instanceof Date ? rawDate.toISOString().slice(0, 10) : String(rawDate ?? '');
+  const category = String(contentField(data, 'category', 'role') ?? '');
   return {
     ...data,
     index: String(contentField(data, 'index', 'order') ?? CONTENT_DEFAULTS.projectIndex),
-    year: String(data.year ?? ''), role: String(data.role ?? ''),
+    date, category,
+    // Runtime aliases keep older imported themes compatible; stored YAML uses date/category.
+    year: date, role: category,
     summary: String(contentField(data, 'summary', 'description') ?? ''),
     tags: contentTags(contentField(data, 'tags', 'tag')),
     cover: contentImage(data.cover), draft: data.draft ?? CONTENT_DEFAULTS.draft,
-    palette: Array.isArray(data.palette) && data.palette.length === 3 ? data.palette : [...CONTENT_DEFAULTS.projectPalette],
   };
 }
 

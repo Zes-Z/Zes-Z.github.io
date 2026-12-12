@@ -1,15 +1,14 @@
 ---
 title: "SimpleMe"
-index: "03"
-year: "2026"
-role: "Design & development"
+date: "2026"
 summary: "A minimal Astro blog centered on avatars and Markdown writing."
+category: "Design & development"
 tags: ["Astro", "Markdown", "CSS"]
 cover: "./cover.png"
-palette: ["#282724", "#8c887f", "#ebe8e0"]
 draft: false
 link: "https://github.com/Zes-Z/SimpleMe"
 linkLabel: "GitHub"
+index: "03"
 ---
 
 Statically generated pages support Chinese, English and Japanese, alongside search, archives and friend links. A résumé viewer, music player and avatar Easter egg add personal touches.

@@ -1,8 +1,12 @@
 import { bindPress } from '@tools/browser/press.ts';
-import { listen, pageSignal } from './page';
+import { createPopover } from '@tools/browser/popover.ts';
+import { listen, pageSignal, pageTimeout } from './page';
 import { getMotion } from './motion';
 import siteConfig from '../../SiteConfig';
 import { switchLanguage } from './language';
+
+const avatarHintKey = 'funiki:avatar-hint-seen';
+let avatarHintSeen = false;
 
 /**
  * Hero avatar → fixed top-left dock morph, plus the soft pop-over menu.
@@ -20,6 +24,11 @@ export function initDock() {
 
   const { gsap, ScrollTrigger, reduced } = getMotion();
   const menuItems = Array.from(menu.querySelectorAll<HTMLElement>('[data-dock-item]'));
+  const animateMenu = createPopover(menu, {
+    signal, items: menuItems,
+    openDuration: siteConfig.dock.openDuration * 1000,
+    closeDuration: siteConfig.dock.closeDuration * 1000,
+  });
 
   /* -------------------------------------------------------------- */
   /* 1. scroll-linked morph                                          */
@@ -59,6 +68,28 @@ export function initDock() {
   let dockShown = false;
   let morphShown = false;
 
+  // Show the language hint once per tab, after the avatar reaches the corner.
+  try { avatarHintSeen ||= sessionStorage.getItem(avatarHintKey) === '1'; } catch { /* use in-memory state */ }
+  let hintPending = false;
+  const dismissHint = () => {
+    avatarHintSeen = true;
+    dockRoot.classList.remove('is-inviting');
+    try { sessionStorage.setItem(avatarHintKey, '1'); } catch { /* use in-memory state */ }
+  };
+  const inviteToExplore = () => {
+    if (avatarHintSeen || hintPending) return;
+    hintPending = true;
+    pageTimeout(() => {
+      hintPending = false;
+      if (avatarHintSeen || !dockShown || document.hidden
+        || !document.documentElement.classList.contains('is-intro-done')
+        || document.documentElement.classList.contains('is-sheet-open')) return;
+      dismissHint();
+      dockRoot.classList.add('is-inviting');
+      pageTimeout(() => dockRoot.classList.remove('is-inviting'), 4200);
+    }, 450);
+  };
+
   const showMorph = () => {
     if (!morphShown) {
       morphShown = true;
@@ -88,11 +119,13 @@ export function initDock() {
     dockRoot.setAttribute('aria-hidden', 'false');
     document.documentElement.classList.add('is-docked');
     gsap.set(dockRoot, { autoAlpha: 1 });
+    inviteToExplore();
   };
 
   const hideDock = () => {
     if (!dockShown) return;
     dockShown = false;
+    dockRoot.classList.remove('is-inviting');
     dockRoot.setAttribute('inert', '');
     dockRoot.setAttribute('aria-hidden', 'true');
     document.documentElement.classList.remove('is-docked');
@@ -165,81 +198,22 @@ export function initDock() {
     if (open) return;
     const dockRootEl = dockRoot!;
     const buttonEl = button!;
-    const menuEl = menu!;
     open = true;
     dockRootEl.classList.add('is-open');
     buttonEl.setAttribute('aria-expanded', 'true');
-    menuEl.removeAttribute('inert');
-    menuEl.setAttribute('aria-hidden', 'false');
-    menuEl.style.pointerEvents = 'auto';
-
-    gsap.killTweensOf([menuEl, menuItems]);
-    if (reduced) {
-      gsap.set(menuEl, { autoAlpha: 1, scale: 1, y: 0 });
-      gsap.set(menuItems, { autoAlpha: 1, y: 0 });
-      return;
-    }
-    gsap.fromTo(
-      menuEl,
-      { autoAlpha: 0, scale: 0.9, y: -8, transformOrigin: '50% 0%' },
-      {
-        autoAlpha: 1,
-        scale: 1,
-        y: 0,
-        duration: siteConfig.dock.openDuration,
-        ease: 'power3.out',
-        overwrite: true,
-      }
-    );
-    gsap.fromTo(
-      menuItems,
-      { autoAlpha: 0, y: -8 },
-      {
-        autoAlpha: 1,
-        y: 0,
-        duration: 0.46,
-        ease: 'power3.out',
-        stagger: 0.045,
-        delay: 0.05,
-        overwrite: true,
-      }
-    );
+    animateMenu(true);
   }
 
   function closeMenu() {
     const dockRootEl = dockRoot!;
     const buttonEl = button!;
-    const menuEl = menu!;
     if (!open) {
-      menuEl.style.pointerEvents = 'none';
-      menuEl.setAttribute('inert', '');
-      menuEl.setAttribute('aria-hidden', 'true');
       return;
     }
     open = false;
     dockRootEl.classList.remove('is-open');
     buttonEl.setAttribute('aria-expanded', 'false');
-    menuEl.style.pointerEvents = 'none';
-    menuEl.setAttribute('inert', '');
-    menuEl.setAttribute('aria-hidden', 'true');
-
-    gsap.killTweensOf([menuEl, menuItems]);
-    gsap.to(menuEl, {
-      autoAlpha: 0,
-      scale: 0.94,
-      y: -5,
-      duration: siteConfig.dock.closeDuration,
-      ease: 'power2.in',
-      overwrite: true,
-    });
-    gsap.to(menuItems, {
-      autoAlpha: 0,
-      y: -5,
-      duration: siteConfig.dock.closeDuration * 0.7,
-      ease: 'power2.in',
-      stagger: 0.02,
-      overwrite: true,
-    });
+    animateMenu(false);
   }
 
   closeMenu();
@@ -249,19 +223,28 @@ export function initDock() {
     closeMenu();
     void switchLanguage();
   };
+  listen(button, 'pointerenter', dismissHint);
+  listen(button, 'pointerdown', dismissHint);
+  listen(button, 'focus', dismissHint);
+  listen(window, 'funiki:intro-done', () => { if (dockShown) inviteToExplore(); });
+  listen(document, 'visibilitychange', () => { if (dockShown && !document.hidden) inviteToExplore(); });
   bindPress(button, {
     signal,
-    onHold: changeLanguage,
+    onHold: () => { if (open) closeMenu(); else openMenu(); },
     onClick: event => {
+      event.preventDefault();
       event.stopPropagation();
-      if (open) closeMenu();
-      else openMenu();
+      changeLanguage();
     },
   });
   listen(button, 'keydown', event => {
     if (event.altKey && event.key.toLowerCase() === 'l') {
       event.preventDefault();
       if (!event.repeat) changeLanguage();
+    } else if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      openMenu();
+      menuItems[0]?.focus();
     }
   });
 
@@ -293,7 +276,10 @@ export function initDock() {
     listen(link, 'click', () => closeMenu());
   });
 
-  listen(window, 'funiki:sheet-open', closeMenu);
+  listen(window, 'funiki:sheet-open', () => {
+    closeMenu();
+    dockRoot.classList.remove('is-inviting');
+  });
 
   // Keep dock state correct once fonts are ready (hero height can shift).
   if (document.fonts?.ready) {

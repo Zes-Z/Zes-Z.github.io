@@ -16,7 +16,7 @@ const labels = {
 }[lang];
 const groups = friendGroups(friends, lang);
 const leadingGroup = appearance === 'funiki' ? groups[0] : undefined;
-const groupSummary = [leadingGroup?.name, leadingGroup?.description.replace(/[。.!！]+$/u, '')].filter(Boolean).join({ zh: '，', en: ', ', ja: '、' }[lang]);
+const groupSummary = leadingGroup?.name || leadingGroup?.description;
 ---
 <section id="friends" class:list={['friend-section', appearance]} data-section aria-labelledby="friends-title">
   <div class="friend-wrap">

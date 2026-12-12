@@ -27,7 +27,7 @@ export const siteConfig = {
     age: 24,
     /** 地址旁的网页链接 */
     website: {
-      label: { zh: '关于', en: 'about', ja: '紹介' },
+      label: { zh: '关于在时', en: 'about Zes', ja: '在時について' },
       url: 'https://zes-z.github.io/SimpleMe/',
     },
     role: { zh: "独立设计师", en: "Independent designer & frontend developer", ja: "独立デザイナー & フロントエンド開発者" },
@@ -85,9 +85,9 @@ export const siteConfig = {
   /** 社交图标（首屏 / 左上角菜单 / 页脚共用）；icon: 'mailcolor' 会自动用邮箱地址 */
   socials: [
     { label: 'GitHub', icon: 'github', url: 'https://github.com/funiki' },
-    { label: { zh: "邮件", en: "Email", ja: "メール" }, icon: 'mailcolor', url: 'mailto' },
-    { label: { zh: "小红书", en: "Xiaohongshu", ja: "小紅書" }, icon: 'xiaohongshu', url: 'https://www.xiaohongshu.com/user/profile/funiki' },
-    { label: 'Bilibili', icon: 'bilibili', url: 'https://space.bilibili.com/3490000000000000' },
+    { label: { zh: "邮件", en: "Email", ja: "メール" }, icon: 'mailcolor', url: 'zzs234@yeah.net' },
+    { label: { zh: "小红书", en: "Xiaohongshu", ja: "小紅書" }, icon: 'xiaohongshu', url: 'https://www.xiaohongshu.com/user/profile/5e5cd2a5000000000100171d' },
+    { label: 'Bilibili', icon: 'bilibili', url: 'https://space.bilibili.com/436167876?spm_id_from=333.1007.0.0' },
   ],
 
   /* ------------------------------ 左上角头像 & 菜单 ------------------------------ */
@@ -192,13 +192,13 @@ export const siteConfig = {
 
   /* ------------------------------ 随想区（第四幅） ------------------------------ */
   thoughts: {
-    /** 自动平移速度（px/s），悬停或聚焦时暂停 */
+    /** 自动平移速度（px/s）；普通悬停/键盘聚焦暂停，拖动松手后继续 */
     scrollSpeed: 26,
     /** 边缘解体方块的尺寸、作用范围（px） */
     tileSize: 18,
     edgeWidth: 180,
-    /** 图像固定高度 */
-    stripHeight: 'clamp(290px, 29vw, 370px)',
+    /** 图像固定高度；宽度按每张原图的宽高比自动计算，不裁切 */
+    stripHeight: '300px',
     mobileStripHeight: '300px',
   },
 

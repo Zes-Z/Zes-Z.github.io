@@ -53,12 +53,13 @@ const formatDate = (date: Date) =>
       {[0, 1].map(copy => (
         <ul class="thoughts-set" aria-hidden={copy === 1 ? 'true' : undefined}>
           {topLevel.map(({ entry, slug, cover }, index) => (
-            <li class="thought-item" style={`--cover-ratio: ${Math.max(.65, Math.min(1.6, cover.width / cover.height))};`}>
+            <li class="thought-item" style={`--cover-ratio: ${cover.width / cover.height};`}>
               <button class="thought-card" type="button" data-sheet={`post:${slug}`}
                 aria-label={t('readThought', lang, { title: entry.data.title })} tabindex={copy === 1 ? -1 : undefined}>
                 <span class="thought-card__image" data-sheet-source>
                   <Image draggable="false" src={cover} alt={entry.data.coverAlt ?? entry.data.title}
-                    widths={[360, 640, 960]} sizes="(max-width: 760px) 85vw, 580px"
+                    widths={[360, 640, 960, 1600]}
+                    sizes={`(max-width: 760px) calc(${thoughts.mobileStripHeight} * ${cover.width / cover.height}), calc(${thoughts.stripHeight} * ${cover.width / cover.height})`}
                     loading={index < 3 && copy === 0 ? 'eager' : 'lazy'} decoding="async" />
                 </span>
                 <span class="thought-card__label">
@@ -116,7 +117,7 @@ const formatDate = (date: Date) =>
   .thought-item { flex: none; width: calc(var(--card-height) * var(--cover-ratio)); }
   .thought-card { display: block; width: 100%; text-align: left; outline-offset: 7px; }
   .thought-card__image { position: relative; display: block; width: 100%; height: var(--card-height); overflow: hidden; border-radius: 2px; }
-  .thought-card__image img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
+  .thought-card__image img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; -webkit-user-drag: none; }
   .thought-card__label { position: relative; z-index: 2; display: grid; gap: 6px; margin-top: 22px; }
   .thought-card__label time { font-family: var(--font-mono); font-size: 10px; letter-spacing: .12em; color: var(--ink-3); }
   .thought-card__title { font-family: var(--font-display); font-size: clamp(1.05rem, 1.3vw, 1.3rem); font-weight: 500; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

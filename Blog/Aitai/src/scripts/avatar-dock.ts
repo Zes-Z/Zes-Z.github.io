@@ -16,6 +16,10 @@ export function initAvatarDock() {
   const controller = new AbortController();
   const options = { signal: controller.signal };
   const links = Array.from(menu.querySelectorAll<HTMLAnchorElement>('[data-avatar-action]'));
+  let touchPress = false;
+  trigger.addEventListener('pointerdown', event => {
+    touchPress = event.pointerType === 'touch' || event.pointerType === 'pen';
+  }, options);
   function setOpen(open: boolean, focusFirst = false) {
     dock!.dataset.open = String(open);
     trigger!.setAttribute('aria-expanded', String(open));
@@ -36,13 +40,34 @@ export function initAvatarDock() {
   };
   const cancelPress = bindPress(trigger, {
     signal: controller.signal,
-    onHold: changeLanguage,
+    onHold: () => {
+      if (!changingLanguage && !document.documentElement.classList.contains('is-transitioning')) setOpen(dock.dataset.open !== 'true');
+    },
     onClick: event => {
       event.preventDefault();
       event.stopPropagation();
-      if (!changingLanguage && !document.documentElement.classList.contains('is-transitioning')) setOpen(dock.dataset.open !== 'true');
+      changeLanguage();
     },
   });
+  trigger.addEventListener('contextmenu', event => {
+    if (touchPress) { event.preventDefault(); return; }
+    if (event.button !== 2) return;
+    event.preventDefault();
+    if (changingLanguage || document.documentElement.classList.contains('is-transitioning')) return;
+    cancelPress();
+    setOpen(false);
+    const href = trigger.dataset.homeHref;
+    if (!href) return;
+    const home = new URL(href, location.href);
+    if (location.pathname.replace(/\/+$/, '') !== home.pathname.replace(/\/+$/, '') || location.search || location.hash) {
+      // Returning home resets scroll; it must not use the trigger's language transition.
+      void navigate(home.href);
+      return;
+    }
+    const lenis = (window as Window & { __lenis?: { scrollTo(target: number, options: { duration: number }): void } }).__lenis;
+    if (lenis) lenis.scrollTo(0, { duration: 1.1 });
+    else window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  }, options);
   trigger.addEventListener('keydown', event => {
     if (event.altKey && event.key.toLowerCase() === 'l') {
       event.preventDefault();

@@ -87,7 +87,7 @@ SiteConfig.ts            身份、站点、主题
 - 朝凪球使用 CSS；海月与星空由原生 WebGL 实时渲染，全部材质程序化生成，不使用图片纹理、视频或外部模型文件。无 WebGL 时降级为 Canvas 绘制的动态海水与三维投影吸积盘。黑洞造型参考 [NASA 黑洞可视化](https://svs.gsfc.nasa.gov/14619)。
 - 语言转场的 Frame / Curtain / Slices 编排参考并改写自 [Codrops Interlude](https://github.com/codrops/interlude)，以原生 Web Animations API 接入；保留 [MIT 许可证](third-party/interlude-LICENSE.txt)。全部颜色读取当前主题变量。
 - 头像位于公共 `content/avatar/avatar.jpg`，CV 位于 `content/resume/郑在时 cv.pdf`；在 `SiteConfig.ts` 使用 `/avatar/…`、`/resume/…` 配置，导出独立项目后对应 `src/content/`。主题素材继续放在 `public/`。
-- 相册目前用 `palette` 渐变和 `cover.svg` 占位；`mediameta.json` 的 `src` 指向尚未放入的真实照片。
+- 相册由 `mediameta.json` 和实际媒体文件生成；缺少图片时使用主题内置占位样式。
 - 三主题、头像快捷菜单、三语路由、内容集合、页面转场、媒体查看器与内容 Sheet 已可交互。
 - 顶部导航与移动端 Dock 已移除；全站导航靠滚动和右上角的主题球。
 - 主题切换目前是单层圆环 `Bloom`；6 条完整分镜与 Three.js 世界还在下一步。
@@ -96,4 +96,8 @@ SiteConfig.ts            身份、站点、主题
 
 多层级文章沿用 Zes4U 的处理：每个 Markdown 文件分别生成阅读模板，子文章不追加到父文章末尾，也不出现在首页列表。正文相对链接按源文件位置解析，支持 `{lang}`、`../`、旧 `index.md` 引用和标题锚点；打开子文章会原地替换阅读内容与目录。
 
-友链区不显示介绍文案，标题与 Projects 共用 `collection-title` 的字号与排版。
+友链区不显示介绍文案，标题与 Projects 共用 `collection-title` 的字号与排版。`friend.json` 使用 `title: [zh, en, ja]` 指定分组副标题，`items` 内以朋友标识为键，各朋友的内容保持三语。
+
+左上角头像单击切换语言，长按展开个人链接，鼠标右键返回当前语言的首页（在首页时回到顶部）；键盘 Alt+L 切换语言，ArrowDown 打开链接菜单。首页地址自动包含部署子路径，返回时清除子页面的查询参数和锚点。
+
+项目 Markdown 使用 `date` 和 `category` 表示时间与分类，兼容旧 `year` / `role`。封面由 `cover` 指定。
