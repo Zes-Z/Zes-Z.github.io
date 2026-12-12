@@ -4,7 +4,7 @@ import { astroProjectLoader } from '@tools/content/load-content.ts';
 import { defineCollection, z } from 'astro:content';
 import { glob } from 'astro/loaders';
 
-// Shared objects use Zes4U names. Optional presentation fields belong to funiki.
+// Shared objects use Zs4u names. Optional presentation fields belong to funiki.
 const project = defineCollection({
   loader: astroProjectLoader(glob, { base: contentDirectory('project') }),
   schema: ({ image }) => z.object({

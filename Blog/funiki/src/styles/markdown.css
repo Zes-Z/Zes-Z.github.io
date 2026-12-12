@@ -1,4 +1,4 @@
-/* Zes4U reading styles and palette, isolated from the surrounding theme. */
+/* Zs4u reading styles and palette, isolated from the surrounding theme. */
 @import './katex.css';
 .zes-reader, .zes-prose {
   --font-sans:

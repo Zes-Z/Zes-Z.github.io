@@ -1,0 +1,39 @@
+/**
+ * Shared types for the Zs4u theme.
+ */
+
+/** Supported UI languages. */
+export const LANGUAGES = ['en', 'zh', 'ja'] as const;
+export type Language = (typeof LANGUAGES)[number];
+
+/** A field that is either a plain string or a per-language map.
+ *  Used for site config (title/description/nav/footer labels) and for friend
+ *  entries, which live in the root `SiteConfig.ts` (`siteConfig.friends`).
+ *  Content keys stay `eng` / `cn` / `ja`. */
+export type LocalizedText =
+  | string
+  | Partial<Record<'eng' | 'cn' | 'ja', string>>;
+
+export type FriendItem = {
+  name: LocalizedText;
+  desc: LocalizedText;
+  avatar: string;
+  link: string;
+};
+
+export type FriendGroup = {
+  name?: LocalizedText;
+  desc?: LocalizedText;
+  items: FriendItem[];
+};
+
+/** Item embedded into a page for the search palette. */
+export type SearchIndexItem = {
+  title: string;
+  description: string;
+  category: string;
+  tags: string[];
+  date: string;
+  href: string;
+  body: string;
+};

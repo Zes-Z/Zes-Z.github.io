@@ -3,9 +3,7 @@
   "include": [
     ".astro/types.d.ts",
     "**/*",
-    "../../components/FriendCards.astro",
-    "../../components/MarkdownArticle.astro",
-    "../../components/FriendLinks.astro"
+    "../../components/FriendCards.astro"
   ],
   "exclude": [
     "dist"
@@ -21,18 +19,6 @@
       ],
       "@components/FriendCards": [
         "../../components/FriendCards.astro"
-      ],
-      "@components/MarkdownArticle.astro": [
-        "../../components/MarkdownArticle.astro"
-      ],
-      "@components/MarkdownArticle": [
-        "../../components/MarkdownArticle.astro"
-      ],
-      "@components/FriendLinks.astro": [
-        "../../components/FriendLinks.astro"
-      ],
-      "@components/FriendLinks": [
-        "../../components/FriendLinks.astro"
       ],
       "@components/*": [
         "./src/components/*",

@@ -2,7 +2,7 @@
 title: "Welcome to this site!"
 ---
 
-I'm the author of **Zes4u**, a developer who enjoys reading quietly, taking photographs wherever I go, and going on long walks.
+I'm the author of **Zs4u**, a developer who enjoys reading quietly, taking photographs wherever I go, and going on long walks.
 
 ---
 

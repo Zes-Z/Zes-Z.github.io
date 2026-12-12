@@ -1,4 +1,4 @@
-/* Zes4U's article layout, kept inside the child theme's reader. */
+/* Zs4u's article layout, kept inside the child theme's reader. */
 .zes-reader.reader-article {
   display: block;
   width: 100%;
@@ -27,7 +27,7 @@
 .zes-reader .reader-body img[data-post-original] { cursor: zoom-in; }
 .zes-reader .reader-body img[data-post-original]:focus-visible { outline: 3px solid var(--sky); outline-offset: 4px; }
 
-/* Left navigation follows Zes4U's 220px table of contents column. */
+/* Left navigation follows Zs4u's 220px table of contents column. */
 .reader-layout { width: 100%; max-width: 780px; margin-inline: auto; }
 .reader-layout.has-toc { display: grid; grid-template-columns: 220px minmax(0, 780px); column-gap: 2.5rem; align-items: start; max-width: 1040px; }
 .reader-layout .reader-article { min-width: 0; }

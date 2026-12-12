@@ -2,7 +2,7 @@
 
 Astro 多主题博客工作区，对应 [Zes-Z/Zes-Z.github.io](https://github.com/Zes-Z/Zes-Z.github.io)，统一发布到 [zes-z.github.io](https://zes-z.github.io/)。一份内容、按实际复用提取的公共组件、一套 pnpm 依赖存储和一个部署工作流，由配置选择主题。
 
-`blog.config.json` 是总配置。`activeTheme` 控制当前预览、默认构建和下次推送使用的主题。当前 Zes4U、Aitai、funiki 按各自的 schema 和布局读取公共内容；主题登记会按实际目录自动同步。
+`blog.config.json` 是总配置。`activeTheme` 控制当前预览、默认构建和下次推送使用的主题。当前 Zs4u、Aitai、funiki 按各自的 schema 和布局读取公共内容；主题登记会按实际目录自动同步。
 
 ## 日常命令
 
@@ -11,10 +11,10 @@ Astro 多主题博客工作区，对应 [Zes-Z/Zes-Z.github.io](https://github.c
 ```sh
 pnpm status                 # 查看当前主题、目录和项目类型
 pnpm dev Aitai              # 选择 Aitai，默认从 http://localhost:4321 启动
-pnpm dev Zes4U              # 选择 Zes4U，用同一个地址预览
+pnpm dev Zs4u              # 选择 Zs4u，用同一个地址预览
 pnpm build funiki           # 选择 funiki，构建到根目录 dist/
 pnpm preview                # 预览已经构建的 dist/
-pnpm select Zes4U           # 仅保存下次推送部署的主题
+pnpm select Zs4u           # 仅保存下次推送部署的主题
 ```
 
 默认端口读取 `blog.config.json` 的 `site.port`；端口被其他项目占用时自动尝试后续空闲端口，以终端打印的地址为准。也可以运行 `pnpm dev Aitai --port 4322` 指定起始端口。换主题时先按一次 Ctrl+C 停止原服务，再启动另一个主题。`dev` 和 `build` 都会保存选择；这些本地命令不会自动提交或推送。
@@ -173,7 +173,7 @@ ZesBlog/
 ├── components/                      # 至少两个主题复用的相同组件实现
 │   └── .gitkeep                     # 无相同实现时允许为空
 ├── Blog/
-│   ├── Zes4U/
+│   ├── Zs4u/
 │   │   ├── src/                     # 私有组件、页面、布局、样式、schema、前端脚本
 │   │   ├── public/                  # 主题专属资源
 │   │   ├── astro.config.mjs         # 自动生成的工作区包装
@@ -236,7 +236,7 @@ ZesBlog/
 
 out 生成使用当前共享内容和依赖的独立 Astro 项目。部署采用新生成的独立 GitHub Pages 工作流；旧项目的原始工作流继续保存在上述归档中。若需要检查最初输入中的差异内容，可依据 migration.json 的 preserved 路径查阅 conflicts/。
 
-## 统一内容契约（以 Zes4U 为基准）
+## 统一内容契约（以 Zs4u 为基准）
 
 后续主题的 in/out 以这套规范适配；主题的布局、交互和缺省视觉继续由主题管理。
 
@@ -277,7 +277,7 @@ funiki 的文章读取字段已对齐公共内容规范。主题不支持的 fra
 - 章节相对路径、../、{lang}、查询和锚点由公共函数处理，解析不得越过 content/post/。
 - isSubpage 区分章节与顶层文章，主题自行将内容标识转换成自己的 URL 和布局。
 
-Zes4U 生成独立章节页；Aitai、funiki 按文章分别生成阅读模板，通过正文链接进入子文章。作品集统一使用 `content/album/<作品集>/portfolio.md`（作品集介绍与元数据）和 `mediameta.json`（照片记录）；Zes4U、Aitai 均读取这两个文件，新建与同步工具不再生成 `zh.md/en.md/ja.md`。
+Zs4u 生成独立章节页；Aitai、funiki 按文章分别生成阅读模板，通过正文链接进入子文章。作品集统一使用 `content/album/<作品集>/portfolio.md`（作品集介绍与元数据）和 `mediameta.json`（照片记录）；Zs4u、Aitai 均读取这两个文件，新建与同步工具不再生成 `zh.md/en.md/ja.md`。
 
 ## 配置字段与适配范围
 
@@ -333,7 +333,7 @@ git push origin main
 
 仓库 Settings → Pages → Build and deployment → Source 选择 GitHub Actions。Actions 手动运行可填写 theme 临时指定部署主题，不写回配置。site.url/base 控制正式地址，主题自己写死的外部链接由其 SiteConfig 管理。
 
-ZesBlog 是唯一仓库根目录，保留原 Zes4U 的提交历史。整个工作区更换电脑后从根运行 pnpm install；若要独立维护某个主题，先使用 pnpm out [主题名]。
+ZesBlog 是唯一仓库根目录，保留原 Zs4u 的提交历史。整个工作区更换电脑后从根运行 pnpm install；若要独立维护某个主题，先使用 pnpm out [主题名]。
 
 
 funiki 页脚左下角的矩形图片由 `Blog/funiki/SiteConfig.ts` 中 `footer.image` 独立配置，路径相对于该主题 public/；`footer.imageAlt` 设置替代文字，`footer.imagePosition` 设置裁切位置。留空 image 可隐藏该图片区，不会回退到 identity.avatar。当前使用该主题现有的 hero.jpg，可直接改成自己的图片路径。
@@ -350,7 +350,7 @@ funiki 的两个条带位于 SiteConfig.ts 的 bands.craft 和 bands.life，分�
 
 ## 友链
 
-公共数据统一维护在 `content/friend.json`。Funiki、Aitai 和 Zes4U 共用 `components/FriendCards.astro`：桌面三列、卡片宽高比 2:1、左右分区 1:5、8px 圆角。左侧的头像、关于和故事图标均匀分布，点击后在右侧切换内容；栏目名仅用于图标提示，不显示重复标题或身份标签。Funiki 与 Aitai 将友链区放在首屏下方，Zes4U 保留原有友链页。
+公共数据统一维护在 `content/friend.json`。Funiki、Aitai 和 Zs4u 共用 `components/FriendCards.astro`：桌面三列、卡片宽高比 2:1、左右分区 1:5、8px 圆角。左侧的头像、关于和故事图标均匀分布，点击后在右侧切换内容；栏目名仅用于图标提示，不显示重复标题或身份标签。Funiki 与 Aitai 将友链区放在首屏下方，Zs4u 保留原有友链页。
 
 数据分为 `title` 与 `items`：`title` 按 `[zh, en, ja]` 填写分组副标题，也可使用三语对象；`items` 内以朋友标识为键，不必重复填写 `id` 或 `name`。多个分组可写成这一结构的数组。朋友显示名默认将 `-`、`_` 转为空格，例如 `cyou-daii` 显示为 `cyou daii`；需要昵称或不同译名时可选填 `name`（字符串或三语对象）。`description` 是头像页的简短介绍，`about` 和 `story` 分别是详细介绍与故事，正文可包含换行。三个内容字段统一使用 `zh/en/ja`。旧分组标题键、平铺对象、数组以及 `desc`、`cn/eng/ja` 字段继续兼容。
 

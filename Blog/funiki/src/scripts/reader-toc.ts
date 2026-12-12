@@ -20,7 +20,7 @@ export function scrollReaderToAnchor(scope: HTMLElement, scroller: HTMLElement, 
   target.focus({ preventScroll: true });
 }
 
-/** Mount Zes4U's heading navigation against the reader's own scroll area. */
+/** Mount Zs4u's heading navigation against the reader's own scroll area. */
 export function mountReaderToc(scope: HTMLElement, scroller: HTMLElement): () => void {
   const layout = scope.querySelector<HTMLElement>('[data-reader-layout]');
   const article = layout?.querySelector<HTMLElement>('[data-markdown-article]');

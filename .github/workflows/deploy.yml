@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       theme:
-        description: '可选：覆盖 blog.config.json 中的主题，例如 Zes4U 或 Aitai'
+        description: '可选：覆盖 blog.config.json 中的主题，例如 Zs4u 或 Aitai'
         required: false
         type: string
 

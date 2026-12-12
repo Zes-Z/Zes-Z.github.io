@@ -3,7 +3,7 @@ import { getImage } from 'astro:assets';
 import { friendMessages, type FriendGroup, type FriendLanguage } from '@tools/content/friends.ts';
 import { normalizeContentGlob } from '@tools/content/normalize-content-glob.ts';
 
-interface Props { groups: FriendGroup[]; lang: FriendLanguage; appearance: 'funiki' | 'aitai' | 'zes4u'; hideFirstGroupHeading?: boolean }
+interface Props { groups: FriendGroup[]; lang: FriendLanguage; appearance: 'funiki' | 'aitai' | 'zs4u'; hideFirstGroupHeading?: boolean }
 const { groups, lang, appearance, hideFirstGroupHeading = false } = Astro.props;
 const labels = friendMessages[lang];
 const images = normalizeContentGlob(import.meta.glob<Parameters<typeof getImage>[0]['src']>('@content/avatar/**/*.{jpg,jpeg,png,webp,avif,gif,svg}', { eager: true, import: 'default' }));
@@ -126,8 +126,8 @@ const cards = await Promise.all(groups.map(async group => ({ ...group, items: aw
     --friend-avatar-size: 48px;
     --friend-ink: var(--ink, #24231f); --friend-muted: var(--ink-3, #716c60); --friend-paper: var(--paper, #fffefa); --friend-rail: var(--paper-sink, #f2f1eb); --friend-line: var(--line, #e5e2d8); --friend-selected: var(--paper-deep, #e2dfd2); color: var(--friend-ink);
   }
-  .friend-groups:is(.aitai, .zes4u) { --friend-ink: var(--text); --friend-muted: var(--muted, var(--text-soft)); --friend-paper: var(--surface); --friend-rail: var(--surface-2); --friend-line: var(--border); --friend-selected: color-mix(in srgb, var(--friend-ink) 13%, transparent); }
-  .friend-groups.zes4u { --friend-muted: var(--text-soft); }
+  .friend-groups:is(.aitai, .zs4u) { --friend-ink: var(--text); --friend-muted: var(--muted, var(--text-soft)); --friend-paper: var(--surface); --friend-rail: var(--surface-2); --friend-line: var(--border); --friend-selected: color-mix(in srgb, var(--friend-ink) 13%, transparent); }
+  .friend-groups.zs4u { --friend-muted: var(--text-soft); }
   .friend-group + .friend-group { margin-top: 32px; }
   .friend-group-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 18px; margin-bottom: 16px; }
   .friend-group-heading h3 { margin: 0; font-size: 14px; font-weight: 500; }

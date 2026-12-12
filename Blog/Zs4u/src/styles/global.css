@@ -1,0 +1,862 @@
+@import 'tailwindcss';
+
+/* ============================================================
+   Zs4u design tokens
+
+   NOTE ON LAYER ORDER (Tailwind v4)
+
+   `@import 'tailwindcss'` pulls in preflight, theme and utilities,
+   each inside its own `@layer`. EVERY rule below this line is
+   UNLAYERED, and unlayered CSS always wins over any `@layer` rule
+   regardless of specificity — that is why the Zs4u rules below are
+   not clobbered by preflight, and why they keep beating Tailwind's
+   `base` layer normalizations.
+
+   Consequence: never wrap these rules in `@layer base`/`@layer
+   components`, and never move this file's content above the
+   `@import`, or preflight will start overriding Zs4u.
+   ============================================================ */
+
+:root {
+  --container-max: 1200px;
+  --gutter: clamp(1.25rem, 5vw, 4.5rem);
+  --header-h: 64px;
+
+  --radius-sm: 10px;
+  --radius: 16px;
+  --radius-lg: 24px;
+
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    'PingFang SC', 'Hiragino Sans', 'Microsoft YaHei', 'Noto Sans SC', 'Noto Sans JP', sans-serif;
+
+  --font-mono:
+    ui-monospace, 'SFMono-Regular', 'Cascadia Code', 'JetBrains Mono', Consolas, 'Liberation Mono',
+    monospace;
+
+  --transition-fast: 150ms ease;
+  --transition: 240ms ease;
+}
+
+/* ============================================================
+   页面滚动条(浏览器原生,内容超出视口时才出现)
+
+   默认行为就是浏览器的标准滚动条 —— 若想隐藏,把下面这段的
+   `scrollbar-width` 改为 none,并取消 `::-webkit-scrollbar` 的注释即可:
+   宽度会自动变成 0,页面仍然可以正常滚动(鼠标滚轮/触摸/键盘都照常),
+   只是不再显示位置指示,Windows 上也无法再拖动滑块。
+   ============================================================ */
+
+:root {
+  /* none = 隐藏;thin = 变细 */
+  scrollbar-width: none;
+}
+
+/* Chromium / Edge / Safari */
+:root::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+/* ---------- light mode ---------- */
+
+html[data-theme='light'] {
+  color-scheme: light;
+
+  --bg: var(--site-light-bg);
+  --surface: #ffffff;
+  --surface-2: #eff7f0;
+  --border: #e2efee;
+  --border-strong: #ffffff;
+
+  --text: #374d41;
+  --text-soft: #64806f;
+  --text-faint: #8fa699;
+
+  --accent: #2f6bed;
+  --accent-soft: rgba(47, 107, 237, 0.1);
+  --accent-strong: #1d54c9;
+  --accent-contrast: #ffffff;
+
+  --hover: #5fb371;
+  --gold: #b8860b;
+  --nav-text: #111111;
+  --sky: #2aa8f0;
+
+  --mark-bg: rgba(255, 213, 79, 0.55);
+
+  --shadow: 0 10px 30px rgba(30, 34, 44, 0.08);
+  --shadow-strong: 0 18px 50px rgba(30, 34, 44, 0.14);
+
+}
+
+/* ---------- dark mode ---------- */
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg: #111112de;
+  --surface: #181b22;
+  --surface-2: #1f232c;
+  --border: #2a2f3a;
+  --border-strong: #3a4150;
+
+  --text: #e9ebf1;
+  --text-soft: #a7aebb;
+  --text-faint: #737c8b;
+
+  --accent: #7ba5ff;
+  --accent-soft: rgba(123, 165, 255, 0.14);
+  --accent-strong: #a3c0ff;
+  --accent-contrast: #101218e0;
+
+  --hover: #9fd4ac;
+  --gold: #d9a93f;
+  --nav-text: #e9ebf1;
+  --sky: #5cc2ff;
+
+  --mark-bg: rgba(255, 196, 0, 0.3);
+
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --shadow-strong: 0 18px 50px rgba(0, 0, 0, 0.5);
+
+}
+
+/* ============================================================
+   Base
+   ============================================================ */
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + 12px);
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+html.lenis {
+  scroll-behavior: auto !important;
+}
+
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  line-height: 1.7;
+}
+
+#main {
+  padding-top: var(--header-h);
+  padding-bottom: 1.8rem;
+}
+
+#main.main--full {
+  padding-top: 0;
+}
+
+html.theme-anim body {
+  transition:
+    background-color var(--transition),
+    color var(--transition);
+}
+
+html.theme-anim .card,
+html.theme-anim .search-dialog,
+html.theme-anim .icon-btn {
+  transition:
+    background-color var(--transition),
+    color var(--transition),
+    border-color var(--transition);
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+a:hover {
+  color: var(--hover);
+}
+
+img,
+video {
+  max-width: 100%;
+}
+
+button {
+  font-family: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* `main` only carries tabindex="-1" so the skip link can move focus into it;
+   it must never draw a focus ring of its own. */
+#main:focus {
+  outline: none;
+}
+
+/* Skip link: invisible until keyboard-focused (first Tab stop on the page). */
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 50%;
+  z-index: 200;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-strong);
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 600;
+  transform: translate(-50%, calc(-100% - 16px));
+  /* 移出视口后也隐藏阴影，保留键盘 Tab 的焦点入口。 */
+  opacity: 0;
+  pointer-events: none;
+  transition: transform var(--transition-fast), opacity var(--transition-fast);
+}
+
+.skip-link:focus-visible {
+  color: var(--text);
+  opacity: 1;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+}
+
+/* ============================================================
+   Shared primitives
+   ============================================================ */
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.container-x {
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 0 1.25rem;
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.section-title::before {
+  content: '';
+  width: 5px;
+  height: 1.25rem;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--accent), transparent);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  line-height: 1.6;
+  background: color-mix(in srgb, var(--sky) 14%, transparent);
+  color: var(--sky);
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+
+.chip--plain {
+  background: var(--surface-2);
+  color: var(--text-soft);
+}
+
+/* ============================================================
+   Accessibility helpers
+   ============================================================ */
+
+/* Visually hidden, still announced by screen readers. Used for the
+   icon-only top-bar link block, which shows icons but keeps its labels. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ============================================================
+   Navigation
+   ============================================================ */
+
+.icon-btn {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--nav-text);
+  cursor: pointer;
+  transition:
+    color var(--transition-fast),
+    background var(--transition-fast);
+}
+
+.icon-btn:hover {
+  color: var(--sky);
+  background: color-mix(in srgb, var(--sky) 10%, transparent);
+}
+
+.site-header.is-over-hero .nav-link,
+.site-header.is-over-hero .icon-btn,
+.site-header.is-over-hero .hamburger {
+  color: #fff;
+}
+
+.site-header.is-over-hero .nav-link:hover,
+.site-header.is-over-hero .icon-btn:hover,
+.site-header.is-over-hero .hamburger:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.site-header.is-over-hero .nav-link.is-active {
+  color: var(--sky);
+  background: rgba(255, 255, 255, 0.18);
+}
+
+/* ============================================================
+   Prose
+   ============================================================ */
+
+.prose {
+  font-size: 1.02rem;
+  line-height: 1.85;
+  color: var(--text);
+  overflow-wrap: break-word;
+}
+
+.prose > *:first-child {
+  margin-top: 0;
+}
+
+/* ---------- headings ---------- */
+
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4 {
+  color: var(--text);
+  font-weight: 700;
+  line-height: 1.35;
+  margin: 1.9em 0 0.7em;
+  scroll-margin-top: calc(var(--header-h) + 14px);
+}
+
+.prose h1 {
+  font-size: 1.7rem;
+}
+
+.prose h2 {
+  display: table;
+  font-size: 1.42rem;
+  padding-bottom: 0.35em;
+  border-bottom: 1px solid #d4e302;
+}
+
+.prose h3 {
+  font-size: 1.18rem;
+  display: table;
+  padding-bottom: 0.35em;
+  border-bottom: 1px solid #d4e302;
+}
+
+.prose h4 {
+  font-size: 1.05rem;
+  display: table;
+  padding-bottom: 0.35em;
+  border-bottom: 1px solid #d4e302;
+}
+
+.prose p {
+  margin: 0.85em 0;
+}
+
+/* ---------- links ---------- */
+
+.prose a {
+  color: #38bdf8;
+  text-decoration: none;
+}
+.prose a:hover {
+  color: var(--hover);
+}
+
+/* ---------- lists ---------- */
+
+.prose ul,
+.prose ol {
+  padding-left: 1.6em;
+  margin: 0.85em 0;
+}
+
+.prose ul {
+  list-style: disc;
+}
+
+.prose ol {
+  list-style: decimal;
+}
+
+.prose li {
+  margin: 0.3em 0;
+}
+
+.prose li::marker {
+  color: var(--accent);
+}
+
+/* ---------- blockquote ---------- */
+
+.prose blockquote {
+  margin: 1.1em 0;
+  padding: 0.6em 1.1em;
+  border-left: 4px solid var(--accent);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: var(--surface-2);
+  color: var(--text-soft);
+}
+
+/* ============================================================
+   Directives
+   ============================================================ */
+
+.prose .directive {
+  margin: 1.2em 0;
+  padding: 0.95em 1.15em;
+  border: 1px solid var(--border);
+  border-left-width: 4px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.prose .directive > p {
+  margin: 0.45em 0;
+}
+
+.prose .directive > p:first-child {
+  margin-top: 0;
+}
+
+.prose .directive > p:last-child {
+  margin-bottom: 0;
+}
+
+.prose .directive-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  margin-bottom: 0.4em;
+  font-weight: 700;
+  font-size: 1.02em;
+}
+
+/* ---------- directive colors + icons ---------- */
+
+.prose .directive-tip {
+  border-left-color: #10b981;
+  background: color-mix(in srgb, #10b981 8%, var(--surface));
+}
+.prose .directive-tip .directive-title::before {
+  content: '✨';
+}
+
+.prose .directive-note {
+  border-left-color: #3b82f6;
+  background: color-mix(in srgb, #3b82f6 8%, var(--surface));
+}
+.prose .directive-note .directive-title::before {
+  content: '📖';
+}
+
+.prose .directive-defi {
+  border-left-color: #38bdf8;
+  background: color-mix(in srgb, #38bdf8 9%, var(--surface));
+}
+.prose .directive-defi .directive-title::before {
+  content: '📌';
+}
+
+.prose .directive-vital {
+  border-left-color: #f6f95b;
+  background: color-mix(in srgb, #f6f95b 24%, var(--surface));
+}
+.prose .directive-vital .directive-title::before {
+  content: '⭐';
+}
+
+.prose .directive-caution {
+  border-left-color: #f59e0b;
+  background: color-mix(in srgb, #f59e0b 8%, var(--surface));
+}
+.prose .directive-caution .directive-title::before {
+  content: '⚠️';
+}
+
+.prose .directive-warning {
+  border-left-color: #ef4444;
+  background: color-mix(in srgb, #ef4444 8%, var(--surface));
+}
+.prose .directive-warning .directive-title::before {
+  content: '⛔';
+}
+
+
+/* ============================================================
+   Definition lists
+   ============================================================ */
+
+.prose dl {
+  margin: 1em 0;
+}
+
+.prose dl dt {
+  margin-top: 0.6em;
+  font-weight: 700;
+}
+
+.prose dl dd {
+  margin: 0 0 0.4em 1.2em;
+  color: var(--text-soft);
+}
+
+/* ============================================================
+   Task lists
+   ============================================================ */
+
+.prose ul.contains-task-list {
+  padding-left: 0.2em;
+}
+
+.prose .task-list-item {
+  list-style: none;
+}
+
+.prose .task-list-item input[type='checkbox'] {
+  accent-color: var(--accent);
+  margin-right: 0.5em;
+}
+
+/* ============================================================
+   Footnotes
+   ============================================================ */
+
+.prose .footnotes {
+  margin-top: 2em;
+  padding-top: 1em;
+  border-top: 1px solid var(--border);
+  font-size: 0.85em;
+  color: var(--text-soft);
+}
+
+.prose .footnotes hr {
+  display: none;
+}
+
+/* ============================================================
+   Media
+   ============================================================ */
+
+.prose img {
+  display: block;
+  margin: 1.2em auto;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.prose video {
+  display: block;
+  width: 100%;
+  margin: 1.2em auto;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  background: #000;
+}
+
+.prose iframe {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: var(--radius);
+}
+
+/* Markdown --- */
+.prose hr {
+  border-color: #40d400;
+}
+
+/* ============================================================
+   Tables
+   ============================================================ */
+
+.prose table {
+  width: 100%;
+  margin: 1.2em 0;
+  border-collapse: collapse;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  font-size: 0.95rem;
+}
+
+.prose th,
+.prose td {
+  border: 1px solid var(--border);
+  padding: 0.5em 0.85em;
+}
+
+.prose th {
+  background: var(--surface-2);
+  font-weight: 600;
+}
+
+/* ============================================================
+   Inline code
+   ============================================================ */
+
+.prose :not(pre) > code {
+  /* font-family: var(--font-mono); */
+  padding: 0.1em 0.1em;
+  border-radius: 6px;
+  background: #c0f000;
+ 
+  color: #000000;
+}
+
+/* ============================================================
+   Code blocks
+   ============================================================ */
+
+.prose .code-block {
+  position: relative;
+  margin: 1.3em 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--surface-2);
+}
+
+.prose .code-block-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.3rem 0.8rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  user-select: none;
+}
+
+.prose .code-block-lang {
+  color: var(--accent-strong);
+  font-weight: 700;
+}
+
+.prose .code-block-filename {
+  color: var(--text-soft);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.prose .code-block-spacer {
+  flex: 1;
+}
+
+/* 所有复制按钮共用 */
+.prose .code-block-copy,
+.prose .code-block-copy--float {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 22px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-faint);
+  font-size: 0.85rem;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    color var(--transition-fast),
+    background var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.prose .code-block-copy:hover,
+.prose .code-block-copy--float:hover {
+  color: var(--hover);
+  background: var(--surface);
+  border-color: var(--border-strong);
+}
+
+/* 无语言/无文件名代码块的悬浮复制按钮 */
+.prose .code-block-copy--float {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  opacity: 0;
+  border-color: var(--border);
+  background: color-mix(in srgb, var(--surface) 70%, transparent);
+  transition:
+    opacity 0.18s ease,
+    color var(--transition-fast),
+    background var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.prose .code-block:hover .code-block-copy--float {
+  opacity: 1;
+}
+
+/* ---------- code content ---------- */
+
+.prose .code-block pre,
+.prose pre.shiki {
+  margin: 0;
+  padding: 1em 1.15em 1em 1.6em;
+  border: 0;
+  border-radius: 0;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+  line-height: 1.65;
+}
+
+.prose .code-block pre code,
+.prose pre.shiki code {
+  display: block;
+  min-width: max-content;
+}
+
+/* ---------- Shiki ---------- */
+
+.shiki,
+.shiki span {
+  color: var(--shiki-light);
+  background-color: var(--shiki-light-bg);
+}
+
+html[data-code-scheme='dark'] .shiki,
+html[data-code-scheme='dark'] .shiki span {
+  color: var(--shiki-dark);
+  background-color: var(--shiki-dark-bg);
+}
+
+/* ============================================================
+   Math
+   ============================================================ */
+
+.prose .katex-display {
+  margin: 1.2em 0;
+  padding: 0.5em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.prose .katex {
+  font-size: 1.05em;
+}
+
+/* ============================================================
+   Copy toast
+   ============================================================ */
+
+/* 复制反馈提示(顶栏展开块中的微信号等)。原为 Footer.astro 的局部样式,
+   页脚移除后移到全局,视觉保持不变。 */
+.copy-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translate(-50%, 12px);
+  z-index: 80;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 88%, transparent);
+  color: var(--bg);
+  font-size: 0.88rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-strong);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.22s ease,
+    transform 0.22s ease;
+}
+.copy-toast.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* ============================================================
+   Search palette
+   ============================================================ */
+
+mark.search-hit {
+  background: var(--mark-bg);
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 1px;
+}
+
+/* ============================================================
+   Reduced motion
+   ============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

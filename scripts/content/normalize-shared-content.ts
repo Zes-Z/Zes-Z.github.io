@@ -1,4 +1,4 @@
-/** Adapt legacy album indexes to the Zes4U media index without changing stored files. */
+/** Adapt legacy album indexes to the Zs4u media index without changing stored files. */
 export function normalizeAlbumIndex(text: string, { includeDrafts = false }: { includeDrafts?: boolean } = {}) {
   const input = JSON.parse(text);
   const legacyList = Array.isArray(input);

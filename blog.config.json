@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "activeTheme": "Aitai",
+  "activeTheme": "Zs4u",
   "site": {
     "url": "https://zes-z.github.io",
     "base": "/",
@@ -16,7 +16,7 @@
       "picture": "album"
     },
     "contentPriority": [
-      "Zes4U",
+      "Zs4u",
       "Aitai"
     ]
   },
@@ -38,8 +38,8 @@
     }
   },
   "projects": {
-    "Zes4U": {
-      "path": "Blog/Zes4U",
+    "Zs4u": {
+      "path": "Blog/Zs4u",
       "type": "theme",
       "components": "src/components",
       "content": [
@@ -59,25 +59,6 @@
         "FriendCards.astro": "FriendCards.astro"
       }
     },
-    "Aitai": {
-      "path": "Blog/Aitai",
-      "type": "theme",
-      "components": "src/components",
-      "content": [
-        "post",
-        "album",
-        "project",
-        "welcome-site",
-        "friend.json",
-        "avatar",
-        "resume"
-      ],
-      "componentMap": {
-        "FriendCards.astro": "FriendCards.astro",
-        "MarkdownArticle.astro": "MarkdownArticle.astro",
-        "FriendLinks.astro": "FriendLinks.astro"
-      }
-    },
     "funiki": {
       "path": "Blog/funiki",
       "type": "theme",
@@ -92,9 +73,7 @@
       ],
       "astroConfig": "astro.theme.config.mjs",
       "componentMap": {
-        "FriendCards.astro": "FriendCards.astro",
-        "MarkdownArticle.astro": "MarkdownArticle.astro",
-        "FriendLinks.astro": "FriendLinks.astro"
+        "FriendCards.astro": "FriendCards.astro"
       }
     }
   },

@@ -14,12 +14,12 @@ export function relativeContentPath(base: string, canonical: string, file: strin
 }
 
 /**
- * Parse one Zest Markdown file.
+ * Parse one Zs4u Markdown file.
  *
  * - Normalize `tag` to string[]
  * - Use file creation time as the fallback for `pubDate`
  */
-async function parseZestFile(
+async function parseZs4uFile(
   content: string,
   filePath: string,
 ): Promise<{
@@ -130,7 +130,7 @@ export function astroProjectLoader<C extends NativeContext>(
 }
 
 /**
- * Custom content loader for Zest Markdown files.
+ * Custom content loader for Zs4u Markdown files.
  *
  * Structure:
  *
@@ -144,8 +144,8 @@ export function astroProjectLoader<C extends NativeContext>(
  *
  * Examples:
  *
- *   hello-zest/en.md
- *   → en/hello-zest
+ *   hello-zs4u/en.md
+ *   → en/hello-zs4u
  *
  *   电路学/一、基本电路观念/zh.md
  *   → zh/电路学/一、基本电路观念
@@ -155,9 +155,9 @@ export function astroProjectLoader<C extends NativeContext>(
  *   false → top-level Markdown
  *   true  → Markdown inside a subdirectory
  */
-export function zestLoader(options: { base: string }): Loader {
+export function zs4uLoader(options: { base: string }): Loader {
   return {
-    name: 'zest-loader',
+    name: 'zs4u-loader',
 
     load: async ({
       config,
@@ -203,7 +203,7 @@ export function zestLoader(options: { base: string }): Loader {
         const contents = await readFile(absPath, 'utf8');
         const fileRel = relToRoot(absPath);
 
-        const { frontmatter, body } = await parseZestFile(
+        const { frontmatter, body } = await parseZs4uFile(
           contents,
           absPath,
         );

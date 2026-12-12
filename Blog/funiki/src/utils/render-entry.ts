@@ -26,7 +26,7 @@ function sourcePath(entry: Entry) {
   return index >= 0 ? path.slice(index + '/content/'.length) : `${entry.collection}/${entry.id}.md`;
 }
 
-/** Retain funiki's sheet navigation while using Zes4U's Markdown pipeline. */
+/** Retain funiki's sheet navigation while using Zs4u's Markdown pipeline. */
 export function createEntryRenderer(entries: Entry[], lang: Lang) {
   const sheets = new Map(entries.map(entry => [sourcePath(entry), `${entry.collection}:${entry.id}`]));
   const postIds = new Set(entries.filter(entry => entry.collection === 'post').map(entry => entry.id));
