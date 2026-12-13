@@ -23,7 +23,7 @@ const items = headings.filter(
       class="toc"
       aria-label={t(lang, 'post.toc')}
       data-toc
-      data-lenis-prevent
+      data-lenis-prevent-wheel
     >
       <ol class="toc-list">
         {
@@ -75,25 +75,22 @@ const items = headings.filter(
       );
 
     if (entries.length > 0) {
+      let active = -1;
       const update = () => {
-        const pos = window.scrollY + 96;
-        let current = entries[0]!.el;
-
-        for (const { el } of entries) {
-          if (el.getBoundingClientRect().top + window.scrollY <= pos) {
-            current = el;
-          }
+        let low = 0;
+        let high = entries.length;
+        while (low + 1 < high) {
+          const mid = Math.floor((low + high) / 2);
+          if (entries[mid].el.getBoundingClientRect().top <= 96) low = mid;
+          else high = mid;
         }
-
-        links.forEach((link) => {
-          const active = link.hash === `#${current.id}`;
-          link.classList.toggle('is-active', active);
-          if (active) {
-            link.setAttribute('aria-current', 'location');
-          } else {
-            link.removeAttribute('aria-current');
-          }
-        });
+        if (active === low) return;
+        const previous = entries[active]?.link;
+        previous?.classList.remove('is-active');
+        previous?.removeAttribute('aria-current');
+        active = low;
+        entries[active].link.classList.add('is-active');
+        entries[active].link.setAttribute('aria-current', 'location');
       };
 
       links.forEach((link) => {
@@ -103,8 +100,9 @@ const items = headings.filter(
           );
           if (!target) return;
           event.preventDefault();
-          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          history.replaceState(null, '', link.hash);
+          event.stopPropagation();
+          target.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+          history.replaceState(history.state, '', link.hash);
         });
       });
 
@@ -117,6 +115,7 @@ const items = headings.filter(
   window.addEventListener('resize', () => currentUpdate?.());
 
   init();
+  document.addEventListener('astro:before-swap', () => { currentUpdate = null; });
   document.addEventListener('astro:page-load', init);
 </script>
 

@@ -44,6 +44,7 @@
       "components": "src/components",
       "content": [
         "post",
+        "project",
         "album",
         "welcome-site",
         "friend.json",

@@ -1,13 +1,8 @@
-import { LANGUAGES, type Language } from '../types';
+import type { Language } from '../types';
 import { contentAssetUrl } from '@tools/content/assets.ts';
+import { basePath } from './routes';
 
-/**
- * 站点部署子路径(base,如 GitHub Pages 项目页的 `/repo/`)。
- * 所有站内绝对路径都应经过 withBase 处理,否则项目页部署会 404。
- */
-function basePath(): string {
-  return import.meta.env.BASE_URL.replace(/\/$/, '');
-}
+export { localizePath } from './routes';
 
 /** 给站内绝对路径加上部署 base 前缀。 */
 export function withBase(path: string): string {
@@ -75,33 +70,6 @@ export function archiveHref(lang: Language): string {
 /** Archive page filtered by a category, e.g. `/zh/archive?category=Musing`. */
 export function archiveCategoryHref(lang: Language, category: string): string {
   return `${archiveHref(lang)}?category=${encodeURIComponent(category)}`;
-}
-
-/**
- * Translate a URL of the current language into the same page in another
- * language. Page paths and query parameters are kept intact; only the leading
- * language segment changes. This also covers new and nested routes without
- * needing to maintain a separate allowlist.
- */
-export function localizePath(
-  pathname: string,
-  targetLang: Language,
-): string {
-  const base = basePath();
-  const withoutBase = base && (pathname === base || pathname.startsWith(`${base}/`))
-    ? pathname.slice(base.length)
-    : pathname;
-  const suffixAt = withoutBase.search(/[?#]/);
-  const pathOnly = suffixAt < 0 ? withoutBase : withoutBase.slice(0, suffixAt);
-  const suffix = suffixAt < 0 ? '' : withoutBase.slice(suffixAt);
-  const segments = pathOnly.split('/').filter(Boolean);
-
-  const currentLang = segments[0]?.replace(/\.html$/, '');
-  if (LANGUAGES.some((lang) => lang === currentLang)) segments.shift();
-
-  const localizedPath = `/${targetLang}${segments.length ? `/${segments.join('/')}` : ''}`;
-
-  return `${withBase(localizedPath)}${suffix}`;
 }
 
 export function iconSrc(name: string): string {

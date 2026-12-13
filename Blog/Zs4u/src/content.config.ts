@@ -1,6 +1,8 @@
 import { contentDirectory } from '@tools/content/content-location.mjs';
+import { astroProjectLoader } from '@tools/content/load-content.ts';
 
 import { defineCollection } from 'astro:content';
+import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 import { zs4uLoader } from './loaders/zs4u';
@@ -14,6 +16,9 @@ import { zs4uLoader } from './loaders/zs4u';
  *
  *   顶层 lang.md = 正式文章
  *   子目录中的 lang.md = 外挂子文档，不进入归档等文章列表
+ *
+ * projects:
+ *   src/content/project/<slug>/{zh,en,ja}.md
  *
  * pages:
  *   src/content/welcome-site/{zh,en,ja}.md
@@ -56,6 +61,22 @@ export const collections = {
        * true  = subpage
        */
       isSubpage: z.boolean().default(false),
+    }),
+  }),
+
+  project: defineCollection({
+    loader: astroProjectLoader(glob, { base: contentDirectory('project') }),
+    schema: ({ image }) => z.object({
+      title: z.string(),
+      index: z.string(),
+      summary: z.string(),
+      date: z.string(),
+      tags: z.array(z.string()),
+      cover: image().optional(),
+      coverAlt: z.string().optional(),
+      draft: z.boolean(),
+      link: z.string().optional(),
+      linkLabel: z.string().optional(),
     }),
   }),
 

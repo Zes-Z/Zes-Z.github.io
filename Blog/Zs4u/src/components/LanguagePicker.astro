@@ -3,8 +3,7 @@ import { siteConfig } from "@theme-root/SiteConfig";
 import { getCollection } from 'astro:content';
 import { t } from "@theme/i18n";
 import type { Language } from "@theme/types";
-import { localizePath, withBase } from "@theme/utils/paths";
-import { iconSrc } from "@theme/utils/paths";
+import { iconSrc, localizePath, withBase } from "@theme/utils/paths";
 
 interface Props {
   lang: Language;
@@ -17,20 +16,20 @@ const { lang, pathname } = Astro.props;
 const langs = siteConfig.langs;
 const next = langs[(langs.indexOf(lang) + 1) % langs.length]!;
 const nextLabel = t(next, 'lang.name');
-let nextHref = localizePath(pathname, next);
-const postPath = /\/[^/]+\/posts\/(.+?)(?:\.html)?\/?$/.exec(pathname);
+let hasTranslation = true;
+const postPath = /\/[^/]+\/posts\/(.+?)(?:\.html)?\/?$/.exec(pathname.split(/[?#]/)[0]);
 if (postPath) {
   const slug = decodeURIComponent(postPath[1]!);
   const translations = await getCollection('post', entry => entry.id === `${next}/${slug}` && !entry.data.draft);
-  if (!translations.length) nextHref = withBase(`/${next}`);
+  hasTranslation = translations.length > 0;
 }
 ---
 
 <language-picker>
   <a
     class="icon-btn lang-btn"
-    href={nextHref}
-    data-language-switch
+    href={hasTranslation ? localizePath(pathname, next) : withBase(`/${next}`)}
+    data-language-switch={hasTranslation ? next : ''}
     aria-label={`${t(lang, 'lang.switch')} → ${nextLabel}`}
   >
     <span class="nav-icon">
@@ -41,18 +40,47 @@ if (postPath) {
 </language-picker>
 
 <script>
-  // Astro builds this header with a pathname, but the current query/hash can
-  // be client-side state (for example an archive filter or post section).
+  import { localizePath } from '@theme/utils/routes';
+  import type { Language } from '@theme/types';
+
+  // 在 ClientRouter 读取链接前，带上当前相册路径、归档筛选和页内锚点。
   document.addEventListener('click', (event) => {
     if (!(event.target instanceof Element)) return;
     const link = event.target.closest<HTMLAnchorElement>('[data-language-switch]');
-    if (!link) return;
+    const lang = link?.dataset.languageSwitch as Language | undefined;
+    if (!link || !lang) return;
+    link.href = localizePath(location.pathname + location.search + location.hash, lang);
+  }, { capture: true });
 
-    const destination = new URL(link.href);
-    const current = new URL(window.location.href);
-    destination.search = current.search;
-    destination.hash = current.hash;
-    link.href = destination.href;
+  document.addEventListener('astro:before-swap', (event) => {
+    if (!event.sourceElement?.getAttribute('data-language-switch')) return;
+
+    const { scrollX, scrollY } = window;
+    // 译文段落长短不同，先按相同的标题定位，再按对应的章节顺序定位。
+    const selector = '.post-body :is(h2, h3, h4)';
+    const headings = [...document.querySelectorAll<HTMLElement>(selector)];
+    const translated = event.newDocument.querySelectorAll<HTMLElement>(selector);
+    const matchHeading = (heading: HTMLElement, index: number) =>
+      event.newDocument.getElementById(heading.id) ??
+      (headings.length === translated.length && translated[index]?.tagName === heading.tagName
+        ? translated[index] : undefined);
+    const index = headings.findLastIndex(heading => heading.getBoundingClientRect().top <= 96);
+    const anchor = headings[index];
+    const target = anchor && matchHeading(anchor, index);
+    const offset = anchor?.getBoundingClientRect().top ?? 0;
+
+    if (event.to.hash) {
+      const hashIndex = headings.findIndex(heading => '#' + encodeURIComponent(heading.id) === event.to.hash);
+      if (hashIndex >= 0) event.to.hash = matchHeading(headings[hashIndex], hashIndex)?.id ?? '';
+    }
+
+    // Astro 在交换文档后将滚动位置清零。在下一帧绘制前恢复，仅作用于本次语言切换。
+    document.addEventListener('astro:after-swap', () => {
+      const top = target?.isConnected
+        ? window.scrollY + target.getBoundingClientRect().top - offset
+        : scrollY;
+      window.scrollTo({ left: scrollX, top, behavior: 'instant' });
+    }, { capture: true, once: true, signal: event.signal });
   });
 </script>
 

@@ -23,6 +23,10 @@ const en = {
   'menu.label': 'Links',
 
   'home.pinned': 'Pinned',
+  'home.projects': 'Projects',
+  'project.directory': 'Project list',
+  'project.about': 'About the project',
+  'project.source': 'Source code',
 
 
   'archive.categories': 'Categories',
@@ -60,6 +64,10 @@ const zh: Record<UiKey, string> = {
   'menu.label': '链接',
 
   'home.pinned': '置顶文章',
+  'home.projects': '项目',
+  'project.directory': '项目目录',
+  'project.about': '项目介绍',
+  'project.source': '项目源码',
 
 
   'archive.categories': '分类',
@@ -96,6 +104,10 @@ const ja: Record<UiKey, string> = {
   'menu.label': 'リンク',
 
   'home.pinned': 'ピン留め記事',
+  'home.projects': 'プロジェクト',
+  'project.directory': 'プロジェクト一覧',
+  'project.about': 'プロジェクト紹介',
+  'project.source': 'ソースコード',
 
 
   'archive.categories': 'カテゴリ',

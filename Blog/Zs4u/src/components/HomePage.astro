@@ -2,6 +2,7 @@
 import BaseLayout from "@theme/layouts/BaseLayout.astro";
 import Hero from "@components/Hero.astro";
 import PinnedGrid from "@components/PinnedGrid.astro";
+import ProjectsSection from "@components/ProjectsSection.astro";
 import { siteConfig, siteSubtitle } from "@theme-root/SiteConfig";
 import { t, localize } from "@theme/i18n";
 import type { Language } from "@theme/types";
@@ -76,6 +77,7 @@ const heroSubtitle = heroSubtitleText ? localize(heroSubtitleText, lang) : undef
       </section>
     )
   }
+  <ProjectsSection {lang} />
 </BaseLayout>
 
 <style>
