@@ -1,0 +1,412 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+import { normalizeContentGlob } from '@tools/content/normalize-content-glob.ts';
+import { compareProjectOrder, resolveProjectCover } from '@tools/content/normalize-shared-content.ts';
+import { t } from '@theme/i18n';
+import type { Language } from '@theme/types';
+import { assetHref } from '@theme/utils/paths';
+
+interface Props {
+  lang: Language;
+}
+
+const { lang } = Astro.props;
+const entries = await getCollection('project', ({ id, data }) => !data.draft && id.endsWith(`/${lang}`));
+entries.sort((a, b) => compareProjectOrder(a.data, b.data));
+
+const images = normalizeContentGlob(import.meta.glob<ImageMetadata>(
+  '@content/project/**/*.{png,jpg,jpeg,webp,avif,gif,svg,PNG,JPG,JPEG,WEBP,AVIF,GIF,SVG}',
+  { eager: true, import: 'default' },
+));
+
+const projects = await Promise.all(entries.map(async (entry) => {
+  const { Content } = await render(entry);
+  const { data } = entry;
+  const slug = entry.id.slice(0, -(lang.length + 1));
+  const cover = resolveProjectCover(entry.id, data.cover, images);
+  const optimizeCover = cover && cover.format !== 'svg' && cover.format !== 'gif';
+  const widths = optimizeCover
+    ? [400, 680, 1000, 1440].filter(width => width <= cover.width)
+    : undefined;
+  // Existing entries already include the source link in their Markdown.
+  const hasSourceLink = data.link && entry.body?.includes(`](${data.link})`);
+  const source = data.link && !hasSourceLink ? assetHref(data.link) : undefined;
+  return {
+    id: `project-${slug}`,
+    index: data.index.trim(),
+    data,
+    cover,
+    optimizeCover,
+    widths: widths?.length ? widths : undefined,
+    Content,
+    source,
+    hasDetails: Boolean(entry.body?.trim() || source),
+  };
+}));
+---
+
+{projects.length > 0 && (
+  <section id="projects" class="projects-section container-x" aria-labelledby="projects-title" data-projects>
+    <h2 id="projects-title" class="section-title">{t(lang, 'home.projects')}</h2>
+
+    <div class="projects-layout">
+      <nav class="projects-directory" aria-label={t(lang, 'project.directory')}>
+        <ol class="projects-list" data-project-list>
+          {projects.map(({ id, index, data }) => (
+            <li>
+              <a class="project-pick" href={`#${encodeURIComponent(id)}`} aria-controls={id} data-project-pick>
+                <span class="project-pick-index">{index}</span>
+                <span class="project-pick-title">{data.title}</span>
+                {data.summary && <span class="project-pick-summary">{data.summary}</span>}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+
+      <div class="projects-content" data-project-content>
+        {projects.map(({ id, data, cover, optimizeCover, widths, Content, source, hasDetails }) => (
+          <article id={id} class="project-panel" aria-labelledby={`${id}-title`} data-project-panel>
+            {cover && (
+              <figure class="project-cover" data-project-cover>
+                <Image
+                  src={cover}
+                  alt={data.coverAlt ?? ''}
+                  widths={widths}
+                  sizes={widths ? '(max-width: 760px) 90vw, min(57vw, 680px)' : undefined}
+                  format={optimizeCover ? 'avif' : undefined}
+                  loading="lazy"
+                  decoding="async"
+                  draggable="false"
+                />
+              </figure>
+            )}
+
+            <header class="project-heading">
+              <h3 id={`${id}-title`} data-project-title>{data.title}</h3>
+              {data.summary && <p class="project-summary">{data.summary}</p>}
+              {(data.date || data.tags.length > 0) && (
+                <div class="project-meta">
+                  {data.date && <span class="project-date">{data.date}</span>}
+                  {data.tags.map(tag => <span class="chip chip--plain">{tag}</span>)}
+                </div>
+              )}
+            </header>
+
+            {hasDetails && (
+              <div class="project-about">
+                <h4>{t(lang, 'project.about')}</h4>
+                <div class="prose project-prose">
+                  <Content />
+                  {source && <p><a href={source}>{data.linkLabel || t(lang, 'project.source')}</a></p>}
+                </div>
+              </div>
+            )}
+          </article>
+        ))}
+      </div>
+    </div>
+    <div class="sr-only" role="status" data-project-status></div>
+  </section>
+)}
+
+<script>
+  function bindProjectShowcase() {
+    const section = document.querySelector<HTMLElement>('[data-projects]');
+    if (!section || section.dataset.ready) return;
+
+    const list = section.querySelector<HTMLOListElement>('[data-project-list]')!;
+    const content = section.querySelector<HTMLElement>('[data-project-content]')!;
+    const status = section.querySelector<HTMLElement>('[data-project-status]')!;
+    const links = Array.from(list.querySelectorAll<HTMLAnchorElement>('[data-project-pick]'));
+    const panels = Array.from(content.querySelectorAll<HTMLElement>('[data-project-panel]'));
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    section.dataset.ready = 'true';
+
+    let current = -1;
+    let swipe: { id: number; x: number; y: number } | undefined;
+
+    function activate(index: number, interaction?: 'directory' | 'swipe') {
+      const panel = panels[index];
+      if (!panel) return;
+
+      if (index !== current) {
+        const direction = index > current ? 1 : -1;
+        current = index;
+        panels.forEach((entry, position) => { entry.hidden = position !== index; });
+        links.forEach((link, position) => {
+          if (position === index) link.setAttribute('aria-current', 'true');
+          else link.removeAttribute('aria-current');
+        });
+
+        // Keep the current card in view on the mobile directory's horizontal axis.
+        if (list.scrollWidth > list.clientWidth) {
+          const left = links[index].getBoundingClientRect().left - list.getBoundingClientRect().left;
+          list.scrollBy({ left, behavior: interaction && !reducedMotion.matches ? 'smooth' : 'instant' });
+        }
+
+        if (interaction) {
+          status.textContent = panel.querySelector('[data-project-title]')?.textContent ?? '';
+          const cover = panel.querySelector<HTMLElement>('[data-project-cover]');
+          if (cover && !reducedMotion.matches) {
+            cover.getAnimations().forEach(animation => animation.cancel());
+            cover.animate(
+              [{ opacity: 0.6, transform: `translateX(${direction * 8}px)` }, { opacity: 1, transform: 'none' }],
+              { duration: 240, easing: 'ease-out' },
+            );
+          }
+        }
+      }
+
+      if (interaction === 'directory') {
+        const scrollPadding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+        if (content.getBoundingClientRect().top < scrollPadding) {
+          content.scrollIntoView({ block: 'start', behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+        }
+      }
+    }
+
+    const initial = section.dataset.selectedProject
+      ? panels.findIndex(panel => panel.id === section.dataset.selectedProject)
+      : links.findIndex(link => link.hash === window.location.hash);
+    activate(Math.max(initial, 0));
+
+    list.addEventListener('click', (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = (event.target as Element).closest<HTMLAnchorElement>('[data-project-pick]');
+      const index = link ? links.indexOf(link) : -1;
+      if (index < 0) return;
+      event.preventDefault();
+      // Lenis handles unenhanced anchor links at window level.
+      event.stopPropagation();
+      activate(index, 'directory');
+    });
+
+    content.addEventListener('pointerdown', (event) => {
+      if (
+        event.pointerType !== 'touch' || !event.isPrimary ||
+        !(event.target as Element).closest('[data-project-cover]')
+      ) return;
+      swipe = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    });
+
+    content.addEventListener('pointercancel', (event) => {
+      if (swipe?.id === event.pointerId) swipe = undefined;
+    });
+
+    content.addEventListener('pointerup', (event) => {
+      if (!swipe || swipe.id !== event.pointerId) return;
+      const dx = event.clientX - swipe.x;
+      const dy = event.clientY - swipe.y;
+      swipe = undefined;
+      if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+        activate(current + (dx < 0 ? 1 : -1), 'swipe');
+      }
+    });
+  }
+
+  bindProjectShowcase();
+  document.addEventListener('astro:before-swap', (event) => {
+    if (!event.sourceElement?.getAttribute('data-language-switch')) return;
+    const active = document.querySelector('[data-project-panel]:not([hidden])');
+    const section = event.newDocument.querySelector<HTMLElement>('[data-projects]');
+    if (active && section) section.dataset.selectedProject = active.id;
+  });
+  document.addEventListener('astro:after-swap', bindProjectShowcase);
+</script>
+
+<style>
+  .projects-section {
+    min-block-size: 100svh;
+    padding-block: clamp(2.5rem, 6svh, 4rem) clamp(2rem, 5svh, 3.5rem);
+  }
+
+  .projects-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    align-items: start;
+  }
+
+  .projects-directory {
+    position: sticky;
+    top: calc(var(--header-h) + 1rem);
+    padding-inline-end: clamp(0.9rem, 2vw, 1.75rem);
+  }
+
+  .projects-list {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .project-pick {
+    display: grid;
+    grid-template-columns: minmax(2ch, max-content) minmax(0, 1fr);
+    column-gap: 0.7rem;
+    row-gap: 0.2rem;
+    align-items: baseline;
+    padding: 0.65rem 0.75rem;
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    text-decoration: none;
+    transition: background-color var(--transition-fast);
+  }
+
+  .project-pick:hover {
+    background: color-mix(in srgb, var(--sky) 8%, transparent);
+    color: var(--text);
+  }
+
+  .project-pick[aria-current='true'] {
+    background: color-mix(in srgb, var(--sky) 15%, transparent);
+  }
+
+  .project-pick:focus-visible {
+    outline: 2px solid var(--sky);
+    outline-offset: -2px;
+  }
+
+  .project-pick-index {
+    color: var(--text-soft);
+    font: 0.78rem/1.35 var(--font-mono);
+  }
+
+  .project-pick[aria-current='true'] .project-pick-index {
+    color: var(--accent-strong);
+  }
+
+  .project-pick-title {
+    font-size: 0.94rem;
+    font-weight: 650;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  .project-pick-summary {
+    grid-column: 2;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    color: var(--text-soft);
+    font-size: 0.8rem;
+    line-height: 1.5;
+  }
+
+  .projects-content {
+    min-inline-size: 0;
+    border-inline-start: 1px solid var(--border);
+    padding-inline-start: clamp(1.4rem, 3.25vw, 2.5rem);
+  }
+
+  .projects-section:not([data-ready]) .project-panel + .project-panel {
+    margin-block-start: 2.75rem;
+  }
+
+  .project-cover {
+    margin: 0;
+    border-radius: var(--radius-lg);
+    background: var(--surface-2);
+    overflow: hidden;
+    touch-action: pan-y pinch-zoom;
+  }
+
+  .project-cover :global(img),
+  .project-prose :global(img) {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+
+  .project-heading { margin-block-start: 1.15rem; }
+  .project-panel:not(:has(.project-cover)) .project-heading { margin-block-start: 0; }
+
+  .project-heading h3 {
+    margin: 0;
+    font-size: clamp(1.65rem, 3.2vw, 2.5rem);
+    font-weight: 750;
+    line-height: 1.15;
+    letter-spacing: -0.035em;
+    overflow-wrap: anywhere;
+  }
+
+  .project-summary {
+    margin: 0.4rem 0 0;
+    color: var(--text-soft);
+    font-size: 0.95rem;
+  }
+
+  .project-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+    margin-block-start: 0.6rem;
+  }
+
+  .project-date {
+    margin-inline-end: 0.35rem;
+    color: var(--text-soft);
+    font: 0.78rem var(--font-mono);
+  }
+
+  .project-about {
+    margin-block-start: 1rem;
+    padding-block-start: 0.9rem;
+    border-block-start: 1px solid var(--border);
+  }
+
+  .project-about h4 {
+    margin: 0 0 0.4rem;
+    font-weight: 700;
+  }
+
+  .project-prose { font-size: 0.95rem; }
+
+  @media (max-width: 760px) {
+    .projects-layout { display: block; }
+
+    .projects-directory {
+      position: static;
+      padding: 0 0 0.85rem;
+      margin-block-end: 1rem;
+      border-block-end: 1px solid var(--border);
+    }
+
+    .projects-list {
+      display: flex;
+      align-items: stretch;
+      gap: 0.45rem;
+      overflow-x: auto;
+      scroll-snap-type: x proximity;
+      scrollbar-width: none;
+    }
+
+    .projects-list li {
+      flex: 0 0 clamp(9.25rem, 63%, 14rem);
+      scroll-snap-align: start;
+    }
+
+    .project-pick {
+      block-size: 100%;
+      align-content: start;
+    }
+
+    .project-pick-summary { -webkit-line-clamp: 2; }
+
+    .projects-content {
+      padding: 0;
+      border: 0;
+    }
+
+    .project-cover { border-radius: var(--radius); }
+  }
+
+  @media (max-height: 640px) {
+    .projects-directory { position: static; }
+  }
+</style>
