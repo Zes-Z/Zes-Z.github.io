@@ -271,7 +271,21 @@ function archiveMove(source, destination) {
   return destination;
 }
 
-export function prepare(root = ROOT, { quiet = false, discoverProjects = true, themeIds } = {}) {
+// Only the shipped, unedited About files are placeholders. A custom title,
+// extra frontmatter or any body text belongs to the author.
+const aboutTemplates = new Map([
+  ['about/zh.md', '关于在时'],
+  ['about/en.md', 'About Zes'],
+  ['about/ja.md', '在時について'],
+]);
+
+function isAboutTemplate(file, title) {
+  if (!lstatSync(file).isFile()) return false;
+  const text = readFileSync(file, 'utf8').replaceAll('\r\n', '\n').trim();
+  return !text || text === `---\ntitle: "${title}"\n---`;
+}
+
+export function prepare(root = ROOT, { quiet = false, discoverProjects = true, themeIds, beforeReplace } = {}) {
   const config = synchronizeWorkspace(root, { discoverProjects });
   mkdirSync(inside(root, config.shared.content), { recursive: true });
   mkdirSync(inside(root, config.shared.components), { recursive: true });
@@ -317,6 +331,7 @@ export function prepare(root = ROOT, { quiet = false, discoverProjects = true, t
         const to = destination(from);
         const bytes = statSync(from).size;
         const hash = digest(from);
+        const template = kind === 'content' && aboutTemplates.get(portable(relative(target, to)));
         if (!present(to)) {
           mkdirSync(dirname(to), { recursive: true });
           renameSync(from, to);
@@ -324,6 +339,10 @@ export function prepare(root = ROOT, { quiet = false, discoverProjects = true, t
         } else if (statSync(to).isFile() && hash === digest(to)) {
           unlinkSync(from);
           record({ action: 'deduplicated', project, kind, source: rel(from), target: rel(to), bytes, sha256: hash });
+        } else if (template && isAboutTemplate(to, template) && !isAboutTemplate(from, template)) {
+          beforeReplace?.(to);
+          renameSync(from, to);
+          record({ action: 'filled-template', project, kind, source: rel(from), target: rel(to), bytes, sha256: hash });
         } else {
           const archive = archiveMove(from, resolve(state, 'conflicts', project, kind, name));
           record({ action: 'conflict', project, kind, source: rel(from), target: rel(to), preserved: rel(archive), bytes, sha256: hash });
@@ -357,7 +376,17 @@ export function prepare(root = ROOT, { quiet = false, discoverProjects = true, t
       if (existsSync(contentSource) && realpathSync(contentSource) !== realpathSync(contentRoot)) throw new Error(`${name} 的内容链接指向不明。`);
       unlinkSync(contentSource);
       record({ action: 'removed-content-mount', project: name, source: rel(contentSource) });
-    } else if (present(contentSource)) merge(contentSource, contentRoot, name, 'content', config.shared.directoryMap, false);
+    } else if (present(contentSource)) {
+      // A previously registered theme can gain an internal About page later.
+      // External links alone never opt a theme into the shared object.
+      const hasAbout = lstatSync(resolve(contentSource, 'about'), { throwIfNoEntry: false })?.isDirectory();
+      merge(contentSource, contentRoot, name, 'content', config.shared.directoryMap, false);
+      if (hasAbout && project.content && !project.content.includes('about')) {
+        project.content.push('about');
+        // The local source has moved. Keep its registration if a later step fails.
+        writeJSON(resolve(root, 'blog.config.json'), config);
+      }
+    }
     project.components ||= existsSync(resolve(dir, 'src/component')) ? 'src/component' : 'src/components';
     for (const [packageId, location] of Object.entries(project.packages || {})) {
       const pkg = config.projects[packageId];

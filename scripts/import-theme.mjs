@@ -283,7 +283,11 @@ export async function importTheme(root = ROOT, requested, options = {}) {
     moveDirectory(temporary, destination);
     committed = true;
     writeJSON(resolve(root, 'blog.config.json'), config);
-    prepare(root, { quiet: true, discoverProjects: false, themeIds: [id] });
+    prepare(root, {
+      quiet: true, discoverProjects: false, themeIds: [id],
+      // Restore pre-existing scaffolds too if preparation fails after merging content.
+      beforeReplace: file => snapshots.set(relative(root, file), readFileSync(file)),
+    });
   } catch (error) {
     // Only newly imported objects were migrated. Shared files always keep priority.
     if (committed) {

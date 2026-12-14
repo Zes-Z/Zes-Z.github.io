@@ -168,6 +168,7 @@ ZesBlog/
 │   ├── post/                        # 文章与任意深度章节
 │   ├── album/
 │   ├── project/
+│   ├── about/                       # 站内关于页的三语正文
 │   ├── welcome-site/
 │   └── friend.json 等数据
 ├── components/                      # 至少两个主题复用的相同组件实现
@@ -245,6 +246,9 @@ out 生成使用当前共享内容和依赖的独立 Astro 项目。部署采用
 | 文章 | content/post/**/*.md；title、description、date、category、tag、image、pined、draft；多语言与章节由公共加载器生成稳定 id 和 isSubpage |
 | 相册 | content/album/；优先读取 mediameta.json，以媒体相对文件名作为键，保留 type、title、description、date、draft、EXIF 等字段 |
 | 项目 | content/project/**/*.md；title、date、summary、category、tags、cover、draft、link、linkLabel、index；date 保留年份或日期文本，category 为项目分类。旧 year/role 只作读取兼容，项目标识统一为 slug/语言 |
+| 关于页 | `content/about/{zh,en,ja}.md`，使用 Markdown 正文及 YAML 标题 |
+
+有站内 About 页的主题可以将三语正文放在自己的 `src/content/about/`。导入或准备主题时，脚本会将正文提取到公共目录，更新内容路径，并登记 `about` 内容依赖。仅有默认标题的空模板可以被填入。已有正文或自定义元数据时，公共版本优先，差异按原规则归档。独立导出时，使用该内容的主题会把 `about/` 复制回 `src/content/`。页面路由和布局由各主题提供。
 
 文章 YAML 统一使用以下字段，保留各篇自己的标题、日期、分类、标签、封面和草稿状态：
 
