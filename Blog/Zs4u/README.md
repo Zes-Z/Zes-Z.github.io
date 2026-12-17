@@ -201,19 +201,19 @@ draft: false
 目前仓库里只有 `welcome-site`(首页左下角欢迎块指向的介绍页)。
 原 About 单页已迁至独立的 `Web/flysea` Astro 项目，首页右下角的入口在 `SiteConfig.ts` 配置。
 
-### 友链数据(`SiteConfig.ts` 的 `friends`)
+### 友链数据
 
-`SiteConfig.ts` 的 `friends` 读取公共 `content/friend.json`（独立导出后为 `src/content/friend.json`）。数据以朋友标识为键，无需重复 `id` 或默认名称；如 `cyou-daii` 默认显示为 `cyou daii`，可选填 `name` 设置昵称或译名。三个主题共用 2:1 卡片，左侧头像、关于和故事切换右侧内容。`description`、`about`、`story` 使用 `zh/en/ja`；旧数组、`desc` 与 `cn/eng/ja` 继续兼容。公共头像位于 `content/avatar/`，未填写的网站和故事可以留空。
+`/{lang}/links` 通过 `SiteConfig.ts` 的 `friends` 读取公共 `content/friend.json`（独立导出后为 `src/content/friend.json`）。卡片按数组顺序显示，名称和简介支持普通字符串及 `zh/en/ja` 对象。头像位于 `content/avatar/`，网址或头像可以留空。
 
 ```json
-{
-  "friend-id": {
-    "avatar": "/avatar/friend.jpg", "link": "",
-    "description": { "zh": "简短介绍", "en": "Introduction", "ja": "紹介" },
-    "about": { "zh": "", "en": "", "ja": "" },
-    "story": { "zh": "", "en": "", "ja": "" }
+[
+  {
+    "name": "朋友的站点",
+    "desc": { "zh": "简短介绍", "en": "Introduction", "ja": "紹介" },
+    "avatar": "/avatar/friend.jpg",
+    "link": "https://example.com/"
   }
-}
+]
 ```
 
 ## 语言与主题切换
@@ -319,7 +319,7 @@ Astro 7 · TypeScript · Tailwind CSS 4 · @astrojs/rss · unified(remark-gfm / 
 
 ## 项目结构要点
 
-- `SiteConfig.ts` — 站点级配置(nav / menu / hero 图 / 主题背景色 …);友链数据在 `src/content/friend.json`
+- `SiteConfig.ts` — 站点级配置，包括导航、Hero 图和主题背景色。友链数据在工作区的 `content/friend.json`
 - `src/loaders/zs4u.ts` — 自定义内容 loader:文件夹多语结构 → `id = <lang>/<slug>`,自动判定子文档与 `pubDate`
 - `src/utils/markdown.ts` — unified 渲染管线(指令、代码块工具栏、KaTeX、Shiki 双主题、TOC 收集)
 - `src/components/ArchivePanel.astro` — 归档页筛选与瀑布流

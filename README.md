@@ -354,29 +354,21 @@ funiki 的两个条带位于 SiteConfig.ts 的 bands.craft 和 bands.life，分�
 
 ## 友链
 
-公共数据统一维护在 `content/friend.json`。Funiki、Aitai 和 Zs4u 共用 `components/FriendCards.astro`：桌面三列、卡片宽高比 2:1、左右分区 1:5、8px 圆角。左侧的头像、关于和故事图标均匀分布，点击后在右侧切换内容；栏目名仅用于图标提示，不显示重复标题或身份标签。Funiki 与 Aitai 将友链区放在首屏下方，Zs4u 保留原有友链页。
-
-数据分为 `title` 与 `items`：`title` 按 `[zh, en, ja]` 填写分组副标题，也可使用三语对象；`items` 内以朋友标识为键，不必重复填写 `id` 或 `name`。多个分组可写成这一结构的数组。朋友显示名默认将 `-`、`_` 转为空格，例如 `cyou-daii` 显示为 `cyou daii`；需要昵称或不同译名时可选填 `name`（字符串或三语对象）。`description` 是头像页的简短介绍，`about` 和 `story` 分别是详细介绍与故事，正文可包含换行。三个内容字段统一使用 `zh/en/ja`。旧分组标题键、平铺对象、数组以及 `desc`、`cn/eng/ja` 字段继续兼容。
-
-未填 `about` 时沿用当前语言的简短介绍，未填 `story` 时显示对应语言的空状态，不混入其他语言的正文。未配置网站或头像的朋友仍会显示；空头像使用姓名首字母。`draft: true` 可隐藏朋友或整个分组。
+Zs4u 的友链页和 funiki 的首页友链区按 `content/friend.json` 的数组顺序显示卡片。每项填写 `name`、`desc`、`avatar` 和 `link`。名称与简介可采用普通字符串或 `zh/en/ja` 对象，`link` 接受 HTTP 或 HTTPS 网址。
 
 ```json
-{
-  "title": ["朋友，常联系", "Friend forever", "友達、一期一会"],
-  "items": {
-    "cyou-daii": {
-      "avatar": "/avatar/cyou daii.jpg",
-      "link": "https://davis-blog.vercel.app/",
-      "description": { "zh": "感谢他的协作。", "en": "It takes many.", "ja": "三人寄れば文殊の知恵。" },
-      "about": { "zh": "", "en": "", "ja": "" },
-      "story": { "zh": "", "en": "", "ja": "" }
-    }
+[
+  {
+    "name": "cyou daii",
+    "desc": { "zh": "感谢他的协作。", "en": "It takes many.", "ja": "三人寄れば文殊の知恵。" },
+    "avatar": "/avatar/cyou daii.jpg",
+    "link": "https://funky-roller.github.io/"
   }
-}
+]
 ```
 
-站点头像与友链头像统一放在 `content/avatar/`，简历放在 `content/resume/`，配置路径分别写 `/avatar/文件名`、`/resume/文件名`。主题的资源工具通过公共 `scripts/content/assets.ts` 解析实际 URL，开发、构建和部署子路径均可使用；友链卡片另生成缩略图。导出主题时会一并带上头像、简历和卡片组件。Hero 图、壁纸、OG 图等主题素材继续放在各自 `public/`。长正文在卡片内容区内滚动；切换语言时保留当前选中的栏目。
+`avatar` 和 `link` 可以留空。空头像或加载失败时显示名称首字母。旧 `title/items` 分组、`description` 和 `cn/eng` 语言键仍可读取。`about` 与 `story` 可提供对应栏目的正文，空白时使用原有提示或简介。`draft: true` 可隐藏条目或分组。
+
+两套主题共用 `components/FriendCards.astro`，宽屏三列、窄屏两列、手机单列。卡片宽高比为 2∶1，通过左侧的头像、关于和故事图标切换正文。站点头像与友链头像放在 `content/avatar/`，友链头像在构建时生成缩略图。导出主题时会一并带出友链数据、头像和卡片组件。
 
 五个项目的简略封面分别位于 `content/project/{zesblog,zsplayer,simpleme,dailyup,daybook}/cover.png`，中英日 Markdown 共用各自的封面。
-
-图标尺寸集中在 `components/FriendCards.astro` 的 `.friend-groups` 中：`--friend-icon-size` 控制关于/故事图标（默认 24px），`--friend-avatar-size` 控制头像与选中背景（默认 48px，窄卡片自动收小）。Funiki 的首组副标题显示在友链区标题右侧。

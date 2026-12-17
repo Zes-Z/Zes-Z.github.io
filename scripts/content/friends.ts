@@ -12,9 +12,9 @@ export interface Friend {
 export interface FriendGroup { name: string; description: string; items: Friend[] }
 
 export const friendMessages = {
-  zh: { profile: '个人概览', about: '关于 TA', story: '故事', sections: '友链信息', visit: '访问网站', emptyAbout: '暂时没有更多介绍。', emptyStory: '故事还没写下。' },
-  en: { profile: 'Profile', about: 'About', story: 'Story', sections: 'Friend details', visit: 'Visit website', emptyAbout: 'No additional introduction yet.', emptyStory: 'The story is yet to be written.' },
-  ja: { profile: 'プロフィール', about: '紹介', story: '物語', sections: '友達の情報', visit: 'サイトを開く', emptyAbout: '詳しい紹介はまだありません。', emptyStory: '物語はこれから。' },
+  zh: { listTitle: '朋友，常联系', profile: '个人概览', about: '关于 TA', story: '故事', sections: '友链信息', visit: '访问网站', emptyAbout: '暂时没有更多介绍。', emptyStory: '故事还没写下。' },
+  en: { listTitle: 'Friend forever', profile: 'Profile', about: 'About', story: 'Story', sections: 'Friend details', visit: 'Visit website', emptyAbout: 'No additional introduction yet.', emptyStory: 'The story is yet to be written.' },
+  ja: { listTitle: '友達、一期一会', profile: 'プロフィール', about: '紹介', story: '物語', sections: '友達の情報', visit: 'サイトを開く', emptyAbout: '詳しい紹介はまだありません。', emptyStory: '物語はこれから。' },
 } as const;
 
 function object(value: unknown): Record<string, unknown> | undefined {
@@ -39,20 +39,19 @@ function localized(value: unknown, lang: FriendLanguage, fallback = true): strin
 function website(value: unknown): string {
   if (typeof value !== 'string') return '';
   const link = value.trim();
-  try { if (['http:', 'https:'].includes(new URL(link).protocol)) return link; } catch { /* An unfinished website does not hide the person. */ }
-  return '';
+  return /^https?:\/\//i.test(link) && URL.canParse(link) ? link : '';
 }
 
 function isFriend(entry: Record<string, unknown>): boolean {
-  return ['name', 'avatar', 'link', 'description', 'desc', 'about', 'story'].some(key => {
+  return ['name', 'avatar', 'link', 'url', 'description', 'desc', 'about', 'story'].some(key => {
     if (typeof entry[key] === 'string' || Array.isArray(entry[key])) return true;
     const value = object(entry[key]);
     return value && ['zh', 'en', 'ja', 'cn', 'eng'].some(lang => typeof value[lang] === 'string');
   });
 }
 
-/** Groups use title: [zh, en, ja] and items keyed by friend ID. Older groups/maps/lists remain readable. */
-export function friendGroups(source: unknown, lang: FriendLanguage = 'zh'): FriendGroup[] {
+/** Read the ordered list of name/desc/link/avatar entries, including older groups and maps. */
+export function friendGroups(source: unknown, lang: FriendLanguage = 'zh', flatListTitle = ''): FriendGroup[] {
   const groups: FriendGroup[] = [];
   let sequence = 0;
   const read = (value: unknown, key = ''): Friend[] => {
@@ -62,9 +61,10 @@ export function friendGroups(source: unknown, lang: FriendLanguage = 'zh'): Frie
     if (!name) return [];
     const id = key || (typeof entry.id === 'string' && entry.id.trim() ? entry.id.trim() : `friend-${sequence}`);
     sequence += 1;
-    const description = localized(entry.description ?? entry.desc, lang, false);
+    const description = localized(entry.desc ?? entry.description, lang, false);
     return [{
-      id, name, description, link: website(entry.link),
+      id, name, description,
+      link: website(entry.link ?? entry.url),
       avatar: typeof entry.avatar === 'string' ? entry.avatar.trim() : '',
       about: localized(entry.about, lang, false) || description,
       story: localized(entry.story, lang, false),
@@ -82,7 +82,7 @@ export function friendGroups(source: unknown, lang: FriendLanguage = 'zh'): Frie
   };
   if (!Array.isArray(source)) {
     const entries = object(source);
-    if (!entries) throw new TypeError('friend.json 必须包含 title 三语标题和 items 朋友对象，或使用旧版友链数据。');
+    if (!entries) throw new TypeError('friend.json 应为友链条目数组，或使用旧版友链对象。');
     if (Array.isArray(entries.items) || object(entries.items)) return readGroup(entries);
     const items = Object.entries(entries).flatMap(([key, value]) => read(value, key));
     if (items.length) groups.push({ name: '', description: '', items });
@@ -102,7 +102,9 @@ export function friendGroups(source: unknown, lang: FriendLanguage = 'zh'): Frie
   let ungrouped: unknown[] = [];
   const flush = () => {
     const items = ungrouped.flatMap(value => read(value));
-    if (items.length) groups.push({ name: '', description: '', items });
+    if (items.length) {
+      groups.push({ name: groups.length === 0 ? flatListTitle : '', description: '', items });
+    }
     ungrouped = [];
   };
   for (const value of source) {

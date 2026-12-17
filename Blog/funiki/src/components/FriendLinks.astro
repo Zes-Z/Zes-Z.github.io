@@ -1,6 +1,6 @@
 ---
 import friends from '@content/friend.json';
-import { friendGroups } from '@tools/content/friends.ts';
+import { friendGroups, friendMessages } from '@tools/content/friends.ts';
 import FriendCards from "@components/FriendCards.astro";
 interface Props {
   lang?: 'zh' | 'en' | 'ja';
@@ -14,7 +14,7 @@ const labels = {
   en: { title: 'Friends', empty: 'No friend links yet.' },
   ja: { title: '友達のリンク', empty: 'リンクはまだありません。' },
 }[lang];
-const groups = friendGroups(friends, lang);
+const groups = friendGroups(friends, lang, friendMessages[lang].listTitle);
 const leadingGroup = appearance === 'funiki' ? groups[0] : undefined;
 const groupSummary = leadingGroup?.name || leadingGroup?.description;
 ---

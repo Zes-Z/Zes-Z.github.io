@@ -91,14 +91,16 @@ content/                            独立项目中对应 src/content/
       portfolio.md                  作品集标题、简介及封面
       mediameta.json                该作品集的照片元信息
       photo.jpg
-  friend.json                       title 三语标题、items 朋友对象
+  friend.json                       有序友链条目数组
 ```
 
 每个页面仅列出对应语言且未标记 `draft` 的文章和项目。缺少某种译文时，不会把其他语言的正文混入列表；列表为空时显示当前语言的提示。旧的 `index.md` 或与项目目录同名的 Markdown 按中文处理。
 
 文章可使用 `title`、`date` / `pubDate`、`image` / `postImage`、`description`、`tag`。项目使用 `title`、`date`、`summary`、`category`、`tags`、`cover`、`draft`、`link`、`linkLabel`、`index`；兼容旧 `year`、`role`、`order`，也支持 `video`。相对图片路径照常书写；章节链接可写成 `./chapter/{lang}.md`、`../index.md`，也支持标题锚点。按 Zs4u 的内容 ID 解析任意层级路径，显式指定其他语言时进入对应语言页面。每个 Markdown 文件单独渲染标题、目录和正文，子文章不拼入父文章，也不出现在首页列表。
 
-相册字段与公共数据约定一致：`title` 的数组顺序为 `[en, zh, ja]`，`text` 为 `[zh, en, ja]`，也可使用语言对象。公共 `friend.json` 使用 `{ "title": ["朋友，常联系", "Friend forever", "友達、一期一会"], "items": { "cyou-daii": { … } } }` 结构，`title` 按 `[zh, en, ja]` 显示副标题，`items` 的键作为朋友标识与默认显示名（连字符转为空格），昵称可选填 `name`；`description`、`about`、`story` 按 `zh/en/ja` 填写，兼容旧分组标题键、平铺对象、数组、`desc` 与 `cn/eng/ja`。卡片保持 2:1，左侧头像、关于与故事切换右侧内容；公共头像位于 `content/avatar/`，未填故事显示当前语言的空状态。正文内容由作者提供译文，界面翻译不会改写原文。
+相册的 `title` 数组顺序为 `[en, zh, ja]`，`text` 为 `[zh, en, ja]`，两者也可使用语言对象。
+
+首页友链区按公共 `content/friend.json` 的数组顺序渲染。每项使用 `name`、`desc`、`avatar` 和 `link`，名称和简介支持字符串或 `zh/en/ja` 对象。卡片采用 2∶1 布局，左侧头像、关于与故事图标用于切换正文。宽屏三列、窄屏两列、手机单列。公共头像位于 `content/avatar/`，缺头像时显示名称首字母。旧分组数据仍可使用。
 
 ## 交互
 
