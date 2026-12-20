@@ -528,6 +528,11 @@ const hasToc =
     margin-top: 1.4rem;
   }
 
+  /* html 的 scroll-padding 已包含导航栏高度，标题只需额外留白。 */
+  .post-body :global(:is(h2, h3, h4)) {
+    scroll-margin-top: 14px;
+  }
+
   .post-body :global(img[data-post-original]) {
     cursor: zoom-in;
   }

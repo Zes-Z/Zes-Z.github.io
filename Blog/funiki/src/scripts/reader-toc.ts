@@ -1,3 +1,6 @@
+const anchorTop = 96;
+const tolerance = 2;
+
 function offsetTop(element: HTMLElement, scroller: HTMLElement): number {
   let top = 0;
   let node: HTMLElement | null = element;
@@ -14,7 +17,7 @@ export function scrollReaderToAnchor(scope: HTMLElement, scroller: HTMLElement, 
   try { id = decodeURIComponent(anchor); } catch {}
   const target = scope.querySelector<HTMLElement>('#' + CSS.escape(id));
   if (!target) return;
-  scroller.scrollTo({ top: Math.max(0, offsetTop(target, scroller) - 96),
+  scroller.scrollTo({ top: Math.max(0, offsetTop(target, scroller) - anchorTop),
     behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : behavior });
   target.setAttribute('tabindex', '-1');
   target.focus({ preventScroll: true });
@@ -65,18 +68,26 @@ export function mountReaderToc(scope: HTMLElement, scroller: HTMLElement): () =>
   let measureNeeded = true;
   let disposed = false;
   let active: HTMLAnchorElement | null = null;
+  let requested: typeof entries[number] | undefined;
+  let previousY = scroller.scrollTop;
   const update = () => {
     frame = 0;
     if (measureNeeded) {
       entries.forEach(entry => { entry.top = offsetTop(entry.target, scroller); });
       measureNeeded = false;
     }
+    const y = scroller.scrollTop;
+    if (y < previousY) requested = undefined;
+    previousY = y;
     let current = entries[0];
     for (const entry of entries) {
-      if (entry.top <= scroller.scrollTop + 98) current = entry;
+      if (entry.top <= y + anchorTop + tolerance) current = entry;
     }
-    if (scroller.scrollHeight > scroller.clientHeight && scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2) {
-      current = entries[entries.length - 1];
+    // Several headings can share the same scroll position at the end of the reader.
+    const limit = scroller.scrollHeight - scroller.clientHeight;
+    if (y >= limit - tolerance) {
+      if (requested && requested.top >= y + anchorTop - tolerance) current = requested;
+      else if (limit > 0) current = entries[entries.length - 1];
     }
     if (active === current.link) return;
     active = current.link;
@@ -95,10 +106,13 @@ export function mountReaderToc(scope: HTMLElement, scroller: HTMLElement): () =>
   };
   const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
   const measure = () => { measureNeeded = true; schedule(); };
-  for (const { link } of entries) {
+  for (const entry of entries) {
+    const { link } = entry;
     link.addEventListener('click', event => {
       event.preventDefault();
+      requested = entry;
       scrollReaderToAnchor(article, scroller, link.getAttribute('href')!.slice(1));
+      schedule();
     }, { signal });
   }
   scroller.addEventListener('scroll', schedule, { passive: true, signal });

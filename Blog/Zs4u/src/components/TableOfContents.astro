@@ -75,14 +75,33 @@ const items = headings.filter(
       );
 
     if (entries.length > 0) {
+      // scrollIntoView 的落点由页面的 scroll-padding 和标题的 scroll-margin 共同决定。
+      const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop);
+      const anchorTop = (padding || 0) + parseFloat(getComputedStyle(entries[0].el).scrollMarginTop);
+      const tolerance = 2;
       let active = -1;
+      let requested = -1;
+      let previousY = window.scrollY;
       const update = () => {
+        const y = window.scrollY;
+        if (y < previousY) requested = -1;
+        previousY = y;
         let low = 0;
         let high = entries.length;
         while (low + 1 < high) {
           const mid = Math.floor((low + high) / 2);
-          if (entries[mid].el.getBoundingClientRect().top <= 96) low = mid;
+          if (entries[mid].el.getBoundingClientRect().top <= anchorTop + tolerance) low = mid;
           else high = mid;
+        }
+        // 文末的多个标题可能共用一个滚动终点，优先保留点击的目录项。
+        const limit = document.documentElement.scrollHeight - window.innerHeight;
+        if (y >= limit - tolerance) {
+          const target = entries[requested]?.el;
+          if (target && target.getBoundingClientRect().top >= anchorTop - tolerance) {
+            low = requested;
+          } else if (limit > 0) {
+            low = entries.length - 1;
+          }
         }
         if (active === low) return;
         const previous = entries[active]?.link;
@@ -93,16 +112,15 @@ const items = headings.filter(
         entries[active].link.setAttribute('aria-current', 'location');
       };
 
-      links.forEach((link) => {
+      entries.forEach(({ link, el: target }, index) => {
         link.addEventListener('click', (event) => {
-          const target = document.getElementById(
-            decodeURIComponent(link.hash.slice(1)),
-          );
-          if (!target) return;
           event.preventDefault();
           event.stopPropagation();
+          requested = index;
           target.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
           history.replaceState(history.state, '', link.hash);
+          // 已在底部时，切换目录项不会再次触发 scroll。
+          update();
         });
       });
 
