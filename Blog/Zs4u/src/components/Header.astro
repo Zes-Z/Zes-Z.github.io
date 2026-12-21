@@ -131,7 +131,7 @@ const avatarHint = {
                       <img src={item.icon} alt="" width="20" height="20" loading="eager" fetchpriority="high" decoding="sync" />
                     </span>
                   )}
-                  <span class="nav-label"><span class="nav-label__clip"><span class="nav-label__text">{item.label}</span></span></span>
+                  <span class="nav-label"><span>{item.label}</span></span>
                 </button>
               ) : (
                 <a
@@ -144,7 +144,7 @@ const avatarHint = {
                       <img src={item.icon} alt="" width="20" height="20" loading="eager" fetchpriority="high" decoding="sync" />
                     </span>
                   )}
-                  <span class="nav-label"><span class="nav-label__clip"><span class="nav-label__text">{item.label}</span></span></span>
+                  <span class="nav-label"><span>{item.label}</span></span>
                 </a>
               )}
 
@@ -323,7 +323,9 @@ const avatarHint = {
   .site-header {
     --nav-avatar-size: 40px;
     --nav-inset: 5px;
-    --nav-motion: 260ms cubic-bezier(0.25, 0.1, 0.25, 1);
+    --nav-reveal: grid-template-columns 380ms cubic-bezier(.22, .75, .24, 1),
+                  opacity 260ms ease-in-out 45ms;
+    --nav-motion: var(--nav-reveal);
     --nav-label-track: 1fr;
     --nav-label-opacity: 1;
     position: fixed;
@@ -359,6 +361,8 @@ const avatarHint = {
   .site-header.not-top {
     --nav-label-track: 0fr;
     --nav-label-opacity: 0;
+    --nav-motion: grid-template-columns 320ms cubic-bezier(.45, 0, .25, 1),
+                  opacity 165ms ease-out;
     background: color-mix(in srgb, var(--bg) 72%, transparent);
     border-color: var(--border);
     box-shadow:
@@ -437,24 +441,37 @@ const avatarHint = {
     height: 20px;
     object-fit: contain;
   }
-  .nav-label {
+  /* 导航和语言文字贴着轨道右端移动，在图标旁的留白里柔和隐去。 */
+  .site-header :global(.nav-label) {
     display: grid;
     grid-template-columns: var(--nav-label-track);
+    justify-content: end;
+    overflow: hidden;
+    mask-image: linear-gradient(to right, transparent, #000 5px);
     opacity: var(--nav-label-opacity);
     white-space: nowrap;
-    transition: grid-template-columns var(--nav-motion), opacity var(--nav-motion);
+    transition: var(--nav-motion);
   }
-  .nav-label__clip { min-width: 0; overflow: hidden; }
-  .nav-label__text { display: block; padding-inline-start: 5px; }
-  /* 直接按文字实际宽度展开，避免 max-width 上限造成先停顿后跳动。 */
+  .site-header :global(.nav-label > span) {
+    display: flex;
+    justify-content: flex-end;
+    min-width: 0;
+    /* 缩进随文字一同收起，避免 padding 撑开零宽轨道。 */
+    text-indent: 5px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .site-header :global(.nav-label) { transition: none; }
+  }
   .site-header.not-top:has(:global(:focus-visible)) {
     --nav-label-track: 1fr;
     --nav-label-opacity: 1;
+    --nav-motion: var(--nav-reveal);
   }
   @media (hover: hover) {
     .site-header.not-top:hover {
       --nav-label-track: 1fr;
       --nav-label-opacity: 1;
+      --nav-motion: var(--nav-reveal);
     }
   }
   .nav-link.is-active {
@@ -556,6 +573,9 @@ const avatarHint = {
     }
 
     .site-nav {
+      /* 弹出的移动导航始终显示完整文字。 */
+      --nav-label-track: 1fr;
+      --nav-label-opacity: 1;
       position: absolute;
       top: calc(100% + 10px);
       left: 50%;
@@ -582,10 +602,5 @@ const avatarHint = {
       justify-content: flex-start;
       width: 100%;
     }
-    /* 弹出的移动导航始终显示完整文字。 */
-    .site-header .site-nav .nav-label { grid-template-columns: 1fr; opacity: 1; }
-
-
-
   }
 </style>
