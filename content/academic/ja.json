@@ -1,0 +1,68 @@
+{
+  "profile": {
+    "name": "在時",
+    "affiliation": "天津外国語大学 · 日本語言語文学専攻",
+    "bio": "言葉も、プログラミングも勉強中。暇なときはブログを書いたり、ちょっとした電子工作をしたりする。"
+  },
+  "timeline": [
+    {
+      "label": "2024.09 – 2027.06",
+      "title": "天津外国語大学",
+      "description": "日本語言語文学専攻。研究分野は日本語学の理論と実践。"
+    },
+    {
+      "label": "2019.09 – 2023.06",
+      "title": "淮北師範大学",
+      "description": "日本語専攻。"
+    },
+    {
+      "label": "2019.09 – 2023.06",
+      "title": "安徽省宿松中学"
+    }
+  ],
+  "research": [
+    {
+      "label": "日本語言語文学",
+      "title": "日本語学の理論と実践"
+    }
+  ],
+  "publications": [],
+  "courses": [
+    {
+      "label": "Gilbert Strang",
+      "title": "Linear Algebra",
+      "link": "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/"
+    },
+    {
+      "label": "陳晏笙",
+      "title": "線性代數",
+      "link": "https://www.youtube.com/watch?v=FwV5hoXJ8C8&list=PL68D2uCy1WTNz4hadNnAXaFmb9_0fvDzg"
+    },
+    {
+      "label": "陳伯寧",
+      "title": "消息理論",
+      "link": "https://www.tocec.org.tw/web/class_sample.jsp?cm_no=202000000133"
+    },
+    {
+      "label": "陳晏笙",
+      "title": "電路學",
+      "link": "https://www.youtube.com/watch?v=vupQZd8bm8M&list=PL68D2uCy1WTMtp1m5TEJbKEt4kvlA4jLP"
+    }
+  ],
+  "skills": [
+    {
+      "label": "語学",
+      "title": "日本語 · 英語 · 中国語",
+      "description": "日本語能力試験 N1、日本語専攻試験八級、大学英語六級、TOEIC 760 点、普通話水平試験二級甲等。"
+    },
+    {
+      "label": "開発",
+      "title": "Python · C++ · PostgreSQL · Markdown",
+      "description": "Qt を使ったデスクトップアプリの開発と、Astro・TypeScript を使った多言語サイトの構築。"
+    },
+    {
+      "label": "メディア",
+      "title": "写真撮影"
+    }
+  ]
+}

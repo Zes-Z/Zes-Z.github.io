@@ -1,5 +1,5 @@
 ---
-title: "ZesBlog"
+title: "zsblog"
 date: "2026"
 summary: "一份内容，多套 Astro 主题，共用组件、依赖与部署。"
 category: "设计与开发"

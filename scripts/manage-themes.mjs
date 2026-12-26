@@ -285,7 +285,7 @@ function isAboutTemplate(file, title) {
   return !text || text === `---\ntitle: "${title}"\n---`;
 }
 
-export function prepare(root = ROOT, { quiet = false, discoverProjects = true, themeIds, beforeReplace } = {}) {
+export function prepare(root = ROOT, { quiet = false, discoverProjects = true, themeIds, contentTheme, beforeReplace } = {}) {
   const config = synchronizeWorkspace(root, { discoverProjects });
   mkdirSync(inside(root, config.shared.content), { recursive: true });
   mkdirSync(inside(root, config.shared.components), { recursive: true });
@@ -470,7 +470,12 @@ export function prepare(root = ROOT, { quiet = false, discoverProjects = true, t
   // One media index per directory. Keep explicit records, including drafts, during migration.
   const albumRoot = resolve(contentRoot, 'album');
   const indexNames = ['mediameta.json', 'photo-video.json', 'portfolio.json', 'photometa.json'];
-  const directories = new Set(files(albumRoot).filter(file => indexNames.includes(basename(file))).map(dirname));
+  // An explicit workspace preparation still migrates everything. A theme command
+  // should not parse or rewrite media indexes outside its declared content.
+  const target = contentTheme ?? (themeIds?.length === 1 ? themeIds[0] : undefined);
+  const selected = target && themes.find(([id]) => id.toLowerCase() === target.toLowerCase());
+  const media = selected && selected[1].content?.includes('album') === false ? [] : files(albumRoot);
+  const directories = new Set(media.filter(file => indexNames.includes(basename(file))).map(dirname));
   const indexRecords = file => {
     const saved = json(file);
     if (!Array.isArray(saved)) return saved;
@@ -663,7 +668,7 @@ async function main() {
     selectTheme(id);
     return;
   }
-  const { config } = prepare(ROOT, { quiet: true });
+  const { config } = prepare(ROOT, { quiet: true, contentTheme: id });
   if (command === 'preview') {
     const last = resolve(workspaceCache(ROOT, 'state'), 'last-build.json');
     if (!existsSync(last) || json(last).theme !== id) throw new Error(`主题 ${id} 尚无当前构建，请先运行 pnpm build ${id}。`);

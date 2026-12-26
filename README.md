@@ -2,7 +2,7 @@
 
 Astro 多主题博客工作区，对应 [Zes-Z/Zes-Z.github.io](https://github.com/Zes-Z/Zes-Z.github.io)，统一发布到 [zes-z.github.io](https://zes-z.github.io/)。一份内容、按实际复用提取的公共组件、一套 pnpm 依赖存储和一个部署工作流，由配置选择主题。
 
-`blog.config.json` 是总配置。`activeTheme` 控制当前预览、默认构建和下次推送使用的主题。当前 Zs4u、Aitai、funiki 按各自的 schema 和布局读取公共内容；主题登记会按实际目录自动同步。
+`blog.config.json` 是总配置。`activeTheme` 控制当前预览、默认构建和下次推送使用的主题。Zs4u、funiki 和 [kuma](Blog/kuma/README.md) 按各自的 schema 和布局读取公共内容。主题登记会按实际目录自动同步。
 
 ## 日常命令
 
@@ -10,14 +10,14 @@ Astro 多主题博客工作区，对应 [Zes-Z/Zes-Z.github.io](https://github.c
 
 ```sh
 pnpm status                 # 查看当前主题、目录和项目类型
-pnpm dev Aitai              # 选择 Aitai，默认从 http://localhost:4321 启动
+pnpm dev kuma             # 选择三语学术主页，默认从 http://localhost:4321 启动
 pnpm dev Zs4u              # 选择 Zs4u，用同一个地址预览
 pnpm build funiki           # 选择 funiki，构建到根目录 dist/
 pnpm preview                # 预览已经构建的 dist/
 pnpm select Zs4u           # 仅保存下次推送部署的主题
 ```
 
-默认端口读取 `blog.config.json` 的 `site.port`；端口被其他项目占用时自动尝试后续空闲端口，以终端打印的地址为准。也可以运行 `pnpm dev Aitai --port 4322` 指定起始端口。换主题时先按一次 Ctrl+C 停止原服务，再启动另一个主题。`dev` 和 `build` 都会保存选择；这些本地命令不会自动提交或推送。
+默认端口读取 `blog.config.json` 的 `site.port`，端口被其他项目占用时自动尝试后续空闲端口，以终端打印的地址为准。也可以运行 `pnpm dev kuma --port 4322` 指定起始端口。换主题时先按一次 Ctrl+C 停止原服务，再启动另一个主题。`dev` 和 `build` 都会保存选择。这些本地命令不会自动提交或推送。
 
 统一格式为 `pnpm <操作> [主题名] [参数]`。主题名不区分大小写；省略时使用 `blog.config.json` 中的 `activeTheme`。
 
@@ -38,7 +38,7 @@ pnpm select Zs4u           # 仅保存下次推送部署的主题
 
 `preview/check/in/out` 和工具命令不改变默认主题。`in/out` 不替换工作区的正式 dist/。重复 `in` 已接入主题会重新准备并验证，不覆盖现有源码。不再使用 `pnpm 主题名 操作` 或 `pnpm theme`。
 
-例如，`pnpm dev Aitai --host` 选择 Aitai 并启动服务；之后 `pnpm build` 构建 Aitai。`pnpm out --source-only` 导出当前默认主题的源码。
+例如，`pnpm dev kuma --host` 选择 kuma 并启动服务，之后 `pnpm build` 构建 kuma。`pnpm out --source-only` 导出当前默认主题的源码。
 
 以下命令作用于整个工作区，不接收主题名：
 
@@ -168,6 +168,7 @@ ZesBlog/
 │   ├── post/                        # 文章与任意深度章节
 │   ├── album/
 │   ├── project/
+│   ├── academic/                    # kuma 的三语个人资料和学术栏目
 │   ├── about/                       # 站内关于页的三语正文
 │   ├── welcome-site/
 │   └── friend.json 等数据
@@ -179,7 +180,7 @@ ZesBlog/
 │   │   ├── public/                  # 主题专属资源
 │   │   ├── astro.config.mjs         # 自动生成的工作区包装
 │   │   └── astro.theme.config.mjs   # 原主题配置，继续在这里修改
-│   ├── Aitai/
+│   ├── kuma/
 │   └── funiki/
 ├── io-theme/                        # 普通项目的输入输出副本，Git 忽略
 ├── vendor/*.tgz                     # 仅保留包压缩文件
@@ -247,6 +248,7 @@ out 生成使用当前共享内容和依赖的独立 Astro 项目。部署采用
 | 相册 | content/album/；优先读取 mediameta.json，以媒体相对文件名作为键，保留 type、title、description、date、draft、EXIF 等字段 |
 | 项目 | content/project/**/*.md；title、date、summary、category、tags、cover、draft、link、linkLabel、index；date 保留年份或日期文本，category 为项目分类。旧 year/role 只作读取兼容，项目标识统一为 slug/语言 |
 | 关于页 | `content/about/{zh,en,ja}.md`，使用 Markdown 正文及 YAML 标题 |
+| 学术主页 | `content/academic/{zh,en,ja}.json` 提供 kuma 的个人资料、经历、研究、论文、课程和技能。项目直接使用公共 project 集合。 |
 
 有站内 About 页的主题可以将三语正文放在自己的 `src/content/about/`。导入或准备主题时，脚本会将正文提取到公共目录，更新内容路径，并登记 `about` 内容依赖。仅有默认标题的空模板可以被填入。已有正文或自定义元数据时，公共版本优先，差异按原规则归档。独立导出时，使用该内容的主题会把 `about/` 复制回 `src/content/`。页面路由和布局由各主题提供。
 

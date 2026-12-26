@@ -1,0 +1,47 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection, render } from 'astro:content';
+import { compareProjectOrder } from '@tools/content/normalize-shared-content.ts';
+import { messages } from '@theme/i18n';
+import type { Language } from '@theme-root/SiteConfig';
+
+interface Props { lang: Language }
+const { lang } = Astro.props;
+const entries = await getCollection('project', ({ id, data }) => id.endsWith('/' + lang) && !data.draft);
+entries.sort((a, b) => compareProjectOrder(a.data, b.data));
+const projects = await Promise.all(entries.map(async entry => {
+  const { Content } = await render(entry);
+  const { data, body } = entry;
+  const source = data.link && !body?.includes(`](${data.link})`) ? data.link : undefined;
+  return { slug: entry.id.slice(0, -(lang.length + 1)), data, Content, source };
+}));
+---
+
+{projects.length === 0 ? <p class="empty">{messages[lang].empty}</p> : (
+  <ol class="entries projects">
+    {projects.map(({ slug, data, Content, source }) => (
+      <li>
+        <details data-project={slug}>
+          <summary class="row">
+            <span class="label">{data.index}</span>
+            <span class="entry">
+              <strong>{data.title}</strong>
+              <span class="summary">{data.summary}</span>
+            </span>
+          </summary>
+          <div class="project-body">
+            {data.cover && (
+              <Image src={data.cover} alt={data.coverAlt ?? ''} loading="lazy"
+                width={Math.min(data.cover.width, 540)} />
+            )}
+            <div class="prose">
+              <p class="meta">{[data.date, ...data.tags].filter(Boolean).join(' · ')}</p>
+              <Content />
+              {source && <a href={source}>{data.linkLabel || messages[lang].source} ↗</a>}
+            </div>
+          </div>
+        </details>
+      </li>
+    ))}
+  </ol>
+)}

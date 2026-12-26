@@ -1,0 +1,82 @@
+---
+import { getEntry } from 'astro:content';
+import { siteConfig, type Language } from '@theme-root/SiteConfig';
+import { languages, messages } from '@theme/i18n';
+import AcademicProfile from '@components/AcademicProfile.astro';
+import favicon from '@content/avatar/favicon.ico?url';
+import '@theme/styles/kuma.css';
+
+export function getStaticPaths() {
+  return [undefined, ...siteConfig.languages].map(lang => ({
+    params: { lang },
+    props: { lang: lang ?? siteConfig.defaultLang },
+  }));
+}
+
+interface Props { lang: Language }
+const { lang } = Astro.props;
+const translations = await Promise.all(siteConfig.languages.map(async code => {
+  const academic = await getEntry('academic', code);
+  if (!academic) throw new Error(`Missing academic/${code}.json`);
+  return { lang: code, academic };
+}));
+const current = translations.find(entry => entry.lang === lang)!;
+const { profile } = current.academic.data;
+const ui = messages[lang];
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const pageUrl = (language: Language) => `${base}/${language}`;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <script is:inline>
+      try {
+        const theme = localStorage.getItem('kuma-theme');
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+      } catch {}
+    </script>
+    <title>{ui.title} · {siteConfig.author}</title>
+    <meta name="description" content={profile.bio} />
+    <link rel="icon" href={favicon} />
+    <link rel="canonical" href={new URL(pageUrl(lang), Astro.site ?? Astro.url)} />
+    {siteConfig.languages.map(code => (
+      <link rel="alternate" hreflang={code} href={new URL(pageUrl(code), Astro.site ?? Astro.url)} />
+    ))}
+  </head>
+  <body>
+    <header class="masthead">
+      <div class="brand"><b>{siteConfig.author}.</b> <span lang="en">Academic Profile</span></div>
+      <div class="header-actions">
+      <nav class="languages" aria-label="Language">
+        {siteConfig.languages.map(code => (
+          <a href={pageUrl(code)} lang={code} hreflang={code} data-label={languages[code]} aria-current={lang === code ? 'page' : undefined}>
+            {languages[code]}
+          </a>
+        ))}
+      </nav>
+      <button class="theme-toggle" type="button" hidden aria-label="切换明暗主题">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" />
+        </svg>
+      </button>
+      </div>
+    </header>
+
+    <AcademicProfile {...current} />
+    {translations.filter(entry => entry.lang !== lang).map(entry => (
+      <template data-language={entry.lang}>
+        <AcademicProfile {...entry} />
+      </template>
+    ))}
+    <footer>© {siteConfig.author}</footer>
+    <script>
+      import '@theme/tabs';
+      import '@theme/theme';
+    </script>
+  </body>
+</html>

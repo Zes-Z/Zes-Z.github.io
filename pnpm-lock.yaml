@@ -205,6 +205,28 @@ importers:
         specifier: 2.9.1
         version: 2.9.1
 
+  Blog/kuma:
+    dependencies:
+      astro:
+        specifier: 7.4.14
+        version: 7.4.14(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
+      gray-matter:
+        specifier: ^4.0.3
+        version: 4.0.3
+      sharp:
+        specifier: ^0.35.3
+        version: 0.35.6(@types/node@26.6.11)
+    devDependencies:
+      '@astrojs/check':
+        specifier: ^0.9.10
+        version: 0.9.12(prettier@3.10.1)(typescript@5.9.3)
+      '@types/node':
+        specifier: ^26.6.6
+        version: 26.6.11
+      typescript:
+        specifier: 5.9.3
+        version: 5.9.3
+
   Blog/Zs4u:
     dependencies:
       '@astrojs/rss':

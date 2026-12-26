@@ -1,0 +1,68 @@
+{
+  "profile": {
+    "name": "Zes",
+    "affiliation": "Tianjin Foreign Studies University · Japanese Language and Literature",
+    "bio": "I’m learning languages, as well as C++, Python. In my spare time, I blog or build little electronic gadgets."
+  },
+  "timeline": [
+    {
+      "label": "2024.09 – 2027.06",
+      "title": "Tianjin Foreign Studies University",
+      "description": "Japanese Language and Literature, with a focus on the theory and practice of Japanese linguistics."
+    },
+    {
+      "label": "2019.09 – 2023.06",
+      "title": "Huaibei Normal University",
+      "description": "Japanese major."
+    },
+    {
+      "label": "2019.09 – 2023.06",
+      "title": "Susong High School, Anhui"
+    }
+  ],
+  "research": [
+    {
+      "label": "Japanese",
+      "title": "Theory and practice of Japanese linguistics"
+    }
+  ],
+  "publications": [],
+  "courses": [
+    {
+      "label": "Gilbert Strang",
+      "title": "Linear Algebra",
+      "link": "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/"
+    },
+    {
+      "label": "陳晏笙",
+      "title": "線性代數",
+      "link": "https://www.youtube.com/watch?v=FwV5hoXJ8C8&list=PL68D2uCy1WTNz4hadNnAXaFmb9_0fvDzg"
+    },
+    {
+      "label": "陳伯寧",
+      "title": "消息理論",
+      "link": "https://www.tocec.org.tw/web/class_sample.jsp?cm_no=202000000133"
+    },
+    {
+      "label": "陳晏笙",
+      "title": "電路學",
+      "link": "https://www.youtube.com/watch?v=vupQZd8bm8M&list=PL68D2uCy1WTMtp1m5TEJbKEt4kvlA4jLP"
+    }
+  ],
+  "skills": [
+    {
+      "label": "Languages",
+      "title": "Japanese · English · Mandarin",
+      "description": "JLPT N1 and Test for Japanese Majors Band 8, CET-6 and TOEIC 760, Mandarin Level 2-A."
+    },
+    {
+      "label": "Development",
+      "title": "Python · C++ · PostgreSQL · Markdown",
+      "description": "Desktop applications with Qt and multilingual websites with Astro and TypeScript."
+    },
+    {
+      "label": "Media",
+      "title": "Photography"
+    }
+  ]
+}

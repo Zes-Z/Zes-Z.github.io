@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "activeTheme": "Zs4u",
+  "activeTheme": "kuma",
   "site": {
     "url": "https://zes-z.github.io",
     "base": "/",
@@ -76,6 +76,18 @@
       "componentMap": {
         "FriendCards.astro": "FriendCards.astro"
       }
+    },
+    "kuma": {
+      "path": "Blog/kuma",
+      "type": "theme",
+      "components": "src/components",
+      "content": [
+        "project",
+        "avatar",
+        "academic"
+      ],
+      "astroConfig": "astro.theme.config.mjs",
+      "componentMap": {}
     }
   },
   "io": {

@@ -1,5 +1,5 @@
 ---
-title: "ZesBlog"
+title: "zsblog"
 date: "2026"
 summary: "複数の Astro テーマで、コンテンツ・コンポーネント・依存関係・デプロイを共有。"
 category: "デザイン・開発"

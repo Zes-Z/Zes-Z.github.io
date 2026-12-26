@@ -1,5 +1,5 @@
 ---
-title: "ZesBlog"
+title: "zsblog"
 date: "2026"
 summary: "One content library for multiple Astro themes, with shared components, dependencies and deployment."
 category: "Design & development"

@@ -1,0 +1,68 @@
+{
+  "profile": {
+    "name": "在时",
+    "affiliation": "天津外国语大学 · 日语语言文学",
+    "bio": "在学习语言，也在学习语言。闲暇时写写博客，或制造一些电子玩意。"
+  },
+  "timeline": [
+    {
+      "label": "2024.09 – 2027.06",
+      "title": "天津外国语大学",
+      "description": "日语语言文学，研究方向为日语语言学理论与实践。"
+    },
+    {
+      "label": "2019.09 – 2023.06",
+      "title": "淮北师范大学",
+      "description": "日语专业。"
+    },
+    {
+      "label": "2019.09 – 2023.06",
+      "title": "安徽省宿松中学"
+    }
+  ],
+  "research": [
+    {
+      "label": "日语语言文学",
+      "title": "日语语言学理论与实践"
+    }
+  ],
+  "publications": [],
+  "courses": [
+    {
+      "label": "Gilbert Strang",
+      "title": "Linear Algebra",
+      "link": "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/"
+    },
+    {
+      "label": "陳晏笙",
+      "title": "線性代數",
+      "link": "https://www.youtube.com/watch?v=FwV5hoXJ8C8&list=PL68D2uCy1WTNz4hadNnAXaFmb9_0fvDzg"
+    },
+    {
+      "label": "陳伯寧",
+      "title": "消息理論",
+      "link": "https://www.tocec.org.tw/web/class_sample.jsp?cm_no=202000000133"
+    },
+    {
+      "label": "陳晏笙",
+      "title": "電路學",
+      "link": "https://www.youtube.com/watch?v=vupQZd8bm8M&list=PL68D2uCy1WTMtp1m5TEJbKEt4kvlA4jLP"
+    }
+  ],
+  "skills": [
+    {
+      "label": "语言",
+      "title": "日语 · 英语 · 普通话",
+      "description": "日语能力考试 N1、日语专业八级，英语六级、TOEIC 760，普通话二级甲等。"
+    },
+    {
+      "label": "开发",
+      "title": "Python · C++ · PostgreSQL · Markdown",
+      "description": "使用 Qt 开发桌面应用，使用 Astro 和 TypeScript 构建多语言网站。"
+    },
+    {
+      "label": "媒体",
+      "title": "摄影"
+    }
+  ]
+}

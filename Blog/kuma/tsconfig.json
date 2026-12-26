@@ -1,0 +1,35 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "include": [
+    ".astro/types.d.ts",
+    "**/*"
+  ],
+  "exclude": [
+    "dist"
+  ],
+  "compilerOptions": {
+    "resolveJsonModule": true,
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ],
+      "@components/*": [
+        "./src/components/*",
+        "../../components/*"
+      ],
+      "@theme/*": [
+        "./src/*"
+      ],
+      "@theme-root/*": [
+        "./*"
+      ],
+      "@content/*": [
+        "../../content/*"
+      ],
+      "@tools/*": [
+        "../../scripts/*"
+      ]
+    }
+  },
+  "compileOnSave": false
+}

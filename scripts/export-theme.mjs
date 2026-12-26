@@ -98,7 +98,7 @@ export function standaloneWorkflow() {
 }
 
 export async function exportTheme(root = ROOT, requested, options = {}) {
-  const { config } = prepare(root, { quiet: true });
+  const { config } = prepare(root, { quiet: true, contentTheme: requested });
   const id = Object.keys(config.projects).find(id => id.toLowerCase() === requested?.toLowerCase());
   const project = config.projects[id];
   if (project?.type !== 'theme') throw new Error(`未知主题：${requested}`);

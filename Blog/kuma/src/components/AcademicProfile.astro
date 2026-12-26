@@ -1,0 +1,62 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { siteConfig, type Language } from '@theme-root/SiteConfig';
+import { messages, sections } from '@theme/i18n';
+import ProjectList from '@components/ProjectList.astro';
+import avatar from '@content/avatar/bear sun.jpg';
+
+interface Props {
+  lang: Language;
+  academic: CollectionEntry<'academic'>;
+}
+
+const { lang, academic } = Astro.props;
+const { profile } = academic.data;
+const ui = messages[lang];
+---
+
+<main lang={lang} data-title={`${ui.title} · ${siteConfig.author}`}>
+  <header class="profile">
+    <Image src={avatar} alt="" width={240} height={240} loading="eager" class="portrait" />
+    <div>
+      <h1>{profile.name}</h1>
+      <p class="affiliation">{profile.affiliation}</p>
+      <p class="bio">{profile.bio}</p>
+      <div class="links">
+        <a href={siteConfig.github}>GitHub <span aria-hidden="true">↗</span></a>
+        <a href={siteConfig.about}>{ui.about} <span aria-hidden="true">↗</span></a>
+        <a href={`mailto:${siteConfig.email}`}>{ui.email} <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label={ui.title} hidden>
+    {sections.map(key => (
+      <button type="button" role="tab" id={`tab-${key}`} aria-controls={`panel-${key}`} data-key={key}>
+        {ui.tabs[key]}
+      </button>
+    ))}
+  </div>
+  {sections.map(key => (
+    <section id={`panel-${key}`} class="panel" role="tabpanel" aria-labelledby={`tab-${key}`} tabindex="0">
+      <h2>{ui.tabs[key]} {lang !== 'en' && <i lang="en">{messages.en.tabs[key]}</i>}</h2>
+      {key === 'projects' ? <ProjectList lang={lang} /> : (
+        academic.data[key].length ? (
+          <ul class:list={['entries', key]}>
+            {academic.data[key].map(item => (
+              <li class="row">
+                <span class="label">{item.label}</span>
+                <div class="entry">
+                  <h3>{item.link ? <a href={item.link}>{item.title} ↗</a> : item.title}</h3>
+                  {item.description && <p>{item.description}</p>}
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : <p class="empty">{ui.empty}</p>
+      )}
+    </section>
+  ))}
+  <div id="extension"></div>
+</main>
