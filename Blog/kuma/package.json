@@ -14,13 +14,13 @@
     "astro": "astro"
   },
   "dependencies": {
-    "astro": "7.4.14",
-    "gray-matter": "^4.0.3",
-    "sharp": "^0.35.3"
+    "astro": "catalog:",
+    "gray-matter": "catalog:",
+    "sharp": "catalog:"
   },
   "devDependencies": {
-    "@astrojs/check": "^0.9.10",
-    "@types/node": "^26.6.6",
-    "typescript": "5.9.3"
+    "@astrojs/check": "catalog:",
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
   }
 }

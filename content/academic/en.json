@@ -27,28 +27,6 @@
     }
   ],
   "publications": [],
-  "courses": [
-    {
-      "label": "Gilbert Strang",
-      "title": "Linear Algebra",
-      "link": "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/"
-    },
-    {
-      "label": "陳晏笙",
-      "title": "線性代數",
-      "link": "https://www.youtube.com/watch?v=FwV5hoXJ8C8&list=PL68D2uCy1WTNz4hadNnAXaFmb9_0fvDzg"
-    },
-    {
-      "label": "陳伯寧",
-      "title": "消息理論",
-      "link": "https://www.tocec.org.tw/web/class_sample.jsp?cm_no=202000000133"
-    },
-    {
-      "label": "陳晏笙",
-      "title": "電路學",
-      "link": "https://www.youtube.com/watch?v=vupQZd8bm8M&list=PL68D2uCy1WTMtp1m5TEJbKEt4kvlA4jLP"
-    }
-  ],
   "skills": [
     {
       "label": "Languages",

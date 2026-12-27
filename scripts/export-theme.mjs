@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { portable, below, present, readJSON as json, writeJSON, treeCopier, copyEntryAllowed } from './workspace-files.mjs';
+import { portable, below, present, readJSON as json, writeJSON, treeCopier, copyEntryAllowed, relativeSpecifier } from './workspace-files.mjs';
 import {
   copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync,
   readdirSync, realpathSync, renameSync, rmSync, writeFileSync,
@@ -8,16 +8,15 @@ import { builtinModules } from 'node:module';
 import { dirname, extname, relative, resolve, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse, parseAllDocuments, stringify } from 'yaml';
+import { dependencySections as dependencies, relocateArchives, serializeLockfile } from './workspace-lock.mjs';
 import ts from 'typescript';
 import { prepare, inside } from './manage-themes.mjs';
 import { runProcess, InterruptedError } from './run-command.mjs';
-import { moduleReferences } from './share-theme-sources.mjs';
+import { moduleReferences, sourceTypes } from './share-theme-sources.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const textTypes = new Set(['.mjs', '.cjs', '.mts', '.cts', '.js', '.ts', '.tsx', '.jsx', '.astro', '.css']);
 const builtins = new Set([...builtinModules, ...builtinModules.map(name => 'node:' + name)]);
 const imports = /\b(?:from\s*|import\s*\(\s*|import\s+|require\s*\(\s*|import\.meta\.resolve\s*\(\s*)(['"])([^'"\r\n]+)\1/g;
-const dependencies = ['dependencies', 'devDependencies', 'optionalDependencies'];
 
 export function parseExportArgs(args) {
   const options = { theme: args[0], sourceOnly: false, offline: false };
@@ -33,26 +32,26 @@ export function parseExportArgs(args) {
   return options;
 }
 
-/** Keep exactly the selected importer's resolved graph, including peers and optional packages. */
-export function standaloneLockfile(source, projectPath, manifest, fileMappings = []) {
+function readProjectLock(source, projectPath) {
   const documents = parseAllDocuments(source);
   for (const document of documents) if (document.errors.length) throw new Error(document.errors[0].message);
   const data = documents.map(doc => doc.toJS());
   const index = data.findLastIndex(doc => doc?.importers?.[projectPath]);
   if (index < 0) throw new Error(`锁文件缺少 ${projectPath}，请先在工作区运行 pnpm install。`);
-  let lock = structuredClone(data[index]);
-  // Do not retain historical workspace pnpmfile checksums in standalone themes.
+  return { data, index, projectPath, importers: data[index].importers };
+}
+
+export function standaloneLockfile(source, projectPath, manifest, fileMappings = []) {
+  return renderProjectLock(readProjectLock(source, projectPath), manifest, fileMappings);
+}
+
+/** Keep exactly the selected importer's resolved graph, including peers and optional packages. */
+function renderProjectLock({ data, index, projectPath }, manifest, fileMappings) {
+  const lock = relocateArchives(data[index], fileMappings);
+  // The standalone manifest and lockfile use regular version specifiers.
+  delete lock.catalogs;
   delete lock.pnpmfileChecksum;
   delete lock.pnpmfileChecksums;
-  if (fileMappings.length) {
-    const rewrite = value => {
-      if (typeof value === 'string') return fileMappings.reduce((text, { from, to }) => text.replaceAll(from, to), value);
-      if (Array.isArray(value)) return value.map(rewrite);
-      if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([key, value]) => [rewrite(key), rewrite(value)]));
-      return value;
-    };
-    lock = rewrite(lock);
-  }
   const selected = lock.importers[projectPath];
   const shared = lock.importers['.'] || {};
   const importer = {};
@@ -84,8 +83,7 @@ export function standaloneLockfile(source, projectPath, manifest, fileMappings =
   lock.snapshots = Object.fromEntries(Object.entries(lock.snapshots || {}).filter(([key]) => retained.has(key)));
   lock.packages = Object.fromEntries(Object.entries(lock.packages || {}).filter(([key]) => packageKeys.has(key)));
   data[index] = lock;
-  // pnpm 12 also keeps its package-manager bootstrap lock in the first document.
-  return (data.length > 1 ? '---\n' : '') + data.map(doc => stringify(doc, { lineWidth: 0 })).join('---\n');
+  return serializeLockfile(data);
 }
 
 function independentConfig(original, site, pattern, helperDirectory, componentDirectory) {
@@ -97,8 +95,8 @@ export function standaloneWorkflow() {
   return `name: Deploy Astro to GitHub Pages\n\non:\n  push:\n    branches: [main]\n  workflow_dispatch:\n\npermissions:\n  contents: read\n\nconcurrency:\n  group: github-pages\n  cancel-in-progress: true\n\njobs:\n  build:\n    runs-on: ubuntu-latest\n    env:\n      PNPM_CONFIG_REGISTRY: https://registry.npmjs.org/\n    permissions:\n      contents: read\n      pages: read\n    steps:\n      - uses: actions/checkout@v7\n      - uses: actions/setup-node@v7\n        with:\n          node-version: '24'\n      - uses: pnpm/action-setup@v6\n        with:\n          run_install: false\n          cache: true\n      - run: pnpm install --frozen-lockfile\n      - uses: actions/configure-pages@v5\n        id: pages\n      - run: pnpm build\n        env:\n          ASTRO_SITE: \${{ steps.pages.outputs.base_url }}\n      - uses: actions/upload-pages-artifact@v4\n        with:\n          path: dist\n  deploy:\n    needs: build\n    runs-on: ubuntu-latest\n    permissions:\n      pages: write\n      id-token: write\n    environment:\n      name: github-pages\n      url: \${{ steps.deployment.outputs.page_url }}\n    steps:\n      - uses: actions/deploy-pages@v4\n        id: deployment\n`;
 }
 
-export async function exportTheme(root = ROOT, requested, options = {}) {
-  const { config } = prepare(root, { quiet: true, contentTheme: requested });
+export async function exportTheme(root = ROOT, requested, options = {}, current) {
+  const { config } = prepare(root, { quiet: true, contentTheme: requested }, current);
   const id = Object.keys(config.projects).find(id => id.toLowerCase() === requested?.toLowerCase());
   const project = config.projects[id];
   if (project?.type !== 'theme') throw new Error(`未知主题：${requested}`);
@@ -187,32 +185,28 @@ export async function exportTheme(root = ROOT, requested, options = {}) {
     // Materialize shared source imports and rewrite them relative to each exported file.
     for (let i = 0; i < copied.length; i++) {
       const { from, to } = copied[i];
-      if (!textTypes.has(extname(to))) continue;
-      let text = readFileSync(to, 'utf8');
-      text = text.replace(/(['"])((?:\.\.?\/|@tools\/)[^'"\r\n]+)\1/g, (match, quote, specifier) => {
+      if (!sourceTypes.has(extname(to))) continue;
+      const before = readFileSync(to, 'utf8');
+      const text = before.replace(/(['"])((?:\.\.?\/|@tools\/)[^'"\r\n]+)\1/g, (match, quote, specifier) => {
         const resolved = specifier.startsWith('@tools/') ? resolve(scriptRoot, specifier.slice('@tools/'.length)) : resolve(dirname(from), specifier);
+        let local;
         if (direct && below(physicalContent, resolved)) {
-          const local = resolve(temporary, 'src/content', relative(physicalContent, resolved));
-          const rebased = portable(relative(dirname(to), local));
-          return quote + (rebased.startsWith('.') ? rebased : './' + rebased) + quote;
-        }
-        if (direct && below(physicalSource, resolved) && !below(scriptRoot, resolved)) {
-          const local = resolve(temporary, relative(physicalSource, resolved));
-          const rebased = portable(relative(dirname(to), local));
-          return quote + (rebased.startsWith('.') ? rebased : './' + rebased) + quote;
-        }
-        if (!below(scriptRoot, resolved)) return match;
-        const name = portable(relative(scriptRoot, resolved));
-        copyScript(name);
-        const rebased = portable(relative(dirname(to), resolve(helperRoot, name)));
-        return quote + (rebased.startsWith('.') ? rebased : './' + rebased) + quote;
+          local = resolve(temporary, 'src/content', relative(physicalContent, resolved));
+        } else if (below(scriptRoot, resolved)) {
+          const name = portable(relative(scriptRoot, resolved));
+          copyScript(name);
+          local = resolve(helperRoot, name);
+        } else if (direct && below(physicalSource, resolved)) {
+          local = resolve(temporary, relative(physicalSource, resolved));
+        } else return match;
+        return quote + relativeSpecifier(to, local) + quote;
       });
       for (const { specifier, typeOnly } of moduleReferences(text, extname(to))) {
         if (typeOnly) continue;
         if (specifier.startsWith('.') || specifier.startsWith('/') || specifier.startsWith('@/') || /^[a-z][\w+.-]*:/i.test(specifier) || /^@(components|content|theme|theme-root|tools)\//.test(specifier) || builtins.has(specifier) || aliased(specifier)) continue;
         externalPackages.add(specifier.startsWith('@') ? specifier.split('/').slice(0, 2).join('/') : specifier.split('/')[0]);
       }
-      writeFileSync(to, text);
+      if (text !== before) writeFileSync(to, text);
     }
     // Tool scripts are workspace-relative in the source theme, local in the exported project.
     for (const [name, command] of Object.entries(manifest.scripts || {})) {
@@ -226,15 +220,22 @@ export async function exportTheme(root = ROOT, requested, options = {}) {
       manifest[section] ||= {};
       manifest[section][name] = rootManifest[section][name];
     }
-    for (const section of dependencies) for (const [name, specifier] of Object.entries(manifest[section] || {})) {
+    const projectLock = readProjectLock(readFileSync(resolve(root, 'pnpm-lock.yaml'), 'utf8'), project.path);
+    const catalog = projectLock.data[projectLock.index].catalogs?.default;
+    for (const section of dependencies) for (const [name, declared] of Object.entries(manifest[section] || {})) {
+      const specifier = declared === 'catalog:' ? config.dependencies?.catalog?.[name] : declared;
+      if (declared === 'catalog:' && (!specifier || specifier !== catalog?.[name]?.specifier)) {
+        throw new Error(`共享依赖 ${name} 与锁文件不匹配，请先运行 pnpm install。`);
+      }
+      manifest[section][name] = specifier;
       if (/^(?:workspace:|link:)/.test(specifier)) throw new Error(`${name} 是工作区链接，请先打包为 vendor 中的 tgz 文件。`);
       if (specifier.startsWith('file:')) {
         const origin = Object.hasOwn(sourceManifest[section] || {}, name) ? source : root;
         const archive = resolve(origin, specifier.slice(5));
         const relocated = copyArchive(archive);
         manifest[section][name] = relocated;
-        const lock = parseAllDocuments(readFileSync(resolve(root, 'pnpm-lock.yaml'), 'utf8')).findLast(doc => doc.toJS()?.importers?.[project.path])?.toJS();
-        const version = lock?.importers[project.path]?.[section]?.[name]?.version || dependencies.map(key => lock?.importers['.']?.[key]?.[name]?.version).find(Boolean);
+        const { importers } = projectLock;
+        const version = importers[project.path][section]?.[name]?.version || dependencies.map(key => importers['.']?.[key]?.[name]?.version).find(Boolean);
         const baseVersion = version?.match(/^file:.*?\.tgz/)?.[0];
         if (baseVersion && baseVersion !== relocated) archiveMappings.push({ from: baseVersion, to: relocated });
       }
@@ -243,10 +244,10 @@ export async function exportTheme(root = ROOT, requested, options = {}) {
     manifest.engines = { ...manifest.engines, node: '>=24' };
     if (manifest.pnpm?.overrides) throw new Error('主题包含独立 pnpm overrides，需要先同步到工作区锁文件。');
     writeJSON(resolve(temporary, 'package.json'), manifest);
-    const lock = standaloneLockfile(readFileSync(resolve(root, 'pnpm-lock.yaml'), 'utf8'), project.path, manifest, archiveMappings);
+    const lock = renderProjectLock(projectLock, manifest, archiveMappings);
     writeFileSync(resolve(temporary, 'pnpm-lock.yaml'), lock);
     const settings = parse(readFileSync(resolve(root, 'pnpm-workspace.yaml'), 'utf8'));
-    for (const key of ['packages', 'storeDir', 'sharedWorkspaceLockfile']) delete settings[key];
+    for (const key of ['packages', 'catalog', 'storeDir', 'sharedWorkspaceLockfile']) delete settings[key];
     settings.storeDir = '${HOME}/Library/pnpm/store';
     writeFileSync(resolve(temporary, 'pnpm-workspace.yaml'), '# Standalone pnpm settings; no parent workspace or project-local store.\n' + stringify(settings));
     writeFileSync(resolve(temporary, 'astro.config.mjs'), independentConfig(original, config.site, project.postLinkPattern, portable(relative(temporary, helperRoot)), project.components || 'src/components'));
@@ -275,7 +276,7 @@ export async function exportTheme(root = ROOT, requested, options = {}) {
     for (const name of ['node_modules/', 'dist/', '.astro', '.pnpm-store/', '.DS_Store']) lines.add(name);
     writeFileSync(ignore, [...lines].join('\n') + '\n');
     for (const { to } of copied) {
-      if (!textTypes.has(extname(to))) continue;
+      if (!sourceTypes.has(extname(to))) continue;
       const text = readFileSync(to, 'utf8');
       for (const match of text.matchAll(imports)) {
         if (match[2].startsWith('.') && !below(temporary, resolve(dirname(to), match[2]))) throw new Error(`仍有父目录依赖：${portable(relative(temporary, to))} → ${match[2]}`);

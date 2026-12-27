@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       theme:
-        description: '可选：覆盖 blog.config.json 中的主题，例如 Zs4u 或 Aitai'
+        description: '本次部署使用的主题，如 Zs4u、funiki 或 kuma。留空使用默认主题。'
         required: false
         type: string
 

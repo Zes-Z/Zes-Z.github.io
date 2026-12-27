@@ -54,23 +54,23 @@ pnpm select Zs4u           # 仅保存下次推送部署的主题
 ## 导出：主题 → 普通 Astro 项目
 
 ```sh
-pnpm out Aitai              # 输出 io-theme/Aitai/，安装依赖并构建验证
+pnpm out Zs4u              # 输出 io-theme/Zs4u/，安装依赖并构建验证
 pnpm out funiki             # 导出当前已接入的 funiki 独立副本
 
 # 指定另一个尚不存在的目录
-pnpm out Aitai --out io-theme/Aitai-copy
+pnpm out Zs4u --out io-theme/Zs4u-copy
 
 # 只输出源码和独立锁文件，稍后自行安装、构建
-pnpm out Aitai --source-only --out io-theme/Aitai-source
+pnpm out Zs4u --source-only --out io-theme/Zs4u-source
 
 # 全部依赖和下载源元数据已缓存时可离线验证
-pnpm out Aitai --offline --out io-theme/Aitai-offline
+pnpm out Zs4u --offline --out io-theme/Zs4u-offline
 ```
 
 导出拒绝覆盖已有目录。导出结果包含真实文件，不依赖 ZesBlog 的配置、公共区或 node_modules，可整体移到任意位置独立维护：
 
 ```text
-io-theme/Aitai/
+io-theme/Zs4u/
 ├── package.json
 ├── pnpm-lock.yaml                   # 仅保留这个项目需要的依赖图
 ├── pnpm-workspace.yaml              # 单项目 pnpm 设置
@@ -80,7 +80,7 @@ io-theme/Aitai/
 │   │   ├── post/
 │   │   ├── album/
 │   │   ├── project/
-│   │   └── data.json 等原有内容对象
+│   │   └── friend.json 等原有内容对象
 │   ├── components/                  # 该主题的组件，还原原来的逻辑名称
 │   ├── pages/
 │   └── ...                          # 布局、样式、前端脚本
@@ -96,7 +96,7 @@ io-theme/Aitai/
 使用 Node.js 24 或更高版本。默认导出已安装并构建；若使用了 --source-only，先安装：
 
 ```sh
-cd io-theme/Aitai
+cd io-theme/Zs4u
 pnpm install --frozen-lockfile
 pnpm dev
 pnpm build
@@ -123,8 +123,8 @@ pnpm select MyTheme
 首次添加主题也只需 `pnpm in MyTheme`。MyTheme 是文件夹名称的占位符；例如输入目录是 io-theme/flysea/，就运行 `pnpm in flysea`。固定的 in 入口直接接收主题名，不需要先注册命令或运行 prepare。
 
 ```sh
-# 将 io-theme/Aitai/ 副本导入为另一个主题，保留已登记的 Aitai
-pnpm in Aitai --name AitaiCopy
+# 将 io-theme/Zs4u/ 副本导入为另一个主题，保留已登记的 Zs4u
+pnpm in Zs4u --name Zs4uCopy
 
 # 只接入源码，留出调整内容 schema 或依赖规则的时间
 pnpm in MyTheme --prepare-only
@@ -192,10 +192,11 @@ ZesBlog/
 │   ├── export-theme.mjs             # out 的实现
 │   ├── share-theme-sources.mjs      # 组件交集、源码解析/改写与类型别名
 │   ├── workspace-files.mjs          # 路径边界、文件复制与按需写入
+│   ├── workspace-lock.mjs           # 锁文件序列化和本地依赖包路径转换
 │   ├── workspace-cache.mjs          # 工作区外的临时目录
 │   ├── configure-astro.mjs          # 站点、组件解析与内容别名
 │   ├── resolve-theme-paths.mjs      # 工具的共享/独立路径解析
-│   ├── create-content.ts           # 新建文章和项目
+│   ├── create-content.ts            # 新建文章和作品集
 │   ├── sync-album-metadata.mjs      # 相册元数据和 EXIF
 │   ├── prepare-public-images.mjs   # 主题 public 图片预览
 │   ├── run-command.mjs             # 子进程与 Ctrl+C
@@ -269,7 +270,7 @@ draft: false
 
 `pined` 仅接受整数 0–3：0 不置顶，1–3 为置顶顺序。无封面时 `image` 留空，路径相对于当前 Markdown 文件。新建文章工具生成同一格式。公共加载器优先读取 `date/image/pined`，并为现有主题转换为内部的 `pubDate/postImage/homepined/pinedOrder`；旧文章字段仍可读取，但不会覆盖显式的新字段。funiki 优先读取公共相册索引，并为缺少封面的内容提供主题自己的占位图。新主题须将自己的 schema 和展示代码适配到统一字段，目录迁移不会自动猜测任意字段的语义。
 
-funiki 的文章读取字段已对齐公共内容规范。主题不支持的 frame 展示值使用本主题缺省样式，避免展示选项阻塞共享内容。funiki 的中文顶层文章显示为卡片，章节保留独立 Sheet 模板，Markdown 相对章节链接通过公共路径解析器打开对应 Sheet。草稿和其他语言副本不会混入中文卡片列表。Aitai 的项目配置也已补齐展示缺省值和普通单语项目的标识适配。
+funiki 的文章读取字段已对齐公共内容规范。主题不支持的 frame 展示值使用本主题缺省样式，避免展示选项阻塞共享内容。funiki 的中文顶层文章显示为卡片，章节保留独立 Sheet 模板，Markdown 相对章节链接通过公共路径解析器打开对应 Sheet。草稿和其他语言副本不会混入中文卡片列表。
 
 ## 公共内容与递归章节
 
@@ -283,7 +284,7 @@ funiki 的文章读取字段已对齐公共内容规范。主题不支持的 fra
 - 章节相对路径、../、{lang}、查询和锚点由公共函数处理，解析不得越过 content/post/。
 - isSubpage 区分章节与顶层文章，主题自行将内容标识转换成自己的 URL 和布局。
 
-Zs4u 生成独立章节页；Aitai、funiki 按文章分别生成阅读模板，通过正文链接进入子文章。作品集统一使用 `content/album/<作品集>/portfolio.md`（作品集介绍与元数据）和 `mediameta.json`（照片记录）；Zs4u、Aitai 均读取这两个文件，新建与同步工具不再生成 `zh.md/en.md/ja.md`。
+Zs4u 生成独立章节页，funiki 通过正文链接打开章节阅读模板。作品集统一使用 `content/album/<作品集>/portfolio.md`（作品集介绍与元数据）和 `mediameta.json`（照片记录）；相册工具仅在内容发生变化时写入这两个文件。
 
 ## 配置字段与适配范围
 
@@ -303,6 +304,7 @@ Zs4u 生成独立章节页；Aitai、funiki 按文章分别生成阅读模板，
 | projects.<主题>.tools | 使用的集中脚本，路径相对于 scripts/ |
 | projects.<主题>.postLinkPattern | 文章标识对应的 URL 模板 |
 | dependencies.registry / storeDir | 下载源与缓存策略 |
+| dependencies.catalog | 根项目和各主题共用的直接依赖版本 |
 | dependencies.allowBuilds | 额外依赖的构建许可 |
 | discovery.roots / exclude | 自动扫描位置与排除目录；交换区不自动导入 |
 
@@ -312,26 +314,28 @@ Zs4u 生成独立章节页；Aitai、funiki 按文章分别生成阅读模板，
 
 ## 依赖与缓存
 
-始终使用 pnpm。统一依赖存储在根 node_modules/.pnpm/；主题 node_modules 保留包管理器需要的引用入口。Astro、sharp 等不兼容版本保留各自需要的版本。
+工作区使用 Node.js 24 或更高版本和根 `package.json` 指定的 pnpm。根项目和三个主题在各自的 `package.json` 中用 `"catalog:"` 引用 [pnpm 共享版本](https://pnpm.io/catalogs)，统一维护在 `blog.config.json` 的 `dependencies.catalog`。例如，升级 Astro 只需修改其中的 `astro` 版本，再按下方步骤更新工作区。主题专属依赖仍由各主题声明。
+
+`pnpm out` 会把共享版本写回独立项目的 `package.json` 和锁文件。导出的主题可以单独安装，也可以作为普通项目重新导入。新导入的主题保留原版本要求，需要共用版本时再将对应依赖改为 `"catalog:"`。
 
 当前 dependencies.registry 是 https://registry.npmmirror.com，仅作用于本工作区。Actions 通过 BLOG_NPM_REGISTRY 使用官方源。dependencies.storeDir 为 ~/Library/pnpm/store，workspace 配置使用 ${HOME} 引用当前用户目录，避免写入本机绝对路径；可用 pnpm store path 查看。
 
-node_modules 是运行依赖入口，需要保留。Astro/Vite 缓存、构建暂存、依赖签名与构建状态放在系统临时目录的 zesblog-cache/ 下，按工作区路径隔离；.astro 只是 Astro 类型入口的外部链接。项目中不保存测试文件、测试日志或缓存。迁移冲突、原配置和 migration.json 属于持久归档，继续保留。
+node_modules 是运行依赖入口，需要保留。Astro/Vite 缓存、构建暂存、依赖签名与构建状态放在系统临时目录的 zesblog-cache/ 下，按工作区路径隔离；.astro 只是 Astro 类型入口的外部链接。回归测试位于 `scripts/tests/`，从根目录运行 `node --test scripts/tests/*.test.mjs`。迁移冲突、原配置和 migration.json 属于持久归档，继续保留。
 
 每次执行管理命令都会以真实目录校准配置。手动删除 Blog/ 下的子主题后，失效登记和锁文件 importer 会自动移除；删除当前主题时回退到现存主题。pnpm-workspace.yaml 使用 Blog/* 动态匹配，无需维护主题命令或枚举成员。共享内容和依赖图继续保留，供其他主题使用。
 
-pnpm-workspace.yaml 由准备脚本生成。修改缓存或依赖规则应编辑 blog.config.json，再运行 pnpm prepare:themes 和 pnpm install。管理脚本根据依赖清单、锁文件和安装规则判断是否需要安装，不把页面或脚本内容变化算作依赖变化。
+`pnpm-workspace.yaml` 由管理脚本生成。修改 `blog.config.json` 后先执行 `pnpm scan` 同步配置，再执行 `pnpm install` 更新锁文件。提交时一起保留 `pnpm-workspace.yaml` 与 `pnpm-lock.yaml`，以便部署时按锁文件安装。仅修改页面或脚本不会触发重装。
 
 ## 选择推送主题与部署
 
-推送到 main 后，唯一的 .github/workflows/deploy.yml 读取已提交的 activeTheme，统一安装、验证、构建并部署 dist/。例如发布 Aitai：
+推送到 main 后，唯一的 .github/workflows/deploy.yml 读取已提交的 activeTheme，统一安装、验证、构建并部署 dist/。以 Zs4u 为例。
 
 ```sh
-pnpm build Aitai             # 选择主题并本地验证
-# 或 pnpm select Aitai，只保存选择，交给 CI 构建
+pnpm build Zs4u             # 选择主题并本地验证
+# 或 pnpm select Zs4u，只保存选择，交给 CI 构建
 pnpm status
 git add blog.config.json
-git commit -m "Switch blog theme to Aitai"
+git commit -m "Switch blog theme to Zs4u"
 git push origin main
 ```
 

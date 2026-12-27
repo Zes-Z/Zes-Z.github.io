@@ -31,7 +31,7 @@ pnpm newport        # 交互式新建作品集文件夹、三语 Markdown 和 me
 
 根目录普通照片的元信息保存在 `mediameta.json`；每个作品集文件夹使用 `mediameta.json` 保存照片元信息，使用 `zh.md`、`en.md`、`ja.md` 保存三语作品集标题、分类、封面等 frontmatter 和正文（日语页面路由仍为 `/ja/`）。照片元信息以文件名为键，包含 `draft`、`type`、`category`、`tag`、`location`、`date`、`photographer`、`title: [英文, 中文, 日文]`、`description`、`text: [中文, 英文, 日文]`、`exif` 和 `related`。照片与作品集各自的 `draft` 独立控制显示；`heroImage` 为作品集封面文件名。`pnpm dev`、`pnpm build` 或 `pnpm gallery:sync` 会根据媒体文件更新 `mediameta.json`、读取 EXIF 并补齐同作品集照片的 `related`。在作品集 Markdown 正文中写 `<!-- photo:IMG_1198_1.JPG -->` 可把指定照片插入文字之间；未指定的照片会自动接在正文之后。旧 `portfolio.md` 会在首次同步时迁移到新文件结构。
 
-要求 Node >= 22.12、pnpm(项目使用 pnpm 11;`pnpm-workspace.yaml` 中已放行 esbuild/sharp 构建脚本)。
+要求 Node.js >= 24 和 pnpm 12。`pnpm-workspace.yaml` 已放行 esbuild 和 sharp 的构建脚本。
 
 ## 部署到 GitHub Pages
 
@@ -320,7 +320,7 @@ Astro 7 · TypeScript · Tailwind CSS 4 · @astrojs/rss · unified(remark-gfm / 
 ## 项目结构要点
 
 - `SiteConfig.ts` — 站点级配置，包括导航、Hero 图和主题背景色。友链数据在工作区的 `content/friend.json`
-- `src/loaders/zs4u.ts` — 自定义内容 loader:文件夹多语结构 → `id = <lang>/<slug>`,自动判定子文档与 `pubDate`
+- 根目录 `scripts/content/load-content.ts` 的 `zs4uLoader` 从多语文件夹生成 `id = <lang>/<slug>`，自动判定子文档与 `pubDate`。
 - `src/utils/markdown.ts` — unified 渲染管线(指令、代码块工具栏、KaTeX、Shiki 双主题、TOC 收集)
 - `src/components/ArchivePanel.astro` — 归档页筛选与瀑布流
 - `src/pages/[lang]/album/[...path].astro` — 相册子页面路由;URL 结构仍包含分类、作品集和照片路径

@@ -7,13 +7,13 @@ import {
 
 import { basename, dirname, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parse, parseAllDocuments, stringify } from 'yaml';
-import { inside, synchronizeWorkspace, moveDirectory, prepare, themeCommandManifest, verify } from './manage-themes.mjs';
+import { parse, parseAllDocuments } from 'yaml';
+import { dependencySections as sections, relocateArchives, serializeLockfile } from './workspace-lock.mjs';
+import { inside, synchronizeWorkspace, moveDirectory, prepare, verify } from './manage-themes.mjs';
 import { workspaceCache } from './workspace-cache.mjs';
 import { InterruptedError, runProcess } from './run-command.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const sections = ['dependencies', 'devDependencies', 'optionalDependencies'];
 
 /** Reuse a standalone project's locked versions instead of resolving its graph again. */
 export function mergeThemeLockfile(root, source, projectPath, manifest) {
@@ -22,11 +22,17 @@ export function mergeThemeLockfile(root, source, projectPath, manifest) {
   if (!incoming || incoming.errors.length) return false;
   const addition = incoming.toJS();
   const importer = addition.importers['.'];
+  const mappings = [];
   for (const section of sections) {
     if (Object.keys(importer[section] || {}).length !== Object.keys(manifest[section] || {}).length) return false;
     for (const [name, specifier] of Object.entries(manifest[section] || {})) {
       const entry = importer[section]?.[name];
       if (!entry || !specifier.startsWith('file:') && entry.specifier !== specifier) return false;
+      if (specifier.startsWith('file:')) {
+        const from = entry.version.match(/^file:.*?\.tgz/)?.[0];
+        const to = 'file:' + portable(relative(root, resolve(root, projectPath, specifier.slice(5))));
+        if (from && from !== to) mappings.push({ from, to });
+      }
       entry.specifier = specifier;
     }
   }
@@ -38,29 +44,13 @@ export function mergeThemeLockfile(root, source, projectPath, manifest) {
   const data = documents.map(document => document.toJS());
   const lock = data[position];
   if (lock.lockfileVersion !== addition.lockfileVersion) return false;
-  // A local archive must keep the root workspace's canonical tarball location.
-  const mappings = [];
-  for (const section of sections) for (const [name, specifier] of Object.entries(manifest[section] || {})) {
-    if (!specifier.startsWith('file:')) continue;
-    const version = importer[section][name].version;
-    const from = version.match(/^file:.*?\.tgz/)?.[0];
-    const path = resolve(root, projectPath, specifier.slice(5));
-    const to = 'file:' + path.slice(root.length + 1).replaceAll('\\', '/');
-    if (from && from !== to) mappings.push([from, to]);
-  }
-  const rewrite = value => {
-    if (typeof value === 'string') return mappings.reduce((text, [from, to]) => text.replaceAll(from, to), value);
-    if (Array.isArray(value)) return value.map(rewrite);
-    if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([key, entry]) => [rewrite(key), rewrite(entry)]));
-    return value;
-  };
-  const migrated = rewrite(addition);
+  const migrated = relocateArchives(addition, mappings);
   for (const section of ['packages', 'snapshots']) {
     lock[section] ||= {};
     for (const [key, entry] of Object.entries(migrated[section] || {})) lock[section][key] ??= entry;
   }
   lock.importers[projectPath] = migrated.importers['.'];
-  writeFileSync(file, (data.length > 1 ? '---\n' : '') + data.map(document => stringify(document, { lineWidth: 0 })).join('---\n'));
+  writeFileSync(file, serializeLockfile(data));
   return true;
 }
 
@@ -133,7 +123,6 @@ async function connectDirectTheme(root, config, requested, options) {
   }
   project.components ||= existsSync(resolve(source, 'src/component')) ? 'src/component' : 'src/components';
   config.projects[id] = project;
-  themeCommandManifest(root, config);
   writeJSON(resolve(root, 'blog.config.json'), config);
   prepare(root, { quiet: true, discoverProjects: false, themeIds: [id] });
   mergeThemeLockfile(root, sourceLock, project.path, manifest);
@@ -144,8 +133,7 @@ async function connectDirectTheme(root, config, requested, options) {
 }
 
 /** Import a self-contained Astro source tree; leave the exchange copy untouched. */
-export async function importTheme(root = ROOT, requested, options = {}) {
-  const config = synchronizeWorkspace(root);
+export async function importTheme(root = ROOT, requested, options = {}, config = synchronizeWorkspace(root)) {
   if (!options.name) {
     const connected = Object.entries(config.projects).find(([id, project]) => project.type === 'theme' && id.toLowerCase() === requested?.toLowerCase());
     if (connected) return connectDirectTheme(root, config, connected[0], options);
@@ -233,7 +221,6 @@ export async function importTheme(root = ROOT, requested, options = {}) {
     config.dependencies ||= {};
     config.dependencies.allowBuilds = { ...allowed, esbuild: true, sharp: true, ...config.dependencies.allowBuilds };
   }
-  themeCommandManifest(root, config); // Check script-name collisions before touching files.
   verify(root); // Existing workspace must be healthy; import only migrates the new theme.
   const state = resolve(root, '.theme-workspace');
   mkdirSync(state, { recursive: true });

@@ -1,4 +1,4 @@
-import { portable, below, present, writeJSON } from './workspace-files.mjs';
+import { portable, below, present, relativeSpecifier, writeJSON } from './workspace-files.mjs';
 import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, extname, relative, resolve, basename } from 'node:path';
@@ -6,9 +6,8 @@ import ts from 'typescript';
 import { workspaceArchive } from './workspace-cache.mjs';
 
 const sha = data => createHash('sha256').update(data).digest('hex');
-const sourceTypes = new Set(['.astro', '.tsx', '.ts', '.jsx', '.js', '.mjs', '.cjs', '.mts', '.cts', '.css']);
+export const sourceTypes = new Set(['.astro', '.ts', '.tsx', '.js', '.jsx', '.mjs', '.cjs', '.mts', '.cts', '.css']);
 const omitted = new Set(['node_modules', '.git', '.astro', '.theme-workspace', 'dist', 'public', 'vendor', 'content', 'components', 'component']);
-const relativeSpecifier = (from, to) => { const value = portable(relative(dirname(from), to)); return value.startsWith('.') ? value : './' + value; };
 
 export function sourceFiles(root, excluded = new Set()) {
   if (!existsSync(root)) return [];
@@ -21,13 +20,15 @@ export function sourceFiles(root, excluded = new Set()) {
 }
 
 function scriptParts(source, extension) {
-  if (extension !== '.astro') return extension === '.css' ? [] : [{ start: 0, end: source.length, text: source }];
+  const kind = ['.tsx', '.jsx'].includes(extension) ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
+  const parse = text => ts.createSourceFile('source' + extension, text, ts.ScriptTarget.Latest, true, kind);
+  if (extension !== '.astro') return extension === '.css' ? [] : [{ start: 0, file: parse(source) }];
   const parts = [];
   const front = source.match(/^[\s\uFEFF]*?---\r?\n([\s\S]*?)\r?\n---/);
-  if (front) { const start = source.indexOf(front[1]); parts.push({ start, end: start + front[1].length, text: front[1] }); }
+  if (front) parts.push({ start: source.indexOf(front[1]), file: parse(front[1]) });
   for (const match of source.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)) {
     const start = match.index + match[0].indexOf('>') + 1;
-    parts.push({ start, end: start + match[1].length, text: match[1] });
+    parts.push({ start, file: parse(match[1]) });
   }
   return parts;
 }
@@ -38,8 +39,7 @@ export function moduleReferences(source, extension = '.ts') {
     return [...source.matchAll(/@import\s+(?:url\(\s*)?['"]([^'"]+)['"]/g)].map(match => ({ specifier: match[1], typeOnly: false }));
   }
   const references = [];
-  for (const { text } of scriptParts(source, extension)) {
-    const file = ts.createSourceFile('source' + extension, text, ts.ScriptTarget.Latest, true, extension === '.tsx' || extension === '.jsx' ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+  for (const { file } of scriptParts(source, extension)) {
     const add = (node, typeOnly = false) => {
       if (node && ts.isStringLiteralLike(node)) references.push({ specifier: node.text, typeOnly });
     };
@@ -64,8 +64,10 @@ export function moduleReferences(source, extension = '.ts') {
 }
 
 /** Replace paths at the syntax level; page URLs and article bodies are not source imports. */
-export function rewriteThemeSource(source, { root, themeRoot, componentRoot, from, to = from, component = false, cli = false, contentRoot = resolve(root, 'content'), paths = {} }) {
-  const extension = extname(from);
+export function rewriteThemeSource(source, {
+  root, themeRoot, componentRoot, from, to = from, component = false, cli = false,
+  contentRoot = resolve(root, 'content'), paths = {}, parts = scriptParts(source, extname(from)),
+}) {
   const scriptsRoot = resolve(root, 'scripts');
   const sourceRoot = resolve(themeRoot, 'src');
   const edits = [];
@@ -96,10 +98,11 @@ export function rewriteThemeSource(source, { root, themeRoot, componentRoot, fro
     if (moduleLike && component && below(themeRoot, path)) return '@theme-root/' + portable(relative(themeRoot, path));
     return value;
   }
-  for (const part of scriptParts(source, extension)) {
-    const file = ts.createSourceFile(from + '.ts', part.text, ts.ScriptTarget.Latest, true, ['.tsx', '.jsx'].includes(extension) ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+  const logicalPaths = basename(from) === 'resolve-theme-paths.mjs' && source.includes('export function resolveThemePaths(')
+    || basename(from) === 'normalize-content-glob.ts' && source.includes('export function normalizeContentGlob');
+  for (const { start: offset, file } of parts) {
     let needsGlob = false, needsLocation = false;
-    function edit(start, end, text) { edits.push({ start: part.start + start, end: part.start + end, text }); }
+    function edit(start, end, text) { edits.push({ start: offset + start, end: offset + end, text }); }
     function visit(node) {
       if (ts.isCallExpression(node) && node.expression.getText(file) === 'import.meta.glob') {
         const patterns = node.arguments[0]?.getText(file) || '';
@@ -118,8 +121,6 @@ export function rewriteThemeSource(source, { root, themeRoot, componentRoot, fro
           || ts.isExternalModuleReference(parent)
           || ts.isCallExpression(parent) && ['import', 'require', 'import.meta.resolve'].includes(parent.expression.getText(file));
         const url = ts.isNewExpression(parent) && parent.expression.getText(file) === 'URL';
-        const logicalPaths = basename(from) === 'resolve-theme-paths.mjs' && source.includes('export function resolveThemePaths(')
-          || basename(from) === 'normalize-content-glob.ts' && source.includes('export function normalizeContentGlob');
         if (literal && !moduleLike && !logicalPaths && /^(?:\.\/)?src\/content(?:\/|$)/.test(value)) {
           const object = value.replace(/^(?:\.\/)?src\/content\/?/, '');
           edit(node.getStart(file), node.end, `contentDirectory(${JSON.stringify(object)})`);
@@ -181,7 +182,6 @@ export function syncThemeAliases(root, config, id) {
   paths['@content/*'] = [portable(relative(themeRoot, resolve(root, config.shared.content))) + '/*'];
   paths['@tools/*'] = [portable(relative(themeRoot, resolve(root, 'scripts'))) + '/*'];
   if (JSON.stringify(paths['*']) === JSON.stringify(['./node_modules/*'])) delete paths['*'];
-  const parsed = ts.parseJsonConfigFileContent(data, ts.sys, themeRoot);
   const imports = new Set();
   if (Object.values(project.componentMap || {}).some(value => /\.[jt]sx$/.test(value))) { imports.add('react/jsx-runtime'); imports.add('react/jsx-dev-runtime'); }
   for (const target of Object.values(project.componentMap || {})) {
@@ -191,9 +191,12 @@ export function syncThemeAliases(root, config, id) {
       if (!name.startsWith('.') && !name.startsWith('/') && !/^@(components|theme|theme-root|content|tools)\//.test(name) && !name.includes(':')) imports.add(name);
     }
   }
-  for (const name of imports) {
-    const result = ts.resolveModuleName(name, resolve(themeRoot, 'src/__shared-types.ts'), parsed.options, ts.sys).resolvedModule;
-    if (result && /\.(?:d\.)?[cm]?tsx?$/.test(result.resolvedFileName)) paths[name] = [portable(relative(themeRoot, result.resolvedFileName))];
+  if (imports.size) {
+    const { options } = ts.parseJsonConfigFileContent(data, ts.sys, themeRoot);
+    for (const name of imports) {
+      const result = ts.resolveModuleName(name, resolve(themeRoot, 'src/__shared-types.ts'), options, ts.sys).resolvedModule;
+      if (result && /\.(?:d\.)?[cm]?tsx?$/.test(result.resolvedFileName)) paths[name] = [portable(relative(themeRoot, result.resolvedFileName))];
+    }
   }
   data.include = (data.include || ['.astro/types.d.ts', '**/*']).filter(value => !below(components, resolve(themeRoot, value)));
   for (const value of Object.values(project.componentMap || {})) data.include.push(portable(relative(themeRoot, resolve(components, value))));
@@ -202,8 +205,10 @@ export function syncThemeAliases(root, config, id) {
 }
 
 /** Keep private implementations in their themes; share identical sources used by multiple themes. */
-export function shareThemeSources(root, config, id, record = () => {}, normalize = value => value) {
+export function shareThemeSources(root, config, record = () => {}, normalize = value => value) {
   const sharedRoot = resolve(root, config.shared.components);
+  const contentRoot = resolve(root, config.shared.content);
+  const updates = new Map();
   mkdirSync(sharedRoot, { recursive: true });
   const themes = Object.entries(config.projects).filter(([, project]) => project.type === 'theme' && existsSync(resolve(root, project.path, 'package.json')));
   const rows = [];
@@ -214,15 +219,20 @@ export function shareThemeSources(root, config, id, record = () => {}, normalize
     const themeRoot = resolve(root, project.path);
     const componentRoot = resolve(themeRoot, project.components);
     const paths = readTsconfig(themeRoot).compilerOptions?.paths || {};
+    const options = { root, themeRoot, componentRoot, contentRoot, paths };
     const known = new Map();
     const add = (logical, source) => {
       if (known.has(logical)) return;
       const raw = readFileSync(source);
       const local = resolve(componentRoot, logical);
-      const options = { root, themeRoot, componentRoot, contentRoot: resolve(root, config.shared.content), paths, from: local };
-      const own = sourceTypes.has(extname(source)) ? rewriteThemeSource(normalize(raw.toString(), source), options) : raw;
-      const common = sourceTypes.has(extname(source)) ? rewriteThemeSource(normalize(raw.toString(), source), { ...options, to: resolve(sharedRoot, logical), component: true }) : raw;
-      const row = { theme, project, logical, source, local, own: Buffer.from(own), common: Buffer.from(common) };
+      const row = { theme, project, logical, source, local, own: raw, common: raw };
+      if (sourceTypes.has(extname(source))) {
+        // Both candidate locations use the same syntax tree, but different relative paths.
+        const text = normalize(raw.toString(), source);
+        const context = { ...options, from: local, parts: scriptParts(text, extname(local)) };
+        row.own = Buffer.from(rewriteThemeSource(text, context));
+        row.common = Buffer.from(rewriteThemeSource(text, { ...context, to: resolve(sharedRoot, logical), component: true }));
+      }
       row.hash = sha(row.common);
       known.set(logical, row);
       rows.push(row);
@@ -236,7 +246,14 @@ export function shareThemeSources(root, config, id, record = () => {}, normalize
       } else add(logical, source);
     }
     // Include explicitly referenced shared helpers and their component dependencies.
-    const queue = [...sourceFiles(themeRoot, omitted).filter(file => sourceTypes.has(extname(file))).map(file => readFileSync(file, 'utf8')), ...[...known.values()].map(row => row.common.toString())];
+    const queue = [...known.values()].map(row => row.common.toString());
+    for (const file of sourceFiles(themeRoot, omitted)) {
+      if (below(componentRoot, file) || !sourceTypes.has(extname(file))) continue;
+      const before = readFileSync(file, 'utf8');
+      const after = rewriteThemeSource(normalize(before, file), { ...options, from: file, cli: !below(resolve(themeRoot, 'src'), file) });
+      if (after !== before) updates.set(file, after);
+      queue.push(after);
+    }
     for (let index = 0; index < queue.length; index++) {
       for (const match of queue[index].matchAll(/["'`]@components\/([^"'`]+)["'`]/g)) {
         const name = match[1].split('?')[0];
@@ -271,8 +288,8 @@ export function shareThemeSources(root, config, id, record = () => {}, normalize
   for (const file of sourceFiles(sharedRoot)) {
     const logical = portable(relative(sharedRoot, file));
     const planned = shared.get(logical);
-    if (planned && planned.equals(readFileSync(file))) continue;
     const bytes = readFileSync(file);
+    if (planned && planned.equals(bytes)) continue;
     const archive = resolve(workspaceArchive(root, 'components', sha(bytes).slice(0, 12)), logical);
     mkdirSync(dirname(archive), { recursive: true });
     if (!existsSync(archive)) writeFileSync(archive, bytes);
@@ -304,16 +321,6 @@ export function shareThemeSources(root, config, id, record = () => {}, normalize
     if (directory !== sharedRoot && !readdirSync(directory).length) rmdirSync(directory);
   };
   removeEmpty(sharedRoot);
-  for (const [theme, project] of themes) {
-    const themeRoot = resolve(root, project.path);
-    const componentRoot = resolve(themeRoot, project.components);
-    const paths = readTsconfig(themeRoot).compilerOptions?.paths || {};
-    for (const file of sourceFiles(themeRoot, omitted).filter(file => sourceTypes.has(extname(file)))) {
-      const before = readFileSync(file, 'utf8');
-      const after = rewriteThemeSource(normalize(before, file), { root, themeRoot, componentRoot, contentRoot: resolve(root, config.shared.content), from: file, paths, cli: !below(resolve(themeRoot, 'src'), file) });
-      if (after !== before) writeFileSync(file, after);
-    }
-    syncThemeAliases(root, config, theme);
-  }
-  return config.projects[id]?.componentMap || {};
+  for (const [file, text] of updates) writeFileSync(file, text);
+  for (const [theme] of themes) syncThemeAliases(root, config, theme);
 }

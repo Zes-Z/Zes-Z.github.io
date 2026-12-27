@@ -1,8 +1,12 @@
 import { copyFileSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { dirname, resolve, sep } from 'node:path';
+import { dirname, relative, resolve, sep } from 'node:path';
 
 export const portable = path => path.split(sep).join('/');
+export function relativeSpecifier(from, to) {
+  const value = portable(relative(dirname(from), to));
+  return value.startsWith('.') ? value : './' + value;
+}
 export const below = (root, path) => path === root || path.startsWith(root + sep);
 export const readJSON = file => JSON.parse(readFileSync(file, 'utf8'));
 export const fileHash = file => createHash('sha256').update(readFileSync(file)).digest('hex');

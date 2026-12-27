@@ -2,6 +2,7 @@
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { resolveThemePaths } from './resolve-theme-paths.mjs';
+import { albumId } from './content/album.ts';
 import matter from 'gray-matter';
 import exifr from 'exifr';
 
@@ -26,35 +27,23 @@ const EXIF_FIELDS = [
   'CreateDate',
 ];
 
-function entriesFrom(value) {
-  const groups = Array.isArray(value) ? value : [value];
-  return groups.flatMap((group) => Object.entries(group ?? {}));
-}
-
-async function readJsonRecords(jsonFile, { tolerateMalformed = false } = {}) {
+async function readOptional(file) {
   try {
-    return entriesFrom(JSON.parse(await readFile(jsonFile, 'utf8')));
+    return await readFile(file, 'utf8');
   } catch (error) {
-    if (error.code === 'ENOENT') return [];
-
-    if (tolerateMalformed && error instanceof SyntaxError) {
-      console.warn(
-        `Ignoring malformed metadata ${path.relative(root, jsonFile)}`,
-      );
-      return [];
-    }
-
-    throw new Error(
-      `Could not parse ${path.relative(root, jsonFile)}: ${error.message}`,
-    );
+    if (error.code !== 'ENOENT') throw error;
   }
 }
 
-async function mediaFiles(directory) {
-  return (await readdir(directory, { withFileTypes: true }))
-    .filter((entry) => entry.isFile() && mediaPattern.test(entry.name))
-    .map((entry) => entry.name)
-    .sort((a, b) => a.localeCompare(b, 'zh-CN'));
+function parseRecords(source, file) {
+  if (source === undefined) return new Map();
+  try {
+    const data = JSON.parse(source);
+    const groups = Array.isArray(data) ? data : [data];
+    return new Map(groups.flatMap(group => Object.entries(group ?? {})));
+  } catch (error) {
+    throw new Error(`Could not parse ${path.relative(root, file)}: ${error.message}`);
+  }
 }
 
 // 快门速度转换：0.002 -> 1/500s
@@ -176,7 +165,7 @@ function normalizedRecord(
     saved = {};
   }
 
-  const category = Object.prototype.hasOwnProperty.call(saved, 'category')
+  const category = Object.hasOwn(saved, 'category')
     ? saved.category ?? ''
     : defaultCategory;
 
@@ -304,273 +293,144 @@ function normalizedRecord(
   };
 }
 
-function objectId(file) {
-  return file
-    .replace(/\.[^.]+$/, '')
-    .replace(/[^\p{L}\p{N}]+/gu, '-')
-    .replace(/^-|-$/g, '');
-}
-
 function endOfJsonString(source, start) {
-  let escaped = false;
-
-  for (
-    let index = start + 1;
-    index < source.length;
-    index += 1
-  ) {
-    const char = source[index];
-
-    if (escaped) escaped = false;
-    else if (char === '\\') escaped = true;
-    else if (char === '"') return index + 1;
+  for (let i = start + 1; i < source.length; i++) {
+    if (source[i] === '\\') i++;
+    else if (source[i] === '"') return i + 1;
   }
-
   return -1;
 }
 
 function endOfJsonObject(source, start) {
   let depth = 0;
-  let inString = false;
-  let escaped = false;
-
-  for (let index = start; index < source.length; index += 1) {
-    const char = source[index];
-
-    if (inString) {
-      if (escaped) escaped = false;
-      else if (char === '\\') escaped = true;
-      else if (char === '"') inString = false;
-
-      continue;
-    }
-
-    if (char === '"') inString = true;
-    else if (char === '{') depth += 1;
-    else if (char === '}' && --depth === 0) return index + 1;
+  for (let i = start; i < source.length; i++) {
+    if (source[i] === '"') {
+      const end = endOfJsonString(source, i);
+      if (end < 0) return -1;
+      i = end - 1;
+    } else if (source[i] === '{') depth++;
+    else if (source[i] === '}' && --depth === 0) return i + 1;
   }
-
   return -1;
 }
 
-function embeddedPhotoEntries(body) {
-  const entries = [];
+// Migrate only complete legacy photo objects. Keep malformed examples in the prose.
+function extractPhotos(body, saved) {
+  const prose = [];
   let cursor = 0;
-
+  let last = 0;
   while (cursor < body.length) {
     const start = body.indexOf('"', cursor);
-
     if (start < 0) break;
+    cursor = endOfJsonString(body, start);
+    if (cursor < 0) break;
 
-    const keyEnd = endOfJsonString(body, start);
-
-    if (keyEnd < 0) break;
-
-    let file;
-
-    try {
-      file = JSON.parse(body.slice(start, keyEnd));
-    } catch {
-      cursor = keyEnd;
-      continue;
-    }
-
-    let valueStart = keyEnd;
-
-    while (/\s/.test(body[valueStart] ?? '')) {
-      valueStart += 1;
-    }
-
-    if (body[valueStart] !== ':') {
-      cursor = keyEnd;
-      continue;
-    }
-
-    valueStart += 1;
-
-    while (/\s/.test(body[valueStart] ?? '')) {
-      valueStart += 1;
-    }
-
-    if (
-      typeof file !== 'string' ||
-      !mediaPattern.test(file) ||
-      body[valueStart] !== '{'
-    ) {
-      cursor = keyEnd;
-      continue;
-    }
-
-    const end = endOfJsonObject(body, valueStart);
-
-    if (end < 0) {
-      cursor = keyEnd;
-      continue;
-    }
+    let valueStart = cursor;
+    while (/\s/.test(body[valueStart] ?? '')) valueStart++;
+    if (body[valueStart++] !== ':') continue;
+    while (/\s/.test(body[valueStart] ?? '')) valueStart++;
+    if (body[valueStart] !== '{') continue;
 
     try {
+      const file = JSON.parse(body.slice(start, cursor));
+      if (!mediaPattern.test(file)) continue;
+      const end = endOfJsonObject(body, valueStart);
+      if (end < 0) continue;
       const record = JSON.parse(body.slice(valueStart, end));
-
-      if (
-        record &&
-        typeof record === 'object' &&
-        !Array.isArray(record)
-      ) {
-        entries.push({
-          file,
-          record,
-          start,
-          end,
-        });
-
-        cursor = end;
-        continue;
-      }
-    } catch {
-      // Markdown 示例或普通文本可能与元数据结构相似。
-      // 保持原文不动。
+      if (!saved.has(file)) saved.set(file, record);
+      prose.push(body.slice(last, start));
+      last = cursor = end;
+    } catch (error) {
+      if (!(error instanceof SyntaxError)) throw error;
     }
-
-    cursor = keyEnd;
   }
-
-  return entries;
+  if (!last) return body.trim();
+  prose.push(body.slice(last));
+  return prose.join('').replace(/^\s*[\[\],]+\s*$/gmu, '').trim();
 }
 
-async function syncRootDirectory(directory) {
-  const jsonFile = path.join(directory, 'mediameta.json');
-  const oldByFile = new Map(await readJsonRecords(jsonFile));
-  const files = await mediaFiles(directory);
-  const records = {};
-
-  // Gallery 根目录中的普通图片也读取 EXIF。
-  for (const file of files) {
-    const saved = oldByFile.get(file) ?? {};
-
-    const extractedExif = photoPattern.test(file)
-      ? await readExif(path.join(directory, file))
-      : {};
-
-    records[file] = normalizedRecord(
-      file,
-      saved,
-      '',
-      extractedExif,
-    );
+function readPortfolio(source, saved) {
+  const { data, content } = matter(source ?? '');
+  const { photos, ...metadata } = data;
+  if (photos && typeof photos === 'object' && !Array.isArray(photos)) {
+    for (const [file, record] of Object.entries(photos)) {
+      if (!saved.has(file)) saved.set(file, record);
+    }
   }
-
-  // Keep metadata for temporarily absent root photos untouched.
-  for (const [file, saved] of oldByFile) {
-    if (!(file in records)) records[file] = saved;
-  }
-
-  await writeFile(
-    jsonFile,
-    `${JSON.stringify(records, null, 2)}\n`,
-    'utf8',
-  );
-
-  const photoCount = files.filter(
-    (file) => photoPattern.test(file),
-  ).length;
-
-  console.log(
-    `Updated ${path.relative(root, jsonFile)} (${files.length} entries; EXIF checked for ${photoCount} photos)`,
-  );
+  const category = typeof metadata.category === 'string' ? metadata.category : '';
+  return { metadata, category, prose: extractPhotos(content, saved) };
 }
 
-
-async function syncPortfolioDirectory(directory) {
-  const jsonFile = path.join(directory, 'mediameta.json');
-  const legacyMarkdown = path.join(directory, 'portfolio.md');
-  const savedPhotos = new Map(await readJsonRecords(jsonFile));
-  let legacyData = {};
-  let legacyBody = '';
-
-  try {
-    const parsed = matter(await readFile(legacyMarkdown, 'utf8'));
-    legacyData = parsed.data;
-    legacyBody = parsed.content;
-    if (legacyData.photos && typeof legacyData.photos === 'object' && !Array.isArray(legacyData.photos)) {
-      for (const [file, record] of Object.entries(legacyData.photos)) {
-        if (!savedPhotos.has(file)) savedPhotos.set(file, record);
-      }
-    }
-    for (const { file, record } of embeddedPhotoEntries(legacyBody)) {
-      if (!savedPhotos.has(file)) savedPhotos.set(file, record);
-    }
-  } catch (error) {
-    if (error.code !== 'ENOENT') throw error;
-  }
-
-  const sourceData = legacyData;
-  const folderName = path.basename(directory);
-  const files = await mediaFiles(directory);
-  const category = typeof sourceData.category === 'string' ? sourceData.category : '';
-  const folder = path.relative(root, directory).split(path.sep).join('/');
-  const oldPhotoIds = new Set([...savedPhotos.keys()].map((file) => objectId(path.posix.join(folder, file))));
-  const currentPhotoIds = new Map(files.map((file) => [file, objectId(path.posix.join(folder, file))]));
-  const photos = {};
-
-  for (const file of files) {
-    const saved = savedPhotos.get(file) ?? {};
-    const selfId = currentPhotoIds.get(file);
-    const peerIds = [...currentPhotoIds.values()].filter((id) => id !== selfId);
-    const customRelated = Array.isArray(saved.related)
-      ? saved.related.filter((id) => typeof id === 'string' && id !== selfId && !oldPhotoIds.has(id))
-      : [];
-    const extractedExif = photoPattern.test(file) ? await readExif(path.join(directory, file)) : {};
-    const record = normalizedRecord(file, saved, category, extractedExif);
-    record.related = [...new Set([...customRelated, ...peerIds])];
-    photos[file] = record;
-  }
-
-  await writeFile(jsonFile, `${JSON.stringify(photos, null, 2)}\n`, 'utf8');
-
-  let legacyProse = legacyBody;
-  const embedded = embeddedPhotoEntries(legacyBody);
-  for (const entry of embedded.reverse()) {
-    legacyProse = `${legacyProse.slice(0, entry.start)}${legacyProse.slice(entry.end)}`;
-  }
-  if (embedded.length) legacyProse = legacyProse.replace(/^\s*[\[\],]+\s*$/gmu, '');
-  legacyProse = legacyProse.trim();
-  const fallbackCover = files.find((name) => photoPattern.test(name) && !photos[name]?.draft) ?? ' ';
-  // One document describes the collection; photo records live in mediameta.json.
+function portfolioDocument(directory, { metadata, category, prose }, files, photos) {
+  const requested = typeof metadata.heroImage === 'string' ? metadata.heroImage.trim() : '';
+  const canCover = file => photoPattern.test(file) && !photos[file].draft;
+  const heroImage = files.includes(requested) && canCover(requested) ? requested : files.find(canCover) ?? ' ';
   const frontmatter = {
-    ...sourceData,
-    title: sourceData.title ?? folderName,
-    description: sourceData.description ?? '',
-    pubDate: sourceData.pubDate ?? new Date().toISOString().slice(0, 10),
+    ...metadata,
+    title: metadata.title ?? path.basename(directory),
+    description: metadata.description ?? '',
+    pubDate: metadata.pubDate ?? new Date().toISOString().slice(0, 10),
     category,
-    tag: Array.isArray(sourceData.tag) ? sourceData.tag : [],
-    heroImage: typeof sourceData.heroImage === 'string' && files.includes(sourceData.heroImage.trim())
-      && photoPattern.test(sourceData.heroImage.trim()) && !photos[sourceData.heroImage.trim()]?.draft
-      ? sourceData.heroImage.trim() : fallbackCover,
-    draft: sourceData.draft === true,
+    tag: Array.isArray(metadata.tag) ? metadata.tag : [],
+    heroImage,
+    draft: metadata.draft === true,
   };
-  delete frontmatter.photos;
-  await writeFile(legacyMarkdown, matter.stringify(legacyProse ? `\n${legacyProse}\n` : '\n', frontmatter), 'utf8');
-  console.log(`Updated ${path.relative(root, jsonFile)} (${files.length} photos)`);
+  return matter.stringify(prose ? `\n${prose}\n` : '\n', frontmatter);
 }
-async function walk(directory, isRoot = false) {
-  if (isRoot) {
-    await syncRootDirectory(directory);
-  } else {
-    await syncPortfolioDirectory(directory);
+
+function linkPhotos(folder, files, saved, photos) {
+  const idFor = file => albumId(path.posix.join(folder, file));
+  const oldIds = new Set([...saved.keys()].map(idFor));
+  const ids = files.map(idFor);
+  files.forEach((file, i) => {
+    const related = new Set(photos[file].related.filter(id => typeof id === 'string' && !oldIds.has(id)));
+    for (const id of ids) related.add(id);
+    related.delete(ids[i]);
+    photos[file].related = [...related];
+  });
+}
+
+async function syncDirectory(directory) {
+  const entries = await readdir(directory, { withFileTypes: true });
+  const files = entries.filter(entry => entry.isFile() && mediaPattern.test(entry.name))
+    .map(entry => entry.name).sort((a, b) => a.localeCompare(b, 'zh-CN'));
+  const folder = path.relative(root, directory).split(path.sep).join('/');
+  const indexFile = path.join(directory, 'mediameta.json');
+  const portfolioFile = path.join(directory, 'portfolio.md');
+  const indexSource = await readOptional(indexFile);
+  const saved = parseRecords(indexSource, indexFile);
+  const portfolioSource = folder ? await readOptional(portfolioFile) : undefined;
+  const portfolio = folder ? readPortfolio(portfolioSource, saved) : undefined;
+
+  const photos = {};
+  let photoCount = 0;
+  for (const file of files) {
+    const isPhoto = photoPattern.test(file);
+    if (isPhoto) photoCount++;
+    const exif = isPhoto ? await readExif(path.join(directory, file)) : {};
+    photos[file] = normalizedRecord(file, saved.get(file), portfolio?.category, exif);
   }
 
-  for (
-    const entry of await readdir(
-      directory,
-      { withFileTypes: true },
-    )
-  ) {
-    if (entry.isDirectory()) {
-      await walk(
-        path.join(directory, entry.name),
-      );
+  if (portfolio) {
+    linkPhotos(folder, files, saved, photos);
+  } else {
+    // Keep metadata for temporarily absent root photos untouched.
+    for (const [file, record] of saved) {
+      if (!(file in photos)) photos[file] = record;
     }
   }
+
+  const index = JSON.stringify(photos, null, 2) + '\n';
+  const document = portfolio && portfolioDocument(directory, portfolio, files, photos);
+  if (index !== indexSource) await writeFile(indexFile, index);
+  if (document !== portfolioSource) await writeFile(portfolioFile, document);
+  const action = index !== indexSource || document !== portfolioSource ? 'Updated' : 'Unchanged';
+  const detail = portfolio ? `${files.length} photos` : `${files.length} entries; EXIF checked for ${photoCount} photos`;
+  console.log(`${action} ${path.relative(root, indexFile)} (${detail})`);
+
+  for (const entry of entries) {
+    if (entry.isDirectory()) await syncDirectory(path.join(directory, entry.name));
+  }
 }
 
-await walk(root, true);
+await syncDirectory(root);

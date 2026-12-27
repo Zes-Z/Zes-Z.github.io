@@ -1,7 +1,7 @@
 ---
 import { Image, getImage } from 'astro:assets';
-import { normalizeContentGlob } from '../../scripts/_workspace/content/normalize-content-glob.ts';
-import { compareProjectOrder, resolveProjectCover } from '../../scripts/_workspace/content/normalize-shared-content.ts';
+import { normalizeContentGlob } from '@tools/content/normalize-content-glob.ts';
+import { compareProjectOrder, resolveProjectCover } from '@tools/content/normalize-shared-content.ts';
 import fallbackCover from '@theme/assets/content-cover.svg';
 import { getCollection } from 'astro:content';
 import { createEntryRenderer } from '../utils/render-entry';

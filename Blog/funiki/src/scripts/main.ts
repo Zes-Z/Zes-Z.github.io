@@ -1,4 +1,3 @@
-import { isTransitionBeforeSwapEvent } from 'astro:transitions/client';
 import { beginPage, disposePage, listen, onPageCleanup, pageSignal, pageTimeout } from './page';
 import { initMotion, disposeMotion, ScrollTrigger, scrollToTarget } from './motion';
 import { initReveal } from './reveal';
@@ -84,15 +83,13 @@ function initPage(): void {
 }
 
 document.addEventListener('astro:before-swap', event => {
-  if (isTransitionBeforeSwapEvent(event)) {
-    const languageChanged = event.from.pathname.split('/').filter(Boolean).find(part => ['zh', 'en', 'ja'].includes(part))
-      !== event.to.pathname.split('/').filter(Boolean).find(part => ['zh', 'en', 'ja'].includes(part));
-    if (event.info?.funikiLanguage || languageChanged) {
-      const previousScroll = event.navigationType === 'traverse' ? history.state?.scrollY : window.scrollY;
-      restoreScroll = typeof previousScroll === 'number' ? previousScroll : 0;
-      event.newDocument.documentElement.classList.add('js', 'no-intro', 'is-intro-done', 'is-language-switch');
-      event.newDocument.querySelectorAll('[data-reveal]').forEach(element => element.classList.add('is-in'));
-    }
+  const languageChanged = event.from.pathname.split('/').filter(Boolean).find(part => ['zh', 'en', 'ja'].includes(part))
+    !== event.to.pathname.split('/').filter(Boolean).find(part => ['zh', 'en', 'ja'].includes(part));
+  if (event.info?.funikiLanguage || languageChanged) {
+    const previousScroll = event.navigationType === 'traverse' ? history.state?.scrollY : window.scrollY;
+    restoreScroll = typeof previousScroll === 'number' ? previousScroll : 0;
+    event.newDocument.documentElement.classList.add('js', 'no-intro', 'is-intro-done', 'is-language-switch');
+    event.newDocument.querySelectorAll('[data-reveal]').forEach(element => element.classList.add('is-in'));
   }
   cleanup();
 });

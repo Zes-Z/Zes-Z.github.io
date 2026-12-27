@@ -3,6 +3,12 @@ import type { Language } from '@theme-root/SiteConfig';
 export const languages = { zh: '中文', en: 'English', ja: '日本語' };
 export const sections = ['timeline', 'research', 'projects', 'publications', 'courses', 'skills'] as const;
 
+export const themeLabels = {
+  zh: { dark: '切换至深色主题', light: '切换至浅色主题' },
+  en: { dark: 'Switch to dark theme', light: 'Switch to light theme' },
+  ja: { dark: 'ダークテーマに切り替え', light: 'ライトテーマに切り替え' },
+} satisfies Record<Language, Record<'light' | 'dark', string>>;
+
 type Messages = {
   title: string;
   about: string;

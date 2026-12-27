@@ -23,7 +23,7 @@ export const collections = {
       timeline: entries,
       research: entries,
       publications: entries,
-      courses: entries,
+      courses: entries.optional(),
       skills: entries,
     }),
   }),

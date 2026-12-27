@@ -8,11 +8,11 @@ import avatar from '@content/avatar/bear sun.jpg';
 
 interface Props {
   lang: Language;
-  academic: CollectionEntry<'academic'>;
+  academic: Required<CollectionEntry<'academic'>['data']>;
 }
 
 const { lang, academic } = Astro.props;
-const { profile } = academic.data;
+const { profile } = academic;
 const ui = messages[lang];
 ---
 
@@ -42,9 +42,9 @@ const ui = messages[lang];
     <section id={`panel-${key}`} class="panel" role="tabpanel" aria-labelledby={`tab-${key}`} tabindex="0">
       <h2>{ui.tabs[key]} {lang !== 'en' && <i lang="en">{messages.en.tabs[key]}</i>}</h2>
       {key === 'projects' ? <ProjectList lang={lang} /> : (
-        academic.data[key].length ? (
+        academic[key].length ? (
           <ul class:list={['entries', key]}>
-            {academic.data[key].map(item => (
+            {academic[key].map(item => (
               <li class="row">
                 <span class="label">{item.label}</span>
                 <div class="entry">

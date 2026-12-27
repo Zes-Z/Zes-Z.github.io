@@ -1,11 +1,10 @@
 import { contentDirectory } from '@tools/content/content-location.mjs';
-import { astroProjectLoader } from '@tools/content/load-content.ts';
+import { astroProjectLoader, zs4uLoader } from '@tools/content/load-content.ts';
 
 import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
-import { zs4uLoader } from './loaders/zs4u';
 
 
 /**

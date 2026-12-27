@@ -1,8 +1,8 @@
 import { contentDirectory } from '@tools/content/content-location.mjs';
-import { astroPostLoader } from '../scripts/_workspace/content/load-content.ts';
-import { astroProjectLoader } from '@tools/content/load-content.ts';
-import { defineCollection, z } from 'astro:content';
+import { astroPostLoader, astroProjectLoader } from '@tools/content/load-content.ts';
+import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
 
 // Shared objects use Zs4u names. Optional presentation fields belong to funiki.
 const project = defineCollection({
