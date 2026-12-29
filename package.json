@@ -25,6 +25,7 @@
     "in": "node scripts/manage-themes.mjs in",
     "out": "node scripts/manage-themes.mjs out",
     "newpost": "node scripts/manage-themes.mjs newpost",
+    "newrecipe": "node scripts/manage-themes.mjs newrecipe",
     "newport": "node scripts/manage-themes.mjs newport",
     "gallery:sync": "node scripts/manage-themes.mjs gallery:sync",
     "images:prepare": "node scripts/manage-themes.mjs images:prepare",

@@ -103,7 +103,7 @@ const indexUrl = withBase(`/${lang}/search-index.json`);
     const regexToggle = dialog.querySelector<HTMLButtonElement>('[data-regex-toggle]');
     const closeBtn = dialog.querySelector<HTMLButtonElement>('[data-search-close]');
     const i18n = {
-      noResults: dialog.dataset.i18nNoResults ?? 'No matching posts.',
+      noResults: dialog.dataset.i18nNoResults ?? 'No matching results.',
       count: dialog.dataset.i18nCount ?? 'results',
       invalid: dialog.dataset.i18nInvalid ?? 'Invalid regular expression',
     };

@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import TableOfContents from "@components/TableOfContents.astro";
+import MarkdownTasks from '@components/MarkdownTasks.astro';
 import AdjacentNav from "@components/AdjacentNav.astro";
 import { getCollection } from 'astro:content';
 import { postSourcePath, resolvePostLink as resolveContentLink } from "@tools/content/resolve-content-paths.ts";
@@ -344,10 +345,7 @@ const hasToc =
         </div>
       </header>
 
-      <div
-        class="prose post-body"
-        set:html={bodyHtml}
-      />
+      <MarkdownTasks class="prose post-body" source={`post:${post.id}`} html={bodyHtml} />
 
       <dialog
         class="post-image-dialog"
@@ -461,6 +459,7 @@ const hasToc =
     gap: 2rem;
     justify-content: center;
     align-items: start;
+    padding-block: clamp(1rem, 3vw, 2.5rem);
   }
 
   .post-layout.has-toc {
@@ -473,9 +472,6 @@ const hasToc =
 
   .post {
     max-width: 780px;
-    padding:
-      clamp(1rem, 3vw, 2.5rem)
-      0;
   }
 
   .post-title {
@@ -600,7 +596,7 @@ const hasToc =
       padding-left: 0;
     }
 
-    .toc {
+    .post-layout :global(.toc) {
       display: none;
     }
   }

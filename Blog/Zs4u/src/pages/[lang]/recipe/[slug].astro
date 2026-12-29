@@ -1,0 +1,311 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import { siteConfig } from '@theme-root/SiteConfig';
+import BaseLayout from '@theme/layouts/BaseLayout.astro';
+import DetailBack from '@components/DetailBack.astro';
+import '@components/checklist.css';
+import Icon from '@components/RecipeIcon.astro';
+import { cookingTime, quantity, recipeLabels, servingSize } from '@theme/i18n/recipe';
+import { getRecipes, recipeIndex, recipeHref, recipeSlug, type Recipe } from '@theme/utils/recipes';
+import type { Language } from '@theme/types';
+
+interface Props {
+  entry: Recipe;
+  next?: Recipe;
+  nextInCategory?: Recipe;
+}
+
+export async function getStaticPaths() {
+  const paths = await Promise.all(siteConfig.langs.map(async lang => {
+    const recipes = await getRecipes(lang);
+    const groups = Map.groupBy(recipes, entry => entry.data.category);
+    function following(list: Recipe[], index: number) {
+      return list.length > 1 ? list[(index + 1) % list.length] : undefined;
+    }
+    return recipes.map((entry, i) => {
+      const group = groups.get(entry.data.category)!;
+      return {
+        params: { lang, slug: recipeSlug(entry) },
+        props: { entry, next: following(recipes, i), nextInCategory: following(group, group.indexOf(entry)) },
+      };
+    });
+  }));
+  return paths.flat();
+}
+
+const { lang, slug } = Astro.params as { lang: Language; slug: string };
+const { entry, next, nextInCategory } = Astro.props;
+const { title, date, category, description, cover, storyTitle, minutes, servings, ingredients, steps, note } = entry.data;
+const { Content } = await render(entry);
+const words = recipeLabels[lang];
+const day = date.toISOString().slice(0, 10);
+const filteredIndex = recipeIndex(lang, category);
+const serving = servingSize(lang, servings);
+---
+
+<BaseLayout lang={lang} title={title} description={description}>
+  <article data-recipe={slug} data-servings={servings} data-filtered-index={filteredIndex}>
+    <DetailBack class="recipe-back" href={recipeIndex(lang)} label={words.back} />
+    <div class:list={['intro', { 'has-cover': cover }]}>
+      {cover && <Image class="hero" src={cover} alt={title} widths={[560, 1120, 1600]}
+        sizes="(max-width: 700px) 90vw, (max-width: 1100px) 49vw, 530px" priority />}
+      <header>
+        <div class="byline">
+          <a href={filteredIndex}>{category}</a>
+          <time datetime={day}>{day.replaceAll('-', '.')}</time>
+        </div>
+        <h1>{title}</h1>
+        <div class="meta">
+          <span><Icon name="clock" />{cookingTime(lang, minutes)}</span>
+          <span><Icon name="utensils" /><span data-count>{serving}</span></span>
+        </div>
+        {(storyTitle || entry.body?.trim()) && (
+          <div class="story">
+            {storyTitle && <h2>{storyTitle}</h2>}
+            <Content />
+          </div>
+        )}
+      </header>
+    </div>
+
+    <div class="recipe">
+      <section class="ingredients">
+        <div class="group-head">
+          <h2><Icon name="basket" size={20} />{words.ingredients}</h2>
+          <div class="counter">
+            <button type="button" data-change="-1" aria-label={words.less} disabled={servings <= 1}>−</button>
+            <output data-count>{serving}</output>
+            <button type="button" data-change="1" aria-label={words.more}>+</button>
+          </div>
+        </div>
+        {ingredients.map(({ name, amount, unit }) => (
+          <label class="checklist-row">
+            <input type="checkbox" />
+            <span>{name}</span>
+            <span class="quantity">
+              {typeof amount === 'number' ? <span data-amount={amount}>{quantity(lang, amount)}</span> : amount}
+              {unit && ` ${unit}`}
+            </span>
+          </label>
+        ))}
+      </section>
+
+      <section class="method">
+        <div class="group-head">
+          <h2><Icon name="pot" size={20} />{words.method}</h2>
+          {steps.some(step => step.image) && (
+            <button class="toggle" type="button" aria-expanded="true" aria-controls="recipe-steps">
+              <Icon name="photo" />
+              <span>{words.hide}</span><span>{words.show}</span>
+            </button>
+          )}
+        </div>
+        <ol id="recipe-steps">
+          {steps.map((step, i) => (
+            <li>
+              <div>
+                <h3><span>{String(i + 1).padStart(2, '0')}</span>{step.title}</h3>
+                <p>{step.text}</p>
+              </div>
+              {step.image && (
+                <button class="scene" type="button" aria-expanded="false" aria-label={`${words.zoom} · ${step.title}`}>
+                  <Image src={step.image} alt={step.title} widths={[200, 400, 800, 1200]} sizes="auto, 175px" />
+                  <span><Icon name="zoom" size={14} /></span>
+                </button>
+              )}
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {note && <aside>
+        <h2><Icon name="note" />{words.note}</h2>
+        <p>{note}</p>
+      </aside>}
+    </div>
+
+    <footer>
+      <a class="recipe-back" href={recipeIndex(lang)}><Icon name="grid" />{words.album}</a>
+      {next && (
+        <a class="next" href={recipeHref(lang, recipeSlug(next))}
+          data-filtered-href={nextInCategory && recipeHref(lang, recipeSlug(nextInCategory)) + '?category=' + encodeURIComponent(category)}>
+          {[next, nextInCategory].map((dish, i) => dish && (
+            <span class="preview" hidden={i === 1}>
+              {dish.data.cover && <Image src={dish.data.cover} width={124} alt="" />}
+              <span><small>{words.next}</small>{dish.data.title}</span>
+            </span>
+          ))}
+          <Icon name="next" />
+        </a>
+      )}
+    </footer>
+  </article>
+</BaseLayout>
+
+<script>
+  import { quantity, servingSize } from '@theme/i18n/recipe';
+  import type { Language } from '@theme/types';
+
+  // ClientRouter keeps the current cooking progress when switching language or returning from the album.
+  const progress = new Map<string, { servings: number; checked: Set<number> }>();
+  let photos = true;
+
+  document.addEventListener('astro:page-load', () => {
+    const recipe = document.querySelector<HTMLElement>('[data-recipe]');
+    if (!recipe) return;
+    const lang = document.documentElement.lang as Language;
+    const slug = recipe.dataset.recipe!;
+    const base = Number(recipe.dataset.servings);
+    const state = progress.get(slug) ?? { servings: base, checked: new Set<number>() };
+    progress.set(slug, state);
+
+    const filtered = new URLSearchParams(location.search).has('category');
+    for (const link of recipe.querySelectorAll<HTMLAnchorElement>('.recipe-back')) {
+      if (filtered) link.href = recipe.dataset.filteredIndex!;
+      link.addEventListener('click', event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        if (history.state?.recipeSource === link.href) {
+          event.preventDefault();
+          history.back();
+        }
+      });
+    }
+    if (filtered) {
+      const next = recipe.querySelector<HTMLAnchorElement>('.next');
+      if (next?.dataset.filteredHref) {
+        next.href = next.dataset.filteredHref;
+        next.querySelectorAll<HTMLElement>('.preview').forEach((item, i) => item.hidden = i === 0);
+      } else {
+        next?.remove();
+      }
+    }
+
+    const buttons = recipe.querySelectorAll<HTMLButtonElement>('[data-change]');
+    const updateServings = () => {
+      recipe.querySelectorAll('[data-count]').forEach(el => el.textContent = servingSize(lang, state.servings));
+      recipe.querySelectorAll<HTMLElement>('[data-amount]').forEach(el => {
+        el.textContent = quantity(lang, Number(el.dataset.amount) * state.servings / base);
+      });
+      for (const button of buttons) {
+        const target = state.servings + Number(button.dataset.change);
+        button.disabled = target < 1 || target > Math.max(6, base);
+      }
+    };
+    for (const button of buttons) {
+      button.addEventListener('click', () => {
+        state.servings += Number(button.dataset.change);
+        updateServings();
+      });
+    }
+    updateServings();
+    recipe.querySelectorAll<HTMLInputElement>('input[type="checkbox"]').forEach((input, i) => {
+      input.checked = state.checked.has(i);
+      input.addEventListener('change', () => {
+        if (input.checked) state.checked.add(i);
+        else state.checked.delete(i);
+      });
+    });
+
+    const toggle = recipe.querySelector('.toggle');
+    toggle?.setAttribute('aria-expanded', String(photos));
+    toggle?.addEventListener('click', () => {
+      photos = !photos;
+      toggle.setAttribute('aria-expanded', String(photos));
+    });
+    const scenes = recipe.querySelectorAll('.scene');
+    scenes.forEach(scene => scene.addEventListener('click', () => {
+      const expand = scene.getAttribute('aria-expanded') === 'false';
+      scenes.forEach(item => item.setAttribute('aria-expanded', String(item === scene && expand)));
+    }));
+  });
+</script>
+
+<style>
+  article { max-width: 980px; margin: 0 auto; padding-top: 1.65rem; overflow-wrap: anywhere; }
+  footer a, .byline, .meta, .meta > span, h2, .group-head, .counter, .toggle, footer {
+    display: flex; align-items: center; gap: 8px;
+  }
+  footer a { min-height: 34px; font-size: 13px; color: var(--text-soft); }
+  a:hover, .toggle:hover { color: var(--hover); }
+  .intro { display: grid; align-items: center; }
+  .has-cover { grid-template-columns: 54% minmax(0, 1fr); gap: 5%; }
+  .hero, .scene img { width: 100%; height: auto; aspect-ratio: 10 / 7; object-fit: cover; border-radius: var(--radius-sm); }
+  .story :global(img) { border-radius: var(--radius-sm); }
+  .byline, .meta { color: var(--text-soft); font-size: 13px; }
+  .byline { gap: 11px; letter-spacing: .03em; }
+  .byline a { color: var(--sky); font-weight: 550; }
+  .byline a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  time { line-height: 1; border-left: 1px solid var(--border); padding-left: 11px; }
+  h1 { font-size: clamp(26px, 3.4vw, 37px); font-weight: 650; line-height: 1.32; margin: 8px 0 14px; letter-spacing: .02em; }
+  .meta { flex-wrap: wrap; gap: 18px; }
+  .story { border-top: 1px solid var(--border); margin-top: clamp(14px, 2.2vw, 24px); padding-top: clamp(13px, 2vw, 23px); }
+  h2 { font-size: 19px; font-weight: 620; }
+  .story h2 { font: 650 clamp(16px, 1.9vw, 20px)/1.6 "Songti SC", "Hiragino Mincho ProN", Georgia, serif; letter-spacing: .035em; }
+  .story :global(p) { font-size: clamp(14px, 1.53vw, 16px); line-height: 1.9; margin-top: 9px; color: var(--text-soft); }
+
+  .recipe {
+    border-top: 1px solid var(--border); margin-top: min(3.2vw, 36px); padding-top: min(2.5vw, 28px);
+    display: grid; grid-template-columns: 31% minmax(0, 1fr); column-gap: 6.5%;
+    grid-template-areas: 'list steps' 'note steps'; grid-template-rows: auto 1fr;
+  }
+  .ingredients { grid-area: list; }
+  .method { grid-area: steps; }
+  .group-head { min-height: 34px; flex-wrap: wrap; justify-content: space-between; margin-bottom: 10px; }
+  h2 :global(svg) { color: var(--sky); }
+  button, label, input { cursor: pointer; user-select: none; -webkit-user-select: none; }
+  .counter { border-radius: 999px; border: 1px solid var(--border); background: var(--surface); gap: 0; }
+  .counter button { width: 32px; height: 30px; line-height: 1; border-radius: 50%; font-size: 17px; }
+  .counter button:enabled:hover { background: var(--surface-2); color: var(--sky); }
+  .counter button:disabled { color: var(--text-faint); cursor: default; }
+  output, .quantity { font-size: 13px; font-variant-numeric: tabular-nums; }
+  output { min-width: 48px; text-align: center; }
+  .quantity { margin-left: auto; text-align: right; }
+  .toggle { color: var(--text-soft); font-size: 12px; min-height: 32px; }
+  .toggle[aria-expanded="true"] span:last-child, .toggle[aria-expanded="false"] span:first-of-type,
+  .method:has(.toggle[aria-expanded="false"]) .scene { display: none; }
+  li { display: flex; align-items: center; justify-content: space-between; gap: 12px 4%; padding: 17px 0; border-bottom: 1px solid var(--border); }
+  li:has(.scene[aria-expanded="true"]) { flex-direction: column; align-items: flex-start; }
+  li:first-child { padding-top: 6px; }
+  li:last-child { border: 0; padding-bottom: 0; }
+  h3 { font-weight: 600; }
+  h3 span { font-size: 13px; letter-spacing: .06em; color: var(--sky); margin-right: 10px; }
+  .method p { margin-top: 6px; line-height: 1.8; font-size: 14px; color: var(--text-soft); }
+  .scene { position: relative; cursor: zoom-in; width: 29%; flex: none; }
+  .scene[aria-expanded="true"] { cursor: zoom-out; width: min(100%, 500px); }
+  .scene img { border-radius: 6px; }
+  .scene span {
+    position: absolute; bottom: 7px; right: 7px; background: rgb(0 0 0 / .45); color: white;
+    border-radius: 6px; padding: 5px; opacity: 0; transition: opacity var(--transition-fast);
+  }
+  .scene:hover span, .scene:focus-visible span { opacity: 1; }
+  .scene[aria-expanded="true"] span { display: none; }
+  aside { grid-area: note; margin-top: 24px; }
+  aside h2 { font-size: 14px; }
+  aside p { color: var(--text-soft); font-size: 13px; margin-top: 7px; line-height: 1.85; }
+  footer { margin-top: 30px; border-top: 1px solid var(--border); padding-top: 18px; justify-content: space-between; }
+  footer .recipe-back { flex: none; }
+  .preview:not([hidden]) { display: flex; align-items: center; gap: 10px; }
+  .next img { width: 62px; height: 44px; object-fit: cover; border-radius: 4px; }
+  .next small { display: block; font-size: 11px; }
+  @media (max-width: 1100px) {
+    .intro:not(.has-cover) { padding-top: 3.25rem; }
+  }
+  @media (max-width: 920px) {
+    .has-cover { grid-template-columns: 50% minmax(0, 1fr); gap: 4%; }
+    .recipe { grid-template-columns: 35% minmax(0, 1fr); column-gap: 5%; }
+    .story :global(p) { line-height: 1.75; }
+    h2 { font-size: 17px; gap: 6px; }
+  }
+  @media (max-width: 700px) {
+    .intro { grid-template-columns: 1fr; gap: 17px; }
+    .recipe { grid-template: 'list' 'steps' 'note' / 100%; margin-top: 22px; padding-top: 18px; }
+    .method { margin-top: 24px; }
+    li { align-items: start; }
+    .scene { margin-top: 4px; }
+    .story :global(p) { font-size: 15px; line-height: 1.85; }
+    aside { padding-top: 18px; border-top: 1px solid var(--border); }
+    aside p { font-size: 14px; }
+    footer { margin-top: 20px; }
+  }
+</style>

@@ -26,7 +26,15 @@ const { lang, categories, active = '', allHref, allLabel, totalCount, hrefForCat
 </div>
 
 <style>
-  .archive-categories { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px; margin-bottom:1.3rem; }
+  .archive-categories {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 1.3rem;
+    translate: 0 -0.5rem;
+  }
   .category-pill { display:inline-flex; align-items:center; gap:7px; padding:6px 15px; border:1px solid var(--border); border-radius:999px; background:var(--surface); color:var(--text-soft); font-size:.86rem; text-decoration:none; cursor:pointer; user-select:none; -webkit-tap-highlight-color:transparent; transition:background var(--transition-fast),color var(--transition-fast),border-color var(--transition-fast); }
   .category-pill:hover { border-color:var(--hover); color:var(--hover); background:var(--surface-2); }
   .category-pill.is-active { background:color-mix(in srgb,var(--sky) 14%,transparent); border-color:var(--sky); color:var(--sky); font-weight:600; }

@@ -1,0 +1,72 @@
+---
+import '@components/checklist.css';
+
+interface Props {
+  source: string;
+  class: string;
+  html?: string;
+}
+
+const { source, html, ...attributes } = Astro.props;
+---
+
+<markdown-tasks data-source={source} {...attributes}>
+  {html === undefined ? <slot /> : <Fragment set:html={html} />}
+</markdown-tasks>
+
+<script>
+  // GFM places the checkbox in the first paragraph of loose lists. Keep
+  // nested lists and any subsequent blocks outside the clickable label.
+  function wrapTask(input: HTMLInputElement) {
+    const label = document.createElement('label');
+    const text = document.createElement('span');
+    label.className = 'checklist-row';
+    input.before(label);
+    label.append(input, text);
+    while (label.nextSibling) {
+      const node = label.nextSibling;
+      if (node instanceof Element && node.matches('ul, ol, p, pre, div, blockquote, table, hr, dl, figure, details, h1, h2, h3, h4, h5, h6')) break;
+      text.append(node);
+    }
+    return text.textContent.trim().replace(/\s+/g, ' ');
+  }
+
+  class MarkdownTasks extends HTMLElement {
+    connectedCallback() {
+      // Only unwrapped GFM checkboxes match, including when a cached
+      // language panel is reattached or a reader template is cloned.
+      const tasks = this.querySelectorAll<HTMLInputElement>(
+        'li.task-list-item > input[type=checkbox]:first-child, li.task-list-item > p:first-child > input[type=checkbox]:first-child'
+      );
+      const occurrences = new Map<string, number>();
+      for (const input of tasks) {
+        const text = wrapTask(input);
+        const index = occurrences.get(text) ?? 0;
+        occurrences.set(text, index + 1);
+        const key = 'zsblog:task:' + JSON.stringify([import.meta.env.BASE_URL, this.dataset.source, text, index]);
+        input.disabled = false;
+        input.autocomplete = 'off';
+        try {
+          const saved = localStorage.getItem(key);
+          if (saved !== null) input.checked = saved === '1';
+        } catch { /* Storage may be blocked. The checkbox still works. */ }
+        input.addEventListener('change', () => {
+          try {
+            if (input.checked === input.defaultChecked) localStorage.removeItem(key);
+            else localStorage.setItem(key, input.checked ? '1' : '0');
+          } catch { /* Keep the current selection in the page. */ }
+        });
+      }
+    }
+  }
+  if (!customElements.get('markdown-tasks')) customElements.define('markdown-tasks', MarkdownTasks);
+</script>
+
+<style is:global>
+  markdown-tasks { display: block; }
+  markdown-tasks .contains-task-list:not(:has(> li:not(.task-list-item))) { padding-left: 0; }
+  markdown-tasks .task-list-item { list-style: none; margin-block: 0; }
+  markdown-tasks .task-list-item > p:first-child:has(> .checklist-row) { margin: 0; }
+  markdown-tasks .task-list-item > .contains-task-list { margin: 0 0 0 26px; }
+  markdown-tasks .checklist-row > span { min-width: 0; overflow-wrap: anywhere; }
+</style>

@@ -24,6 +24,7 @@ pnpm dev            # 开发服务器 http://localhost:4321
 pnpm build          # astro check + astro build
 pnpm preview        # 预览生产构建
 pnpm newpost        # 交互式新建文章(自动盖章 pubDate)
+pnpm newrecipe "菜名" # 创建三语料理草稿
 pnpm newport        # 交互式新建作品集文件夹、三语 Markdown 和 mediameta.json
 ```
 
@@ -64,6 +65,7 @@ nav: [
   { label: { cn: '友链', eng: 'Friends', ja: '友達' }, href: (lang) => `/${lang}/links`, icon: 'friends' },
   { label: { cn: '归档', eng: 'Archive', ja: 'アーカイブ' }, href: (lang) => `/${lang}/archive`, icon: 'database' },
   { label: { cn: '相册', eng: 'Album', ja: '写真集' }, href: (lang) => `/${lang}/album`, icon: 'album' },
+  { label: { cn: '料理', eng: 'Recipes', ja: '料理' }, href: (lang) => `/${lang}/recipe`, icon: 'recipe' },
 ],
 ```
 
@@ -193,6 +195,30 @@ draft: false
 - **顶部进度条**:阅读时顶部有一条细进度条,随滚动位置填充;
 - **右侧大纲(TOC)**:文章 h2–h4 标题生成吸顶大纲,随滚动高亮当前章节;窄屏(<1024px)自动隐藏。
 
+### 料理
+
+在工作区根目录运行 `pnpm newrecipe Zs4u "菜名"`，或在独立主题中运行 `pnpm newrecipe "菜名"`。工作区的料理位于 `content/recipe/`，独立导出后位于 `src/content/recipe/`。
+
+```text
+recipe/日式咖喱饭/
+  zh.md
+  en.md
+  ja.md
+  cover.webp
+  step-1.webp
+  step-2.webp
+  step-3.webp
+```
+
+三份 Markdown 共用一个目录名和图片。每个语种独立发布，将对应文件的 `draft` 改为 `false` 后才会出现在列表、详情和搜索中。切换到尚未发布译文的语言时，会返回该语言的料理列表。
+
+- `title`、`date`、`category`、`description`、`minutes` 和可选的 `cover` 用于列表和详情。日期写成 `YYYY-MM-DD`，图片路径相对于当前文件。
+- `servings` 是基础份数。每项 `ingredients` 填写 `name`、`amount` 和可选的 `unit`。数字用量会按份数等比换算，文字用量如“少许”保持原样。三语食材保持相同顺序，便于切换语言时保留勾选。
+- `steps` 按顺序写入 `title`、`text` 和可选的 `image`。页面只在有步骤图时显示图片开关。
+- Markdown 正文为餐桌随笔，可用 `storyTitle` 设置标题。`note` 为可选的料理手记。
+
+列表按日期倒序排列。从分类进入详情时，页尾的“下一道”限定在该分类内。只有一道料理时自动隐藏。
+
 ### 独立页面(`src/content/welcome-site/`)
 
 供 `/{lang}/welcome-site` 这类"内容驱动"的静态页使用,内含
@@ -250,6 +276,8 @@ draft: false
 | `/` | 直接渲染默认语言首页(不做跳转中转) |
 | `/{lang}` | 首页(全屏淡入图 + 置顶文章) |
 | `/{lang}/archive` | 归档(时间线 / 分类瀑布流) |
+| `/{lang}/recipe` | 料理相册与分类筛选 |
+| `/{lang}/recipe/{slug}` | 料理详情、食材清单和做法 |
 | `/{lang}/links` | 友链 |
 | `/{lang}/posts/{slug}` | 文章页(`{slug}` 支持多级,如 `电路学笔记/一、基本电路观念`) |
 | `/{lang}/unknown` | 占位页 |
@@ -257,8 +285,6 @@ draft: false
 | `/{lang}/rss.xml` | RSS 2.0 订阅源(当前语言) |
 | `/{lang}/search-index.json` | 搜索索引(构建产物) |
 | `/rss.xml` | 301 到默认语言的订阅源 |
-
-> 画廊(Gallery)与菜单(Recipes)页面及其实现已移除,等待重新设计。
 
 ## 技术栈
 
@@ -324,7 +350,7 @@ Astro 7 · TypeScript · Tailwind CSS 4 · @astrojs/rss · unified(remark-gfm / 
 - `src/utils/markdown.ts` — unified 渲染管线(指令、代码块工具栏、KaTeX、Shiki 双主题、TOC 收集)
 - `src/components/ArchivePanel.astro` — 归档页筛选与瀑布流
 - `src/pages/[lang]/album/[...path].astro` — 相册子页面路由;URL 结构仍包含分类、作品集和照片路径
-- `scripts/create-content.ts`（工作区根目录）— `pnpm newpost` 和 `pnpm newport` 共用的交互式内容创建入口
+- `scripts/create-content.ts`（工作区根目录）— `pnpm newpost`、`pnpm newrecipe` 和 `pnpm newport` 共用的内容创建入口
 
 ## 关于 `pubDate` 的注意事项
 

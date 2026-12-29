@@ -566,7 +566,7 @@ button {
    Task lists
    ============================================================ */
 
-.prose ul.contains-task-list {
+.prose:not(markdown-tasks) ul.contains-task-list {
   padding-left: 0.2em;
 }
 
@@ -574,7 +574,7 @@ button {
   list-style: none;
 }
 
-.prose .task-list-item input[type='checkbox'] {
+.prose .task-list-item input[type='checkbox']:disabled {
   accent-color: var(--accent);
   margin-right: 0.5em;
 }

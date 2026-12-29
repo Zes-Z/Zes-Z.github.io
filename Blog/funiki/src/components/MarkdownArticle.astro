@@ -1,9 +1,11 @@
 ---
 import type { Lang } from "@theme/types";
+import MarkdownTasks from '@components/MarkdownTasks.astro';
 import "@theme/styles/reader.css";
 
 interface Props {
   lang: Lang;
+  source: string;
   title: string;
   subtitle?: string;
   description?: string;
@@ -35,6 +37,6 @@ const formattedDate = dateText ?? (validDate ? `${validDate.getFullYear()}/${val
         {tags.map(tag => <span class="reader-chip reader-chip--plain"># {tag}</span>)}
       </div>}
     </header>
-    <div class="zes-prose reader-body" set:html={html}></div>
+    <MarkdownTasks class="zes-prose reader-body" source={Astro.props.source} {html} />
   </article>
 </div>

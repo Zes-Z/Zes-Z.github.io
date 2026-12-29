@@ -19,6 +19,9 @@ import { z } from 'astro/zod';
  * projects:
  *   src/content/project/<slug>/{zh,en,ja}.md
  *
+ * recipes:
+ *   src/content/recipe/<slug>/{zh,en,ja}.md
+ *
  * pages:
  *   src/content/welcome-site/{zh,en,ja}.md
  *
@@ -60,6 +63,36 @@ export const collections = {
        * true  = subpage
        */
       isSubpage: z.boolean().default(false),
+    }),
+  }),
+
+  recipe: defineCollection({
+    loader: glob({
+      base: contentDirectory('recipe'),
+      pattern: '*/{zh,en,ja}.md',
+      generateId: ({ entry }) => entry.replace(/\.md$/, ''),
+    }),
+    schema: ({ image }) => z.object({
+      title: z.string().min(1),
+      date: z.coerce.date(),
+      category: z.string().min(1),
+      description: z.string(),
+      minutes: z.number().int().positive(),
+      servings: z.number().int().positive().default(1),
+      cover: image().optional(),
+      storyTitle: z.string().optional(),
+      ingredients: z.array(z.object({
+        name: z.string().min(1),
+        amount: z.union([z.number().positive(), z.string()]),
+        unit: z.string().optional(),
+      })),
+      steps: z.array(z.object({
+        title: z.string().min(1),
+        text: z.string().min(1),
+        image: image().optional(),
+      })),
+      note: z.string().optional(),
+      draft: z.boolean().default(false),
     }),
   }),
 

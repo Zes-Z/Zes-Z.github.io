@@ -20,9 +20,17 @@ const MARKER = '// Managed by scripts/manage-themes.mjs; edit astro.theme.config
 const isArchive = project => project.type === 'package' && /\.tgz$/i.test(project.path);
 const isWorkspaceProject = project => ['theme', 'package'].includes(project.type) && !isArchive(project);
 
+const commonTools = {
+  newpost: 'create-content.ts',
+  newrecipe: 'create-content.ts',
+  newport: 'create-content.ts',
+  'gallery:sync': 'sync-album-metadata.mjs',
+  'images:prepare': 'prepare-public-images.mjs',
+};
+
 export const THEME_COMMANDS = Object.freeze([
   'dev', 'build', 'preview', 'check', 'select', 'in', 'out',
-  'newpost', 'newport', 'gallery:sync', 'images:prepare', 'format', 'astro',
+  ...Object.keys(commonTools), 'format', 'astro',
 ]);
 
 /** Static action entries work for registered themes and first-time imports alike. */
@@ -250,11 +258,15 @@ export function normalizeCommand(argv) {
   return { command, args };
 }
 
+function projectId(config, requested) {
+  return Object.keys(config.projects).find(id => id.toLowerCase() === requested?.toLowerCase());
+}
+
 /** Resolve only the first positional argument; option values remain untouched. */
 export function themeInvocation(args, config, allowUnknown = false) {
   const explicit = args[0] && args[0] !== '--' && !args[0].startsWith('-');
   const requested = explicit ? args[0] : config.activeTheme;
-  const known = Object.keys(config.projects).find(id => id.toLowerCase() === requested?.toLowerCase());
+  const known = projectId(config, requested);
   if (known && config.projects[known].type !== 'theme' || !known && !allowUnknown) throw new Error(`未知主题：${requested}`);
   return { theme: known ?? requested, args: explicit || args[0] === '--' ? args.slice(1) : args };
 }
@@ -653,6 +665,10 @@ async function main() {
     return;
   }
   if (!THEME_COMMANDS.includes(command)) throw new Error(`命令：${THEME_COMMANDS.join(' | ')} [主题名]；工作区：scan | prepare | verify | status`);
+  // A single dish name is shorthand for "newrecipe -- <name>" on the active theme.
+  if (command === 'newrecipe' && args.length === 1 && args[0] !== '--' && !projectId(config, args[0])) {
+    args.unshift('--');
+  }
   const { theme: id, args: flags } = themeInvocation(args, config, command === 'in');
   if (command === 'out') {
     const { exportTheme, parseExportArgs } = await import('./export-theme.mjs');
@@ -683,9 +699,9 @@ async function main() {
     return;
   }
   if (command === 'dev') selectTheme(id);
-  const commonTools = { newpost: 'create-content.ts', newport: 'create-content.ts', 'gallery:sync': 'sync-album-metadata.mjs', 'images:prepare': 'prepare-public-images.mjs' };
-  if (commonTools[command]) {
-    await runProcess(process.execPath, [resolve(ROOT, 'scripts', commonTools[command]), ...(['newpost', 'newport'].includes(command) ? [command] : []), '--theme', id, ...flags], { cwd: ROOT, stdio: 'inherit' });
+  const tool = commonTools[command];
+  if (tool) {
+    await runProcess(process.execPath, [resolve(ROOT, 'scripts', tool), ...(tool === 'create-content.ts' ? [command] : []), '--theme', id, ...flags], { cwd: ROOT, stdio: 'inherit' });
   } else if (command === 'astro') {
     await runProcess('pnpm', ['--dir', resolve(ROOT, config.projects[id].path), 'exec', 'astro', ...flags], { cwd: ROOT, stdio: 'inherit', env: { ...process.env, BLOG_WORKSPACE_ROOT: ROOT } });
   } else await run(ROOT, config.projects[id], command, flags);

@@ -1,6 +1,7 @@
 ---
 import { getEntry } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import MarkdownTasks from '@components/MarkdownTasks.astro';
 import { siteConfig } from '../../../SiteConfig';
 import type { Language } from '../../types';
 import { renderMarkdown } from '../../utils/markdown';
@@ -18,7 +19,7 @@ const html = (await renderMarkdown(page?.body ?? '')).html;
 <BaseLayout lang={lang} title={page?.data.title ?? 'Welcome to this site!'}>
   <article class="welcome-site-page">
     <h1 class="welcome-site-title">{page?.data.title ?? 'Welcome to this site!'}</h1>
-    <div class="prose welcomet-site-body" set:html={html} />
+    <MarkdownTasks class="prose welcomet-site-body" source={`welcome-site:${lang}`} {html} />
   </article>
 </BaseLayout>
 

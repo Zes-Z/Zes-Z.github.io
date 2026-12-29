@@ -269,23 +269,6 @@ html[data-code-scheme='dark'] :is(.zes-reader, .zes-prose) {
 }
 
 /* ============================================================
-   Task lists
-   ============================================================ */
-
-.zes-prose ul.contains-task-list {
-  padding-left: 0.2em;
-}
-
-.zes-prose .task-list-item {
-  list-style: none;
-}
-
-.zes-prose .task-list-item input[type='checkbox'] {
-  accent-color: var(--accent);
-  margin-right: 0.5em;
-}
-
-/* ============================================================
    Footnotes
    ============================================================ */
 

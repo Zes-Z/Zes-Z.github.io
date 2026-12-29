@@ -1,0 +1,61 @@
+---
+interface Props {
+  href: string;
+  label: string;
+  class?: string;
+}
+const { href, label, class: className } = Astro.props;
+---
+
+<a class:list={['detail-back', className]} href={href} aria-label={label} title={label}>
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M19 12H5m0 0 7-7m-7 7 7 7" />
+  </svg>
+</a>
+
+<style>
+  .detail-back {
+    position: fixed;
+    z-index: 20;
+    top: 5.5rem;
+    left: max(.75rem, calc((100vw - var(--container-max)) / 2 + var(--gutter) - 3.25rem));
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    color: var(--text-soft);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    text-decoration: none;
+    transition: color .18s, border-color .18s, transform .18s;
+  }
+
+  .detail-back svg {
+    width: 1.2rem;
+    height: 1.2rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.7;
+  }
+
+  .detail-back:hover,
+  .detail-back:focus-visible {
+    transform: translateX(-2px);
+    border-color: var(--sky);
+    color: var(--sky);
+    background: color-mix(in srgb, var(--sky) 10%, var(--surface));
+  }
+
+  @media (max-width: 760px) {
+    .detail-back {
+      top: 5rem;
+      left: .5rem;
+      width: 2.4rem;
+      height: 2.4rem;
+    }
+  }
+</style>

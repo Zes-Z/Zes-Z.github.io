@@ -3,6 +3,7 @@
  *
  * Usage:
  *   pnpm newpost <theme> "post name"
+ *   pnpm newrecipe [theme] "dish name"
  *   pnpm newport [theme] [portfolio name]
  */
 
@@ -36,7 +37,7 @@ function today(): string {
 }
 
 function usage(): never {
-  console.error('Usage:\n  pnpm newpost <theme> "post name"\n  pnpm newport [theme] [portfolio name]');
+  console.error('Usage:\n  pnpm newpost <theme> "post name"\n  pnpm newrecipe [theme] "dish name"\n  pnpm newport [theme] [portfolio name]');
   process.exit(1);
 }
 
@@ -173,13 +174,64 @@ async function newPost(name: string): Promise<void> {
   console.log(`  draft: ${response.draft}`);
 }
 
-function isValidPortfolioName(value: string): boolean | string {
+function isValidFolderName(value: string): boolean | string {
   const name = value.trim();
-  if (!name) return 'Portfolio name is required.';
+  if (!name) return 'Folder name is required.';
   if (name === '.' || name === '..' || /[\\/\0]/.test(name)) {
     return 'Use a folder name without path separators.';
   }
   return true;
+}
+
+function newRecipe(name: string): void {
+  if (!name) usage();
+  const valid = isValidFolderName(name);
+  if (valid !== true) {
+    console.error(valid);
+    process.exit(1);
+  }
+  const recipes = join(contentRoot, 'recipe');
+  const folder = join(recipes, name);
+  if (existsSync(folder)) {
+    console.error(`Recipe folder already exists: ${folder}`);
+    process.exit(1);
+  }
+
+  const templates = {
+    zh: { category: '主食', ingredient: '食材名', step: '备料', text: '写下这一步的做法。', story: '这道菜的故事' },
+    en: { category: 'Main dish', ingredient: 'Ingredient', step: 'Preparation', text: 'Describe this step.', story: 'The story behind the dish' },
+    ja: { category: '主食', ingredient: '材料名', step: '下ごしらえ', text: 'この手順の説明を書きます。', story: 'この料理の思い出' },
+  };
+  const date = today();
+  mkdirSync(recipes, { recursive: true });
+  mkdirSync(folder);
+  for (const [lang, template] of Object.entries(templates)) {
+    const source = `---
+title: ${JSON.stringify(name)}
+date: "${date}"
+category: ${template.category}
+description: ""
+minutes: 30
+servings: 2
+# cover: ./cover.webp
+ingredients:
+  - name: ${template.ingredient}
+    amount: 100
+    unit: g
+steps:
+  - title: ${template.step}
+    text: ${template.text}
+    # image: ./step-1.webp
+# note: ""
+storyTitle: ${template.story}
+draft: true
+---
+
+<!-- ${template.story} -->
+`;
+    writeFileSync(join(folder, `${lang}.md`), source, { flag: 'wx' });
+  }
+  console.log(`Created recipe drafts (zh, en, ja): ${folder}`);
 }
 
 function collectCategories(value: unknown, found: Set<string>): void {
@@ -274,7 +326,7 @@ function existingCategories(directory: string, found = new Set<string>()): strin
 
 async function askPortfolioName(initial: string): Promise<string> {
   if (initial) {
-    const valid = isValidPortfolioName(initial);
+    const valid = isValidFolderName(initial);
     if (valid !== true) {
       console.error(valid);
       process.exit(1);
@@ -287,7 +339,7 @@ async function askPortfolioName(initial: string): Promise<string> {
       type: 'text',
       name: 'name',
       message: 'Portfolio folder name',
-      validate: isValidPortfolioName,
+      validate: isValidFolderName,
     },
     { onCancel },
   );
@@ -355,5 +407,6 @@ async function newPortfolio(initialName: string): Promise<void> {
 
 const [command, ...args] = toolArgs;
 if (command === 'newpost') await newPost(args.join(' ').trim());
+else if (command === 'newrecipe') newRecipe(args.join(' ').trim());
 else if (command === 'newport') await newPortfolio(args.join(' ').trim());
 else usage();

@@ -1,6 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import { getCollection, render } from 'astro:content';
+import MarkdownTasks from '@components/MarkdownTasks.astro';
 import { compareProjectOrder } from '@tools/content/normalize-shared-content.ts';
 import { messages } from '@theme/i18n';
 import type { Language } from '@theme-root/SiteConfig';
@@ -34,11 +35,11 @@ const projects = await Promise.all(entries.map(async entry => {
               <Image src={data.cover} alt={data.coverAlt ?? ''} loading="lazy"
                 width={Math.min(data.cover.width, 540)} />
             )}
-            <div class="prose">
+            <MarkdownTasks class="prose" source={`project:${slug}/${lang}`}>
               <p class="meta">{[data.date, ...data.tags].filter(Boolean).join(' · ')}</p>
               <Content />
               {source && <a href={source}>{data.linkLabel || messages[lang].source} ↗</a>}
-            </div>
+            </MarkdownTasks>
           </div>
         </details>
       </li>

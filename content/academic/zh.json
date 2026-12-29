@@ -31,7 +31,17 @@
     {
       "label": "Gilbert Strang",
       "title": "Linear Algebra",
-      "link": "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/"
+      "link": "https://www.youtube.com/watch?v=J7DzL2_Na80&list=PL221E2BBF13BECF6C"
+    },
+    {
+      "label": "3Blue1Brown",
+      "title": "Essence of calculus",
+      "link": "https://www.youtube.com/watch?v=WUvTyaaNkzM&list=PLZHQObOWTQDMsr9K-rj53DwVRMYO3t5Yr"
+    },
+    {
+      "label": "3Blue1Brown",
+      "title": "Essence of linear algebra",
+      "link": "https://www.youtube.com/watch?v=fNk_zzaMoSs&list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab"
     },
     {
       "label": "陳晏笙",
@@ -39,14 +49,49 @@
       "link": "https://www.youtube.com/watch?v=FwV5hoXJ8C8&list=PL68D2uCy1WTNz4hadNnAXaFmb9_0fvDzg"
     },
     {
-      "label": "陳伯寧",
-      "title": "消息理論",
-      "link": "https://www.tocec.org.tw/web/class_sample.jsp?cm_no=202000000133"
-    },
-    {
       "label": "陳晏笙",
       "title": "電路學",
       "link": "https://www.youtube.com/watch?v=vupQZd8bm8M&list=PL68D2uCy1WTMtp1m5TEJbKEt4kvlA4jLP"
+    },
+    {
+      "label": "陳伯寧",
+      "title": "消息理論",
+      "link": "https://www.youtube.com/watch?v=i4uhVp_IJE8&list=PLj6E8qlqmkFsWS54o6gNWeDGXeI7c3eUd"
+    },
+    {
+      "label": "宋浩",
+      "title": "高等数学",
+      "link": "https://www.bilibili.com/video/BV1CAxaeHEeH/"
+    },
+    {
+      "label": "宋浩",
+      "title": "概率论与数理统计",
+      "link": "https://www.bilibili.com/video/BV1JXppejE8q/"
+    },
+    {
+      "label": "武忠祥",
+      "title": "高等数学·基础课",
+      "link": "https://kaoyan.icourse163.org/course/terms/1474992444.htm"
+    },
+    {
+      "label": "李永乐",
+      "title": "线性代数基础篇",
+      "link": "https://www.bilibili.com/video/BV1GjfvBvEKc/"
+    },
+    {
+      "label": "王道计算机教育",
+      "title": "数据结构与算法",
+      "link": "https://www.bilibili.com/video/BV1b7411N798/?p=2"
+    },
+    {
+      "label": "王道计算机教育",
+      "title": "计算机组成原理",
+      "link": "https://www.bilibili.com/video/BV1ps4y1d73V/?p=2"
+    },
+    {
+      "label": "王道计算机教育",
+      "title": "计算机操作系统",
+      "link": "https://www.bilibili.com/video/BV1YE411D7nH/?p=2"
     }
   ],
   "skills": [

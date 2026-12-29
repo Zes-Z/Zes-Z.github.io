@@ -81,7 +81,7 @@ welcome: [
    *              其他带 children 的条目：单击展开面板。
    *   external : open in a new tab
    *   avatar   : 可选头像路径，首页与联系共用一个入口。
-   *   icon     : 导航图标名(database | album | friends | ,
+   *   icon     : 导航图标名(database | album | friends | recipe,
    *              见 public/icon/)
    *   children : 可选。带 children 的条目渲染成"可向下展开的块",点开后在
    *              顶栏下方弹出面板列出子项(子项结构与顶层条目相同)。
@@ -183,9 +183,16 @@ welcome: [
       external: false,
       icon: 'album',
     },
-
-
-
+    {
+      label: {
+        eng: 'Recipes',
+        cn: '料理',
+        ja: '料理',
+      },
+      href: (lang: Language) => `/${lang}/recipe`,
+      external: false,
+      icon: 'recipe',
+    },
   ] as const,
 
 

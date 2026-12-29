@@ -3,7 +3,9 @@
   "include": [
     ".astro/types.d.ts",
     "**/*",
-    "../../components/FriendCards.astro"
+    "../../components/FriendCards.astro",
+    "../../components/MarkdownTasks.astro",
+    "../../components/checklist.css"
   ],
   "exclude": [
     "dist"
@@ -19,6 +21,15 @@
       ],
       "@components/FriendCards": [
         "../../components/FriendCards.astro"
+      ],
+      "@components/MarkdownTasks.astro": [
+        "../../components/MarkdownTasks.astro"
+      ],
+      "@components/MarkdownTasks": [
+        "../../components/MarkdownTasks.astro"
+      ],
+      "@components/checklist.css": [
+        "../../components/checklist.css"
       ],
       "@components/*": [
         "./src/components/*",

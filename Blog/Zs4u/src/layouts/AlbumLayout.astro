@@ -1,5 +1,6 @@
 ---
 import BaseLayout from './BaseLayout.astro';
+import DetailBack from '@components/DetailBack.astro';
 import { getImage } from 'astro:assets';
 import type { Language } from '../types';
 import { albumImage, getAlbumEntries, getAlbumHomeItems, type AlbumEntry, type PortfolioCard } from '../utils/album';
@@ -267,11 +268,7 @@ const largeImage = detail
 <BaseLayout lang={lang} title={title} transitions>
   {detail ? (
     <div class="album-detail-shell">
-      <a class="album-back" href={back} aria-label={words.back} title={words.back}>
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M19 12H5m0 0 7-7m-7 7 7 7" />
-        </svg>
-      </a>
+      <DetailBack class="album-back" href={back} label={words.back} />
 
       <div class="album-container">
         <section class="album-detail">
@@ -482,11 +479,7 @@ const largeImage = detail
     </div>
   ) : portfolio ? (
     <div class="album-container portfolio-page">
-      <a class="album-back" href={albumHref} aria-label={words.back} title={words.back}>
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M19 12H5m0 0 7-7m-7 7 7 7" />
-        </svg>
-      </a>
+      <DetailBack class="album-back" href={albumHref} label={words.back} />
 
       <h1 class="portfolio-title">{portfolio.title}</h1>
 
@@ -1671,42 +1664,6 @@ const largeImage = detail
     text-align: right;
   }
 
-  .album-back {
-    position: fixed;
-    z-index: 20;
-    top: 5.5rem;
-    left: max(.75rem, calc((100vw - var(--container-max)) / 2 + var(--gutter) - 3.25rem));
-    display: grid;
-    place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    border: 1px solid var(--border);
-    border-radius: 50%;
-    color: var(--text-soft);
-    background: var(--surface);
-    box-shadow: var(--shadow);
-    text-decoration: none;
-    transition: color .18s, border-color .18s, transform .18s;
-  }
-
-  .album-back svg {
-    width: 1.2rem;
-    height: 1.2rem;
-    fill: none;
-    stroke: currentColor;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-width: 1.7;
-  }
-
-  .album-back:hover,
-  .album-back:focus-visible {
-    transform: translateX(-2px);
-    border-color: var(--sky);
-    color: var(--sky);
-    background: color-mix(in srgb, var(--sky) 10%, var(--surface));
-  }
-
   .album-detail-shell .album-container,
   .portfolio-page {
     padding-top: 1.65rem;
@@ -2191,13 +2148,6 @@ const largeImage = detail
   }
 
   @media (max-width: 760px) {
-    .album-back {
-      top: 5rem;
-      left: .5rem;
-      width: 2.4rem;
-      height: 2.4rem;
-    }
-
     .album-detail,
     .portfolio-row,
     .portfolio-row.image-right-wide {

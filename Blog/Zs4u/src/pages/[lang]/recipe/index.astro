@@ -1,0 +1,131 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import { siteConfig } from '@theme-root/SiteConfig';
+import BaseLayout from '@theme/layouts/BaseLayout.astro';
+import CategoryPills from '@components/CategoryPills.astro';
+import Icon from '@components/RecipeIcon.astro';
+import { t } from '@theme/i18n';
+import { cookingTime, recipeLabels } from '@theme/i18n/recipe';
+import type { Language } from '@theme/types';
+import { getRecipes, recipeIndex, recipeHref, recipeSlug } from '@theme/utils/recipes';
+
+export function getStaticPaths() {
+  return siteConfig.langs.map(lang => ({ params: { lang } }));
+}
+
+const { lang } = Astro.params as { lang: Language };
+const recipes = await getRecipes(lang);
+const counts = new Map<string, number>();
+const categories = new Map<string, string>();
+for (const recipe of recipes) {
+  const { category } = recipe.data;
+  categories.set(recipeSlug(recipe), category);
+  counts.set(category, (counts.get(category) ?? 0) + 1);
+}
+// Language switches preserve the query string. Match translated category names through shared dishes.
+const aliases = new Map<string, string>();
+for (const entry of await getCollection('recipe', item => !item.data.draft)) {
+  const local = categories.get(recipeSlug(entry));
+  if (local && !counts.has(entry.data.category)) aliases.set(entry.data.category, local);
+}
+---
+
+<BaseLayout lang={lang} title={t(lang, 'nav.recipe')}>
+  <section class="recipe-album" data-aliases={JSON.stringify(Object.fromEntries(aliases))}>
+    <h1 class="sr-only">{recipeLabels[lang].album}</h1>
+    <CategoryPills lang={lang} categories={[...counts]} allHref={recipeIndex(lang)} allLabel={recipeLabels[lang].all}
+      hrefForCategory={category => recipeIndex(lang, category)} />
+    {!recipes.length && <p class="empty">{recipeLabels[lang].empty}</p>}
+    <div class="dishes">
+      {recipes.map((entry, i) => (
+        <a class="dish" href={recipeHref(lang, recipeSlug(entry))} data-dish={entry.data.category}>
+          <span class="cover">
+            {entry.data.cover
+              ? <Image src={entry.data.cover} alt="" widths={[360, 720]} sizes="(max-width: 660px) 45vw, 312px"
+                  loading={i < 3 ? 'eager' : 'lazy'} />
+              : <Icon name="utensils" size={34} />}
+          </span>
+          <h2>
+            {entry.data.title}
+            <small><Icon name="clock" size={14} />{cookingTime(lang, entry.data.minutes)}</small>
+          </h2>
+          <p>{entry.data.description}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  // A direct visit or a language switch should always use the localized link instead.
+  document.addEventListener('astro:before-swap', event => {
+    if (event.navigationType !== 'push' || !event.sourceElement?.closest('[data-dish]')) return;
+    const recipeSource = location.href;
+    document.addEventListener('astro:after-swap', () => {
+      history.replaceState({ ...history.state, recipeSource }, '');
+    }, { once: true, signal: event.signal });
+  });
+
+  document.addEventListener('astro:page-load', () => {
+    const album = document.querySelector<HTMLElement>('.recipe-album');
+    if (!album) return;
+    const pills = [...album.querySelectorAll<HTMLAnchorElement>('[data-category]')];
+    const dishes = album.querySelectorAll<HTMLAnchorElement>('[data-dish]');
+    function filter(category: string) {
+      for (const pill of pills) {
+        const active = pill.dataset.category === category;
+        pill.classList.toggle('is-active', active);
+        pill.setAttribute('aria-current', String(active));
+      }
+      for (const dish of dishes) {
+        dish.hidden = !!category && dish.dataset.dish !== category;
+        dish.search = category ? '?category=' + encodeURIComponent(category) : '';
+      }
+    }
+    const selected = new URLSearchParams(location.search).get('category') ?? '';
+    const aliases = JSON.parse(album.dataset.aliases!);
+    const local = pills.find(pill => pill.dataset.category === (aliases[selected] ?? selected)) ?? pills[0];
+    if (local.dataset.category !== selected) history.replaceState(history.state, '', local.href);
+    filter(local.dataset.category ?? '');
+    for (const pill of pills) {
+      pill.addEventListener('click', event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        const category = pill.classList.contains('is-active') ? '' : pill.dataset.category!;
+        history.replaceState(history.state, '', category ? pill.href : pills[0].href);
+        filter(category);
+      });
+    }
+  });
+</script>
+
+<style>
+  .recipe-album { max-width: 980px; margin: 1.5rem auto 0; }
+  .empty { text-align: center; color: var(--text-soft); }
+  .dishes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px 2.3%; }
+  .dish { color: var(--text); overflow-wrap: anywhere; }
+  .dish:only-child { grid-column: 2; }
+  .cover {
+    display: grid; place-items: center; aspect-ratio: 10 / 7; overflow: hidden;
+    border-radius: var(--radius-sm); background: var(--surface-2); color: var(--text-faint);
+  }
+  .cover img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--transition); }
+  .dish:hover, .dish:focus-visible { color: var(--hover); }
+  @media (prefers-reduced-motion: no-preference) {
+    .dish:hover img { transform: scale(1.032); }
+  }
+  h2, small { display: flex; align-items: center; gap: 5px; }
+  h2 { justify-content: space-between; margin-top: 9px; font-size: clamp(15px, 1.75vw, 18px); font-weight: 600; }
+  small { color: var(--text-soft); font-size: 12px; font-weight: 400; white-space: nowrap; }
+  p { margin-top: 3px; color: var(--text-soft); font-size: 13px; }
+  @media (max-width: 860px) {
+    h2 { flex-wrap: wrap; }
+  }
+  @media (max-width: 660px) {
+    .dishes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 3vw; }
+    .dish:only-child { grid-column: 1 / -1; width: min(100%, 360px); justify-self: center; }
+    .dish:not(:only-child) h2 { display: block; margin-top: 6px; }
+    .dish:not(:only-child) p { display: none; }
+  }
+</style>

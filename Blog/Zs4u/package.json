@@ -16,6 +16,7 @@
     "astro": "astro",
     "check": "astro check",
     "newpost": "node ../../scripts/create-content.ts newpost --theme Zs4u",
+    "newrecipe": "node ../../scripts/create-content.ts newrecipe --theme Zs4u",
     "newport": "node ../../scripts/create-content.ts newport --theme Zs4u",
     "gallery:sync": "node ../../scripts/sync-album-metadata.mjs --theme Zs4u",
     "format": "prettier --write ."

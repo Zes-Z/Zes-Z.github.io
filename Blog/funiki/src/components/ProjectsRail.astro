@@ -140,7 +140,7 @@ const yearRange = years.length ? `${years[0]} — ${years[years.length - 1]}` : 
     const slug = slugOf(entry);
     return (
       <template data-sheet-template={`project:${slug}`} data-sheet-kicker={t('caseStudy', lang)}>
-        <MarkdownArticle lang={lang} title={data.title} subtitle={data.subtitle} description={data.summary}
+        <MarkdownArticle lang={lang} source={`project:${entry.id}`} title={data.title} subtitle={data.subtitle} description={data.summary}
           dateText={data.date} category={data.category} tags={data.tags} html={html} />
       </template>
     );

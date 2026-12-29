@@ -92,7 +92,7 @@ const formatDate = (date: Date) =>
     const slug = entry.id;
     return (
       <template data-sheet-template={`post:${slug}`} data-sheet-kicker={t('thought', lang)}>
-        <MarkdownArticle lang={lang} title={data.title} description={data.description}
+        <MarkdownArticle lang={lang} source={`post:${entry.id}`} title={data.title} description={data.description}
           date={data.pubDate} category={data.category} tags={data.tag} html={html} />
       </template>
     );

@@ -31,6 +31,7 @@ pnpm select Zs4u           # 仅保存下次推送部署的主题
 | `pnpm in [主题名]` | 从 io-theme/ 导入，或重新准备、验证已接入主题 |
 | `pnpm out [主题名]` | 导出为 io-theme/<主题名>/ 下的普通 Astro 项目 |
 | `pnpm newpost [主题名] "文章名"` / `pnpm newport [主题名] "作品集名"` | 调用公共内容创建工具；带名称参数时请明确填写主题名 |
+| `pnpm newrecipe Zs4u "菜名"` | 在 `content/recipe/<菜名>/` 创建中英日三语草稿。当前主题为 Zs4u 时可省略主题名 |
 | `pnpm gallery:sync [主题名]` | 同步作品集照片索引 |
 | `pnpm images:prepare [主题名]` | 准备该主题的 public 图片 |
 | `pnpm format [主题名]` | 调用该主题的 format 脚本；不存在时明确报错 |
@@ -149,7 +150,7 @@ pnpm dev flysea
 
 1. 按实际目录同步主题登记、默认主题、根命令、workspace 成员与锁文件 importer；检查标准 Astro 项目和目标名称，拒绝覆盖有效主题。旧归档按内容复用或另存版本。
 2. 复制源码到 Blog/<登记名>/，跳过依赖、构建产物、缓存和 Git 元数据；交换区原件保留。
-3. 合并 src/content/ 到唯一的 content/；将 posts → post、projects → project、picture → album，并更新内容路径、集合名和查询。已有公共内容优先，差异文件归档。
+3. 合并 src/content/ 到唯一的 content/，将 posts → post、recipes → recipe、projects → project、picture → album，并更新内容路径、集合名和查询。已有公共内容优先，差异文件归档。
 4. 单主题组件保留在该主题的 src/components/。只有至少两个主题采用的相同组件实现才提取到根 components/，componentMap 仅登记这些公共文件；同名不同实现仍各自保留。删除主题后，仅剩一个使用者的组件会在下次准备时返回其主题。
 5. 主题自有的 scripts/、cli/、tools/、src/scripts、样式、站点配置和 public/ 保留在主题内。根 scripts/ 只保存切换、in/out、共享内容读取等公共工具，不生成按主题命名的工具镜像。
 6. 将 file:*.tgz 集中到 vendor/，复用相同包，避让同名不同包，更新依赖。原工作流和独立 pnpm 配置归档，使用根部署流与锁文件。
@@ -246,6 +247,7 @@ out 生成使用当前共享内容和依赖的独立 Astro 项目。部署采用
 | 对象 | 统一位置与字段 |
 | --- | --- |
 | 文章 | content/post/**/*.md；title、description、date、category、tag、image、pined、draft；多语言与章节由公共加载器生成稳定 id 和 isSubpage |
+| 料理 | [`content/recipe/<菜名>/{zh,en,ja}.md`](content/recipe/日式咖喱饭/zh.md) 保存各语种食谱和随笔，三语共用同目录的封面与步骤图。目前由 Zs4u 使用 |
 | 相册 | content/album/；优先读取 mediameta.json，以媒体相对文件名作为键，保留 type、title、description、date、draft、EXIF 等字段 |
 | 项目 | content/project/**/*.md；title、date、summary、category、tags、cover、draft、link、linkLabel、index；date 保留年份或日期文本，category 为项目分类。旧 year/role 只作读取兼容，项目标识统一为 slug/语言 |
 | 关于页 | `content/about/{zh,en,ja}.md`，使用 Markdown 正文及 YAML 标题 |

@@ -5,6 +5,7 @@ import { siteConfig } from '../../SiteConfig';
 const en = {
   'nav.archive': 'Archive',
   'nav.links': 'Friends',
+  'nav.recipe': 'Recipes',
 
   'lang.name': 'English',
   'lang.switch': 'Language',
@@ -13,9 +14,9 @@ const en = {
   'theme.dark': 'Dark',
 
   'search.open': 'Search',
-  'search.placeholder': 'Search posts…',
+  'search.placeholder': 'Search posts and recipes…',
   'search.regex': 'Regex',
-  'search.noResults': 'No matching posts.',
+  'search.noResults': 'No matching results.',
   'search.count': 'results',
   'search.invalidRegex': 'Invalid regular expression',
 
@@ -47,6 +48,7 @@ export type UiKey = keyof typeof en;
 const zh: Record<UiKey, string> = {
   'nav.archive': '归档',
   'nav.links': '友链',
+  'nav.recipe': '料理',
   'lang.name': '中文',
   'lang.switch': '语言',
 
@@ -54,9 +56,9 @@ const zh: Record<UiKey, string> = {
   'theme.dark': '暗黑',
 
   'search.open': '搜索',
-  'search.placeholder': '搜索文章…',
+  'search.placeholder': '搜索文章和料理…',
   'search.regex': '正则',
-  'search.noResults': '没有匹配的文章。',
+  'search.noResults': '没有匹配的结果。',
   'search.count': '条结果',
   'search.invalidRegex': '正则表达式无效',
 
@@ -86,6 +88,7 @@ const zh: Record<UiKey, string> = {
 const ja: Record<UiKey, string> = {
   'nav.archive': 'アーカイブ',
   'nav.links': '友達リンク',
+  'nav.recipe': '料理',
 
   'lang.name': '日本語',
   'lang.switch': '言語',
@@ -94,9 +97,9 @@ const ja: Record<UiKey, string> = {
   'theme.dark': 'ダーク',
 
   'search.open': '検索',
-  'search.placeholder': '記事を検索…',
+  'search.placeholder': '記事やレシピを検索…',
   'search.regex': '正規表現',
-  'search.noResults': '一致する記事がありません。',
+  'search.noResults': '一致する結果がありません。',
   'search.count': '件',
   'search.invalidRegex': '正規表現が無効です',
 

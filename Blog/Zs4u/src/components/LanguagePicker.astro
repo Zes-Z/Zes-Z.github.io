@@ -4,6 +4,7 @@ import { getCollection } from 'astro:content';
 import { t } from "@theme/i18n";
 import type { Language } from "@theme/types";
 import { iconSrc, localizePath, withBase } from "@theme/utils/paths";
+import { getRecipes, recipeIndex, recipeSlug } from "@theme/utils/recipes";
 
 interface Props {
   lang: Language;
@@ -16,20 +17,25 @@ const { lang, pathname } = Astro.props;
 const langs = siteConfig.langs;
 const next = langs[(langs.indexOf(lang) + 1) % langs.length]!;
 const nextLabel = t(next, 'lang.name');
-let hasTranslation = true;
-const postPath = /\/[^/]+\/posts\/(.+?)(?:\.html)?\/?$/.exec(pathname.split(/[?#]/)[0]);
-if (postPath) {
-  const slug = decodeURIComponent(postPath[1]!);
-  const translations = await getCollection('post', entry => entry.id === `${next}/${slug}` && !entry.data.draft);
-  hasTranslation = translations.length > 0;
+let fallback: string | undefined;
+const detailPath = /\/[^/]+\/(posts|recipe)\/(.+?)(?:\.html)?\/?$/.exec(pathname.split(/[?#]/)[0]);
+if (detailPath) {
+  const slug = decodeURIComponent(detailPath[2]!);
+  if (detailPath[1] === 'recipe') {
+    const recipes = await getRecipes(next);
+    if (!recipes.some(entry => recipeSlug(entry) === slug)) fallback = recipeIndex(next);
+  } else {
+    const translations = await getCollection('post', entry => entry.id === `${next}/${slug}` && !entry.data.draft);
+    if (!translations.length) fallback = withBase(`/${next}`);
+  }
 }
 ---
 
 <language-picker>
   <a
     class="icon-btn lang-btn"
-    href={hasTranslation ? localizePath(pathname, next) : withBase(`/${next}`)}
-    data-language-switch={hasTranslation ? next : ''}
+    href={fallback ?? localizePath(pathname, next)}
+    data-language-switch={fallback ? '' : next}
     aria-label={`${t(lang, 'lang.switch')} → ${nextLabel}`}
   >
     <span class="nav-icon">

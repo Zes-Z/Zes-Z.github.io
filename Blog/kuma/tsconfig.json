@@ -2,7 +2,9 @@
   "extends": "astro/tsconfigs/strict",
   "include": [
     ".astro/types.d.ts",
-    "**/*"
+    "**/*",
+    "../../components/MarkdownTasks.astro",
+    "../../components/checklist.css"
   ],
   "exclude": [
     "dist"
@@ -12,6 +14,15 @@
     "paths": {
       "@/*": [
         "./src/*"
+      ],
+      "@components/MarkdownTasks.astro": [
+        "../../components/MarkdownTasks.astro"
+      ],
+      "@components/MarkdownTasks": [
+        "../../components/MarkdownTasks.astro"
+      ],
+      "@components/checklist.css": [
+        "../../components/checklist.css"
       ],
       "@components/*": [
         "./src/components/*",

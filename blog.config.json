@@ -12,6 +12,7 @@
     "components": "components",
     "directoryMap": {
       "posts": "post",
+      "recipes": "recipe",
       "projects": "project",
       "picture": "album"
     },
@@ -75,6 +76,7 @@
       "components": "src/components",
       "content": [
         "post",
+        "recipe",
         "project",
         "album",
         "welcome-site",
@@ -88,7 +90,9 @@
         "create-content.ts"
       ],
       "componentMap": {
-        "FriendCards.astro": "FriendCards.astro"
+        "FriendCards.astro": "FriendCards.astro",
+        "MarkdownTasks.astro": "MarkdownTasks.astro",
+        "checklist.css": "checklist.css"
       }
     },
     "funiki": {
@@ -105,7 +109,9 @@
       ],
       "astroConfig": "astro.theme.config.mjs",
       "componentMap": {
-        "FriendCards.astro": "FriendCards.astro"
+        "FriendCards.astro": "FriendCards.astro",
+        "MarkdownTasks.astro": "MarkdownTasks.astro",
+        "checklist.css": "checklist.css"
       }
     },
     "kuma": {
@@ -118,7 +124,10 @@
         "academic"
       ],
       "astroConfig": "astro.theme.config.mjs",
-      "componentMap": {}
+      "componentMap": {
+        "MarkdownTasks.astro": "MarkdownTasks.astro",
+        "checklist.css": "checklist.css"
+      }
     }
   },
   "io": {
