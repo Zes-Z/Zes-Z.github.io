@@ -1,7 +1,7 @@
 ---
 import { Image, getImage } from 'astro:assets';
 import { normalizeContentGlob } from '@tools/content/normalize-content-glob.ts';
-import { compareProjectOrder, resolveProjectCover } from '@tools/content/normalize-shared-content.ts';
+import { compareProjectOrder, resolveProjectCover, resolveProjectLink } from '@tools/content/normalize-shared-content.ts';
 import fallbackCover from '@theme/assets/content-cover.svg';
 import { getCollection } from 'astro:content';
 import { createEntryRenderer } from '../utils/render-entry';
@@ -141,7 +141,7 @@ const yearRange = years.length ? `${years[0]} — ${years[years.length - 1]}` : 
     return (
       <template data-sheet-template={`project:${slug}`} data-sheet-kicker={t('caseStudy', lang)}>
         <MarkdownArticle lang={lang} source={`project:${entry.id}`} title={data.title} subtitle={data.subtitle} description={data.summary}
-          dateText={data.date} category={data.category} tags={data.tags} html={html} />
+          dateText={data.date} category={data.category} tags={data.tags} projectLink={resolveProjectLink(entry, lang)} html={html} />
       </template>
     );
   })}

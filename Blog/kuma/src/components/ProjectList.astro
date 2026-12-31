@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 import { getCollection, render } from 'astro:content';
 import MarkdownTasks from '@components/MarkdownTasks.astro';
-import { compareProjectOrder } from '@tools/content/normalize-shared-content.ts';
+import { compareProjectOrder, resolveProjectLink } from '@tools/content/normalize-shared-content.ts';
 import { messages } from '@theme/i18n';
 import type { Language } from '@theme-root/SiteConfig';
 
@@ -12,15 +12,15 @@ const entries = await getCollection('project', ({ id, data }) => id.endsWith('/'
 entries.sort((a, b) => compareProjectOrder(a.data, b.data));
 const projects = await Promise.all(entries.map(async entry => {
   const { Content } = await render(entry);
-  const { data, body } = entry;
-  const source = data.link && !body?.includes(`](${data.link})`) ? data.link : undefined;
-  return { slug: entry.id.slice(0, -(lang.length + 1)), data, Content, source };
+  const { data } = entry;
+  const meta = [data.date, ...data.tags].filter(Boolean).join(' · ');
+  return { slug: entry.id.slice(0, -(lang.length + 1)), data, Content, meta, projectLink: resolveProjectLink(entry, lang) };
 }));
 ---
 
 {projects.length === 0 ? <p class="empty">{messages[lang].empty}</p> : (
   <ol class="entries projects">
-    {projects.map(({ slug, data, Content, source }) => (
+    {projects.map(({ slug, data, Content, meta, projectLink }) => (
       <li>
         <details data-project={slug}>
           <summary class="row">
@@ -36,9 +36,11 @@ const projects = await Promise.all(entries.map(async entry => {
                 width={Math.min(data.cover.width, 540)} />
             )}
             <MarkdownTasks class="prose" source={`project:${slug}/${lang}`}>
-              <p class="meta">{[data.date, ...data.tags].filter(Boolean).join(' · ')}</p>
+              {(meta || projectLink) && <p class="meta">
+                {meta}{meta && projectLink && ' · '}
+                {projectLink && <a href={projectLink.href}>{projectLink.label || messages[lang].source} ↗</a>}
+              </p>}
               <Content />
-              {source && <a href={source}>{data.linkLabel || messages[lang].source} ↗</a>}
             </MarkdownTasks>
           </div>
         </details>

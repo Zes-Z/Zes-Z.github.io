@@ -38,6 +38,7 @@ export const collections = {
       cover: image().optional(),
       coverAlt: z.string().optional(),
       draft: z.boolean(),
+      website: z.string().nullish(),
       link: z.string().optional(),
       linkLabel: z.string().optional(),
     }),

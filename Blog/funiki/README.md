@@ -96,7 +96,9 @@ content/                            独立项目中对应 src/content/
 
 每个页面仅列出对应语言且未标记 `draft` 的文章和项目。缺少某种译文时，不会把其他语言的正文混入列表；列表为空时显示当前语言的提示。旧的 `index.md` 或与项目目录同名的 Markdown 按中文处理。
 
-文章可使用 `title`、`date` / `pubDate`、`image` / `postImage`、`description`、`tag`。项目使用 `title`、`date`、`summary`、`category`、`tags`、`cover`、`draft`、`link`、`linkLabel`、`index`；兼容旧 `year`、`role`、`order`，也支持 `video`。相对图片路径照常书写；章节链接可写成 `./chapter/{lang}.md`、`../index.md`，也支持标题锚点。按 Zs4u 的内容 ID 解析任意层级路径，显式指定其他语言时进入对应语言页面。每个 Markdown 文件单独渲染标题、目录和正文，子文章不拼入父文章，也不出现在首页列表。
+文章可使用 `title`、`date` / `pubDate`、`image` / `postImage`、`description`、`tag`。项目使用 `title`、`date`、`summary`、`category`、`tags`、`cover`、`draft`、`website`、`link`、`linkLabel`、`index`，兼容旧 `year`、`role`、`order`，也支持 `video`。项目详情优先使用 `website` 打开展示网站，缺省时使用 `link` 和 `linkLabel`。
+
+相对图片路径照常书写。章节链接可写成 `./chapter/{lang}.md`、`../index.md`，也支持标题锚点。按 Zs4u 的内容 ID 解析任意层级路径，显式指定其他语言时进入对应语言页面。每个 Markdown 文件单独渲染标题、目录和正文，子文章不拼入父文章，也不出现在首页列表。
 
 相册的 `title` 数组顺序为 `[en, zh, ja]`，`text` 为 `[zh, en, ja]`，两者也可使用语言对象。
 

@@ -14,6 +14,7 @@ const project = defineCollection({
     coverAlt: z.string().optional(), video: z.string().optional(),
     tags: z.array(z.string()).default([]), order: z.number().default(0),
     draft: z.boolean().default(false),
+    website: z.string().nullish(),
     link: z.string().optional(), linkLabel: z.string().optional(),
   }),
 });

@@ -6,6 +6,7 @@ category: "Design & development"
 tags: ["Web Components", "JavaScript", "Audio"]
 cover: "./cover.png"
 draft: false
+website: "https://zes-z.github.io/zsplayer/"
 link: "https://github.com/Zes-Z/zsplayer"
 linkLabel: "GitHub"
 index: "02"

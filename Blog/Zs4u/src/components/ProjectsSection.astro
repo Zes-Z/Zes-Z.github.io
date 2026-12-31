@@ -4,7 +4,7 @@ import { Image } from 'astro:assets';
 import { getCollection, render } from 'astro:content';
 import MarkdownTasks from '@components/MarkdownTasks.astro';
 import { normalizeContentGlob } from '@tools/content/normalize-content-glob.ts';
-import { compareProjectOrder, resolveProjectCover } from '@tools/content/normalize-shared-content.ts';
+import { compareProjectOrder, resolveProjectCover, resolveProjectLink } from '@tools/content/normalize-shared-content.ts';
 import { t } from '@theme/i18n';
 import type { Language } from '@theme/types';
 import { assetHref } from '@theme/utils/paths';
@@ -31,9 +31,6 @@ const projects = await Promise.all(entries.map(async (entry) => {
   const widths = optimizeCover
     ? [400, 680, 1000, 1440].filter(width => width <= cover.width)
     : undefined;
-  // Existing entries already include the source link in their Markdown.
-  const hasSourceLink = data.link && entry.body?.includes(`](${data.link})`);
-  const source = data.link && !hasSourceLink ? assetHref(data.link) : undefined;
   return {
     id: `project-${slug}`,
     taskSource: `project:${entry.id}`,
@@ -43,8 +40,8 @@ const projects = await Promise.all(entries.map(async (entry) => {
     optimizeCover,
     widths: widths?.length ? widths : undefined,
     Content,
-    source,
-    hasDetails: Boolean(entry.body?.trim() || source),
+    projectLink: resolveProjectLink(entry, lang),
+    hasDetails: Boolean(entry.body?.trim()),
   };
 }));
 ---
@@ -69,7 +66,7 @@ const projects = await Promise.all(entries.map(async (entry) => {
       </nav>
 
       <div class="projects-content" data-project-content>
-        {projects.map(({ id, taskSource, data, cover, optimizeCover, widths, Content, source, hasDetails }) => (
+        {projects.map(({ id, taskSource, data, cover, optimizeCover, widths, Content, projectLink, hasDetails }) => (
           <article id={id} class="project-panel" aria-labelledby={`${id}-title`} data-project-panel>
             {cover && (
               <figure class="project-cover" data-project-cover>
@@ -89,10 +86,11 @@ const projects = await Promise.all(entries.map(async (entry) => {
             <header class="project-heading">
               <h3 id={`${id}-title`} data-project-title>{data.title}</h3>
               {data.summary && <p class="project-summary">{data.summary}</p>}
-              {(data.date || data.tags.length > 0) && (
+              {(data.date || data.tags.length > 0 || projectLink) && (
                 <div class="project-meta">
                   {data.date && <span class="project-date">{data.date}</span>}
                   {data.tags.map(tag => <span class="chip chip--plain">{tag}</span>)}
+                  {projectLink && <a href={assetHref(projectLink.href)}>{projectLink.label || t(lang, 'project.source')} ↗</a>}
                 </div>
               )}
             </header>
@@ -102,7 +100,6 @@ const projects = await Promise.all(entries.map(async (entry) => {
                 <h4>{t(lang, 'project.about')}</h4>
                 <MarkdownTasks class="prose project-prose" source={taskSource}>
                   <Content />
-                  {source && <p><a href={source}>{data.linkLabel || t(lang, 'project.source')}</a></p>}
                 </MarkdownTasks>
               </div>
             )}
@@ -348,6 +345,12 @@ const projects = await Promise.all(entries.map(async (entry) => {
     align-items: center;
     gap: 0.35rem;
     margin-block-start: 0.6rem;
+  }
+
+  .project-meta a {
+    color: var(--accent-strong);
+    font-size: 0.85rem;
+    white-space: nowrap;
   }
 
   .project-date {

@@ -13,9 +13,10 @@ interface Props {
   dateText?: string;
   category?: string;
   tags?: readonly string[];
+  projectLink?: { href: string; label?: string };
   html: string;
 }
-const { lang, title, subtitle, description, date, dateText, category, tags = [], html } = Astro.props;
+const { lang, title, subtitle, description, date, dateText, category, tags = [], projectLink, html } = Astro.props;
 const published = date ? new Date(date) : undefined;
 const validDate = published && !Number.isNaN(published.getTime()) ? published : undefined;
 const tocLabel = { zh: '目录', en: 'On this page', ja: '目次' }[lang];
@@ -31,10 +32,11 @@ const formattedDate = dateText ?? (validDate ? `${validDate.getFullYear()}/${val
       <h1 class="reader-title">{title}</h1>
       {subtitle && <p class="reader-description">{subtitle}</p>}
       {description && <p class="reader-description">{description}</p>}
-      {(formattedDate || category || tags.length > 0) && <div class="reader-meta">
+      {(formattedDate || category || tags.length > 0 || projectLink) && <div class="reader-meta">
         {formattedDate && <time datetime={validDate?.toISOString()}>{formattedDate}</time>}
         {category && <span class="reader-chip">{category}</span>}
         {tags.map(tag => <span class="reader-chip reader-chip--plain"># {tag}</span>)}
+        {projectLink && <a href={projectLink.href}>{projectLink.label || title} ↗</a>}
       </div>}
     </header>
     <MarkdownTasks class="zes-prose reader-body" source={Astro.props.source} {html} />

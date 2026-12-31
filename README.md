@@ -249,9 +249,13 @@ out 生成使用当前共享内容和依赖的独立 Astro 项目。部署采用
 | 文章 | content/post/**/*.md；title、description、date、category、tag、image、pined、draft；多语言与章节由公共加载器生成稳定 id 和 isSubpage |
 | 料理 | [`content/recipe/<菜名>/{zh,en,ja}.md`](content/recipe/日式咖喱饭/zh.md) 保存各语种食谱和随笔，三语共用同目录的封面与步骤图。目前由 Zs4u 使用 |
 | 相册 | content/album/；优先读取 mediameta.json，以媒体相对文件名作为键，保留 type、title、description、date、draft、EXIF 等字段 |
-| 项目 | content/project/**/*.md；title、date、summary、category、tags、cover、draft、link、linkLabel、index；date 保留年份或日期文本，category 为项目分类。旧 year/role 只作读取兼容，项目标识统一为 slug/语言 |
+| 项目 | `content/project/<slug>/{zh,en,ja}.md` 使用 title、date、summary、category、tags、cover、draft、website、link、linkLabel、index。date 保留年份或日期文本，category 为项目分类。兼容旧 year/role，项目标识统一为 slug/语言 |
 | 关于页 | `content/about/{zh,en,ja}.md`，使用 Markdown 正文及 YAML 标题 |
 | 学术主页 | `content/academic/{zh,en,ja}.json` 提供 kuma 的个人资料、经历、研究、论文、课程和技能。项目直接使用公共 project 集合。 |
+
+项目有展示网站时，在各语种的 YAML 中填写 `website`，例如 [ZsPlayer](content/project/zsplayer/zh.md)。三个主题优先显示该网址，缺省时使用 `link` 和 `linkLabel`。正文中已写出的同一链接会保留在原位，避免重复显示。
+
+Markdown 正文中的 `- [ ] 待办` 和 `- [x] 已完成` 可以点击切换。浏览器按文档和语言在本地保存勾选状态。
 
 有站内 About 页的主题可以将三语正文放在自己的 `src/content/about/`。导入或准备主题时，脚本会将正文提取到公共目录，更新内容路径，并登记 `about` 内容依赖。仅有默认标题的空模板可以被填入。已有正文或自定义元数据时，公共版本优先，差异按原规则归档。独立导出时，使用该内容的主题会把 `about/` 复制回 `src/content/`。页面路由和布局由各主题提供。
 
@@ -379,4 +383,4 @@ Zs4u 的友链页和 funiki 的首页友链区按 `content/friend.json` 的数�
 
 两套主题共用 `components/FriendCards.astro`，宽屏三列、窄屏两列、手机单列。卡片宽高比为 2∶1，通过左侧的头像、关于和故事图标切换正文。站点头像与友链头像放在 `content/avatar/`，友链头像在构建时生成缩略图。导出主题时会一并带出友链数据、头像和卡片组件。
 
-五个项目的简略封面分别位于 `content/project/{zesblog,zsplayer,simpleme,dailyup,daybook}/cover.png`，中英日 Markdown 共用各自的封面。
+五个项目的简略封面分别位于 `content/project/{zsblog,zsplayer,simpleme,dailyup,daybook}/cover.png`，中英日 Markdown 共用各自的封面。

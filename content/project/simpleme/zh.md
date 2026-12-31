@@ -6,6 +6,7 @@ category: "设计与开发"
 tags: ["Astro", "Markdown", "CSS"]
 cover: "./cover.png"
 draft: false
+website: "https://zes-z.github.io/SimpleMe/"
 link: "https://github.com/Zes-Z/SimpleMe"
 linkLabel: "GitHub"
 index: "03"

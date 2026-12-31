@@ -35,7 +35,7 @@ pnpm out kuma             # 导出并验证独立站点
 }
 ```
 
-- 项目沿用 `project/<项目目录>/{zh,en,ja}.md` 和目录内封面。按语言选取、按 `index` 排序、跳过 `draft: true`。点击条目就地展开封面、标签、正文和链接。无需在学术资料里重复填写项目。
+- 项目沿用 `project/<项目目录>/{zh,en,ja}.md` 和目录内封面。按语言选取、按 `index` 排序、跳过 `draft: true`。点击条目就地展开封面、标签、正文和链接。优先使用 `website` 指向展示网站，缺省时使用 `link` 和 `linkLabel`。无需在学术资料里重复填写项目。
 - 站点署名、联系方式和默认语言在 `SiteConfig.ts`。`src/components/AcademicProfile.astro` 引入头像 `avatar/bear sun.jpg`，并预留空扩展区。`src/pages/[...lang].astro` 引入站点图标 `avatar/favicon.ico`。
 
 kuma 声明的内容依赖只有 `academic`、`project` 和 `avatar`。独立导出不带文章、相册、友链或简历。

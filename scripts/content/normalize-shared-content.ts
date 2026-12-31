@@ -32,6 +32,21 @@ export function compareProjectOrder(a: { index?: string | number; order?: number
   return key(a).localeCompare(key(b), 'zh-CN', { numeric: true });
 }
 
+/** Keep explicit Markdown links intact and show a project's website first. */
+export function resolveProjectLink(
+  entry: { data: { website?: string | null; link?: string; linkLabel?: string }; body?: string },
+  lang: 'zh' | 'en' | 'ja',
+) {
+  const website = entry.data.website?.trim();
+  const useWebsite = website && /^https?:\/\//i.test(website) && URL.canParse(website);
+  const href = useWebsite ? website : entry.data.link?.trim();
+  if (!href || entry.body?.includes(`](${href})`)) return;
+  const label = useWebsite
+    ? { zh: '访问网站', en: 'Visit website', ja: 'サイトを見る' }[lang]
+    : entry.data.linkLabel?.trim();
+  return { href, label };
+}
+
 /** Prefer the declared cover, otherwise use an image belonging to this project. */
 export function resolveProjectCover<T>(id: string, cover: T | null | undefined, images: Record<string, T>): T | undefined {
   if (cover != null) return cover;
