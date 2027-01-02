@@ -73,8 +73,8 @@ npm install -g pnpm
 ## 基于 Astro 搭建个人博客
 ### 本地新建博客项目
 1. 准备工作
-* [x] 在这里挑选一个喜欢的主题 [Jumpstart your next project with a theme](https://astro.build/themes/)  
-* [x] 在D盘创建一个空的博客项目文件夹,例如: D:/MyBlog
+* [x] 在这里挑选一个喜欢的主题 [Jumpstart your next project with a theme](https://astro.build/themes/1/)  
+* [x] 在D盘创建一个空的文件夹，作为博客项目的根目录，例如: D:/MyBlog
 
 2. 进入博客项目文件夹，并打开终端输入:
 ```powershell

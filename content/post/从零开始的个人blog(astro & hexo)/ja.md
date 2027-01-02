@@ -73,8 +73,8 @@ npm install -g pnpm
 ## Astroで個人ブログを作る
 ### ローカルにブログプロジェクトを作成する
 1. 準備
-* [x] ここから好きなテーマを選びます [Jumpstart your next project with a theme](https://astro.build/themes/)  
-* [x] 在D盘创建一个空的博客项目文件夹,例： D:/MyBlog
+* [x] ここから好きなテーマを選びます [Jumpstart your next project with a theme](https://astro.build/themes/1/)  
+* [x] 在D盘创建一个空的文件夹，作为博客项目的根目录，例： D:/MyBlog
 
 2. ブログのプロジェクトフォルダーでターミナルを開き、次を入力します。
 ```powershell

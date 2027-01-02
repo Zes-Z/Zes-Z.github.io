@@ -25,12 +25,16 @@ pnpm build          # astro check + astro build
 pnpm preview        # 预览生产构建
 pnpm newpost        # 交互式新建文章(自动盖章 pubDate)
 pnpm newrecipe "菜名" # 创建三语料理草稿
-pnpm newport        # 交互式新建作品集文件夹、三语 Markdown 和 mediameta.json
+pnpm newport        # 交互式新建作品集文件夹、portfolio.md 和 mediameta.json
 ```
 
 相册照片与作品集存放在 `src/content/album/`。
 
-根目录普通照片的元信息保存在 `mediameta.json`；每个作品集文件夹使用 `mediameta.json` 保存照片元信息，使用 `zh.md`、`en.md`、`ja.md` 保存三语作品集标题、分类、封面等 frontmatter 和正文（日语页面路由仍为 `/ja/`）。照片元信息以文件名为键，包含 `draft`、`type`、`category`、`tag`、`location`、`date`、`photographer`、`title: [英文, 中文, 日文]`、`description`、`text: [中文, 英文, 日文]`、`exif` 和 `related`。照片与作品集各自的 `draft` 独立控制显示；`heroImage` 为作品集封面文件名。`pnpm dev`、`pnpm build` 或 `pnpm gallery:sync` 会根据媒体文件更新 `mediameta.json`、读取 EXIF 并补齐同作品集照片的 `related`。在作品集 Markdown 正文中写 `<!-- photo:IMG_1198_1.JPG -->` 可把指定照片插入文字之间；未指定的照片会自动接在正文之后。旧 `portfolio.md` 会在首次同步时迁移到新文件结构。
+相册根目录和每个作品集各有一份 `mediameta.json`。以媒体文件名为键，记录 `draft`、`type`、`category`、`location`、`date`、`photographer`、`title: [英文, 中文, 日文]`、`description`、`text: [中文, 英文, 日文]`、`exif` 和 `related`。运行 `pnpm dev`、`pnpm build` 或 `pnpm gallery:sync` 会按实际文件增删记录、读取 EXIF 并补齐同作品集照片的 `related`。
+
+「全部」列出独立媒体和作品集里的单张媒体，每个文件出现一次。只有含 `portfolio.md` 的子目录才是作品集，嵌套目录各自管理直属文件。普通目录同步时只生成媒体索引。照片与作品集各自的 `draft` 独立控制显示。
+
+有可展示的作品集时，分类栏会自动出现 `portfolio`。每个作品集显示一张 `heroImage` 封面，缺省时使用第一张可用照片。普通分类从媒体的 `category` 汇总，重名时用独立链接和标签区分。正文中写 `<!-- photo:IMG_1198_1.JPG -->` 可把照片插入文字之间，其余照片自动排在正文之后。
 
 要求 Node.js >= 24 和 pnpm 12。`pnpm-workspace.yaml` 已放行 esbuild 和 sharp 的构建脚本。
 

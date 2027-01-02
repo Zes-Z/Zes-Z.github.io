@@ -35,6 +35,15 @@
     if (!scrollWindow.__zesLenisEventsReady) {
       scrollWindow.__zesLenisEventsReady = true;
 
+      // Astro handles footnote hashes on document. Keep Lenis on window from
+      // scrolling a second time using the position from before the jump.
+      document.addEventListener('click', (event) => {
+        if (!(event.target instanceof Element)) return;
+        if (!event.target.closest('.prose a[href^="#"]:is([data-footnote-ref], [data-footnote-backref])')) return;
+        event.stopPropagation();
+        if (lenis.isSmooth) lenis.scrollTo(lenis.actualScroll, { immediate: true });
+      });
+
       // Keep scroll restoration instant while Astro swaps the page.
       document.addEventListener('astro:before-swap', (event) => {
         lenis.scrollTo(window.scrollY, { immediate: true, force: true });

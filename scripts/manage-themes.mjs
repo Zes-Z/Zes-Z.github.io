@@ -703,6 +703,10 @@ async function main() {
   if (tool) {
     await runProcess(process.execPath, [resolve(ROOT, 'scripts', tool), ...(tool === 'create-content.ts' ? [command] : []), '--theme', id, ...flags], { cwd: ROOT, stdio: 'inherit' });
   } else if (command === 'astro') {
+    // Direct Astro commands bypass the theme's predev and prebuild scripts.
+    if (['dev', 'build'].includes(flags[0]) && config.projects[id].tools?.includes(commonTools['gallery:sync'])) {
+      await run(ROOT, config.projects[id], 'gallery:sync', []);
+    }
     await runProcess('pnpm', ['--dir', resolve(ROOT, config.projects[id].path), 'exec', 'astro', ...flags], { cwd: ROOT, stdio: 'inherit', env: { ...process.env, BLOG_WORKSPACE_ROOT: ROOT } });
   } else await run(ROOT, config.projects[id], command, flags);
 }

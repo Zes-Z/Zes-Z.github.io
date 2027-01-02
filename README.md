@@ -32,7 +32,7 @@ pnpm select Zs4u           # 仅保存下次推送部署的主题
 | `pnpm out [主题名]` | 导出为 io-theme/<主题名>/ 下的普通 Astro 项目 |
 | `pnpm newpost [主题名] "文章名"` / `pnpm newport [主题名] "作品集名"` | 调用公共内容创建工具；带名称参数时请明确填写主题名 |
 | `pnpm newrecipe Zs4u "菜名"` | 在 `content/recipe/<菜名>/` 创建中英日三语草稿。当前主题为 Zs4u 时可省略主题名 |
-| `pnpm gallery:sync [主题名]` | 同步作品集照片索引 |
+| `pnpm gallery:sync [主题名]` | 同步相册根目录和各作品集的媒体索引 |
 | `pnpm images:prepare [主题名]` | 准备该主题的 public 图片 |
 | `pnpm format [主题名]` | 调用该主题的 format 脚本；不存在时明确报错 |
 | `pnpm astro [主题名] [参数]` | 使用该主题安装的 Astro CLI |
@@ -290,7 +290,9 @@ funiki 的文章读取字段已对齐公共内容规范。主题不支持的 fra
 - 章节相对路径、../、{lang}、查询和锚点由公共函数处理，解析不得越过 content/post/。
 - isSubpage 区分章节与顶层文章，主题自行将内容标识转换成自己的 URL 和布局。
 
-Zs4u 生成独立章节页，funiki 通过正文链接打开章节阅读模板。作品集统一使用 `content/album/<作品集>/portfolio.md`（作品集介绍与元数据）和 `mediameta.json`（照片记录）；相册工具仅在内容发生变化时写入这两个文件。
+Zs4u 生成独立章节页，funiki 通过正文链接打开章节阅读模板。相册中含 `portfolio.md` 的子目录会被识别为作品集，普通目录只同步媒体索引。可使用 `pnpm newport` 创建作品集，也可以直接在已有目录添加 `portfolio.md`。
+
+Zs4u 和 funiki 在 `pnpm dev` 启动前及 `pnpm build` 构建前扫描 `content/album/`，按各目录实际存在的照片和视频更新对应的 `mediameta.json`。新文件自动补录，已删除文件的记录会移除，保留同名文件的手填信息。预览期间增删文件后，可运行 `pnpm gallery:sync` 立即同步。内容没有变化时不会重写索引。
 
 ## 配置字段与适配范围
 

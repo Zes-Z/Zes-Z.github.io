@@ -18,6 +18,7 @@ import {
 } from 'node:fs';
 import { join } from 'node:path';
 import { resolveThemePaths } from './resolve-theme-paths.mjs';
+import { PORTFOLIO_FILE } from './content/album.ts';
 
 const { contentRoot, args: toolArgs } = resolveThemePaths();
 const postsDir = join(contentRoot, 'post');
@@ -307,7 +308,7 @@ function existingCategories(directory: string, found = new Set<string>()): strin
       } catch {
         // The gallery sync command reports invalid metadata files.
       }
-    } else if (entry.name === 'portfolio.md' && directory !== albumDir) {
+    } else if (entry.name === PORTFOLIO_FILE && directory !== albumDir) {
       try {
         const { data, content } = matter(readFileSync(path, 'utf8'));
         if (typeof data.category === 'string' && data.category.trim()) {
@@ -390,17 +391,16 @@ async function newPortfolio(initialName: string): Promise<void> {
       'description: ""',
       `pubDate: ${new Date().toISOString().slice(0, 10)}`,
       `category: ${JSON.stringify(category)}`,
-      'tag: []',
       'heroImage: " "',
       'draft: false',
       '---',
       '',
     ].join('\n');
-  writeFileSync(join(folder, 'portfolio.md'), frontmatter, 'utf8');
+  writeFileSync(join(folder, PORTFOLIO_FILE), frontmatter, 'utf8');
   writeFileSync(join(folder, 'mediameta.json'), '{}\n', 'utf8');
 
   console.log(`Created portfolio: src/content/album/${name}/`);
-  console.log(`Created: src/content/album/${name}/portfolio.md and mediameta.json`);
+  console.log(`Created: src/content/album/${name}/${PORTFOLIO_FILE} and mediameta.json`);
   console.log(`Default category: ${category}`);
   console.log('Photo metadata will be synchronized into mediameta.json on dev, build, or gallery:sync.');
 }

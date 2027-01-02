@@ -4,7 +4,7 @@ import type { Language } from "@theme/types";
 
 interface Props {
   lang: Language;
-  categories: [string, number][];
+  categories: [key: string, count: number, label?: string][];
   active?: string;
   allHref: string;
   allLabel?: string;
@@ -20,8 +20,8 @@ const { lang, categories, active = '', allHref, allLabel, totalCount, hrefForCat
     <span>{allLabel ?? t(lang, 'archive.all')}</span>
     <span class="filter-count">{totalCount ?? categories.reduce((sum, [, count]) => sum + count, 0)}</span>
   </a>
-  {categories.map(([name, count]) => <a class:list={['category-pill', { 'is-active': active === name }]} data-category={name} href={hrefForCategory(name)}>
-    <span>{name}</span><span class="filter-count">{count}</span>
+  {categories.map(([key, count, label]) => <a class:list={['category-pill', { 'is-active': active === key }]} data-category={key} href={hrefForCategory(key)}>
+    <span>{label ?? key}</span><span class="filter-count">{count}</span>
   </a>)}
 </div>
 

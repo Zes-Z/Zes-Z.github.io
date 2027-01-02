@@ -107,6 +107,9 @@
         "avatar",
         "resume"
       ],
+      "tools": [
+        "sync-album-metadata.mjs"
+      ],
       "astroConfig": "astro.theme.config.mjs",
       "componentMap": {
         "FriendCards.astro": "FriendCards.astro",

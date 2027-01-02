@@ -4,8 +4,11 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "predev": "node ../../scripts/sync-album-metadata.mjs --theme funiki",
     "dev": "astro dev",
+    "prebuild": "node ../../scripts/sync-album-metadata.mjs --theme funiki",
     "build": "astro build",
+    "gallery:sync": "node ../../scripts/sync-album-metadata.mjs --theme funiki",
     "preview": "astro preview",
     "check": "astro check"
   },

@@ -2,7 +2,7 @@
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { resolveThemePaths } from './resolve-theme-paths.mjs';
-import { albumId } from './content/album.ts';
+import { albumId, PORTFOLIO_FILE } from './content/album.ts';
 import matter from 'gray-matter';
 import exifr from 'exifr';
 
@@ -219,7 +219,7 @@ function normalizedRecord(
       : {};
 
   // 人工维护的数据优先于自动读取的数据。
-  const mergedExif = {};
+  const mergedExif = { ...savedExif };
 
   for (const key of [
     'camera',
@@ -250,7 +250,10 @@ function normalizedRecord(
           : String(automaticValue);
   }
 
+  // Drop the legacy tag while keeping theme-specific video and poster links.
+  const { tag: _tag, ...metadata } = saved;
   return {
+    ...metadata,
     draft: typeof saved.draft === 'boolean'
       ? saved.draft
       : false,
@@ -258,8 +261,6 @@ function normalizedRecord(
     type: videoPattern.test(file) ? 'video' : 'photo',
 
     category,
-
-    tag: Array.isArray(saved.tag) ? saved.tag : [],
 
     location:
       typeof saved.location === 'string'
@@ -351,7 +352,7 @@ function extractPhotos(body, saved) {
 
 function readPortfolio(source, saved) {
   const { data, content } = matter(source ?? '');
-  const { photos, ...metadata } = data;
+  const { photos, tag: _tag, ...metadata } = data;
   if (photos && typeof photos === 'object' && !Array.isArray(photos)) {
     for (const [file, record] of Object.entries(photos)) {
       if (!saved.has(file)) saved.set(file, record);
@@ -371,7 +372,6 @@ function portfolioDocument(directory, { metadata, category, prose }, files, phot
     description: metadata.description ?? '',
     pubDate: metadata.pubDate ?? new Date().toISOString().slice(0, 10),
     category,
-    tag: Array.isArray(metadata.tag) ? metadata.tag : [],
     heroImage,
     draft: metadata.draft === true,
   };
@@ -396,12 +396,13 @@ async function syncDirectory(directory) {
     .map(entry => entry.name).sort((a, b) => a.localeCompare(b, 'zh-CN'));
   const folder = path.relative(root, directory).split(path.sep).join('/');
   const indexFile = path.join(directory, 'mediameta.json');
-  const portfolioFile = path.join(directory, 'portfolio.md');
+  const portfolioFile = path.join(directory, PORTFOLIO_FILE);
   const indexSource = await readOptional(indexFile);
   const saved = parseRecords(indexSource, indexFile);
   const portfolioSource = folder ? await readOptional(portfolioFile) : undefined;
-  const portfolio = folder ? readPortfolio(portfolioSource, saved) : undefined;
+  const portfolio = portfolioSource === undefined ? undefined : readPortfolio(portfolioSource, saved);
 
+  // Disk determines membership. The existing index only supplies metadata.
   const photos = {};
   let photoCount = 0;
   for (const file of files) {
@@ -411,14 +412,7 @@ async function syncDirectory(directory) {
     photos[file] = normalizedRecord(file, saved.get(file), portfolio?.category, exif);
   }
 
-  if (portfolio) {
-    linkPhotos(folder, files, saved, photos);
-  } else {
-    // Keep metadata for temporarily absent root photos untouched.
-    for (const [file, record] of saved) {
-      if (!(file in photos)) photos[file] = record;
-    }
-  }
+  if (portfolio) linkPhotos(folder, files, saved, photos);
 
   const index = JSON.stringify(photos, null, 2) + '\n';
   const document = portfolio && portfolioDocument(directory, portfolio, files, photos);

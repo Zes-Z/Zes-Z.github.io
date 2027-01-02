@@ -3,7 +3,7 @@ import BaseLayout from './BaseLayout.astro';
 import DetailBack from '@components/DetailBack.astro';
 import { getImage } from 'astro:assets';
 import type { Language } from '../types';
-import { albumImage, getAlbumEntries, getAlbumHomeItems, type AlbumEntry, type PortfolioCard } from '../utils/album';
+import { albumImage, getAlbumListing, type AlbumEntry, type PortfolioCard } from '../utils/album';
 import { assetHref, withBase } from '../utils/paths';
 import CategoryPills from "@components/CategoryPills.astro";
 import { renderMarkdown } from '../utils/markdown';
@@ -98,13 +98,10 @@ const words = {
 }[lang];
 
 const albumHref = withBase(`/${lang}/album`);
-const allEntries = getAlbumEntries(lang);
-const homeItems = getAlbumHomeItems(lang);
-
-const portfolio = homeItems.find(
-  (item): item is PortfolioCard => 'count' in item && item.id === portfolioId
-);
-
+const { entries: allEntries, portfolios, counts: categoryCounts, cards, categoryKeys } = getAlbumListing(lang);
+const categoryHref = (key: string) => withBase(`/${lang}/album/category/${encodeURIComponent(key)}`);
+const photoCategoryHref = (name: string) => categoryHref(categoryKeys.get(name.trim().toLowerCase())!);
+const portfolio = portfolios.find(item => item.id === portfolioId);
 const detail = allEntries.find((item) => item.id === entryId);
 
 // Cards use bounded previews; original files remain available in the viewer.
@@ -185,15 +182,7 @@ const uniqueByImage = (items: AlbumEntry[]) => {
   return [...unique.values()];
 };
 
-const activeEntries: AlbumEntry[] = portfolio
-  ? allEntries.filter((item) => item.file.startsWith(`${portfolio.folder}/`))
-  : category
-    ? uniqueByImage(
-        allEntries.filter(
-          (item) => item.category.toLowerCase() === category.toLowerCase()
-        )
-      )
-    : allEntries.filter((item) => !item.file.includes('/'));
+const activeEntries = portfolio?.members ?? [];
 
 const portfolioImages = activeEntries.filter((item) => item.kind !== 'video');
 
@@ -226,37 +215,18 @@ const portfolioImageIndex = new Map(
   portfolioImages.map((item, index) => [item.id, index])
 );
 
-const categories = [
-  ...new Set(
-    allEntries.map((item) => item.category.trim()).filter(Boolean)
-  )
-].sort((a, b) => a.localeCompare(b));
-
-const categoryCounts = categories.map((name) => [
-  name,
-  new Set(
-    allEntries
-      .filter((item) => item.category === name)
-      .map((item) => item.src)
-  ).size
-] as [string, number]);
-
 const relatedIds = new Set(detail?.related ?? []);
 
 const related = uniqueByImage(
   allEntries.filter((item) => relatedIds.has(item.id))
 ).slice(0, 8);
 
-const categoryEntries = uniqueByImage(
-  allEntries.filter((item) => item.category.trim())
-);
-
 const srcForEntry = (item: AlbumEntry) =>
   withBase(`/${lang}/album/${encodeURIComponent(item.id)}`);
 
 const back = backHref ?? (
   portfolio
-    ? withBase(`/${lang}/album/portfolio/${encodeURIComponent(portfolio.id)}`)
+    ? withBase(`/${lang}/album/${portfolio.type}/${encodeURIComponent(portfolio.id)}`)
     : albumHref
 );
 
@@ -296,8 +266,7 @@ const largeImage = detail
           <aside class="detail-info">
             <h1>{detail.title}</h1>
 
-            <!-- 日期、地点 -->
-            {(detail.location || detail.date) && (
+            {(detail.location || detail.date || detail.photographer || detail.category) && (
               <div class="detail-meta-section detail-identification">
                 <div class="detail-meta-grid">
                   {detail.date && (
@@ -338,7 +307,7 @@ const largeImage = detail
                       </svg>
                       <a
                         class="detail-category"
-                        href={withBase(`/${lang}/album/category/${encodeURIComponent(detail.category.toLowerCase())}`)}
+                        href={photoCategoryHref(detail.category)}
                         aria-label={`${words.category}: ${detail.category}`}
                       >
                         {detail.category}
@@ -557,7 +526,7 @@ const largeImage = detail
                         </svg>
                         <a
                           class="detail-category"
-                          href={withBase(`/${lang}/album/category/${encodeURIComponent(item.category.toLowerCase())}`)}
+                          href={photoCategoryHref(item.category)}
                           aria-label={`${words.category}: ${item.category}`}
                         >
                           {item.category}
@@ -683,28 +652,29 @@ const largeImage = detail
       data-album-filter
       data-active-category={category ?? ''}
     >
-      {categories.length > 0 && (
-        <CategoryPills
-          lang={lang}
-          categories={categoryCounts}
-          active={category
-            ? categories.find((name) => name.toLowerCase() === category.toLowerCase()) ?? ''
-            : ''}
-          allHref={albumHref}
-          allLabel={words.all}
-          totalCount={homeItems.length}
-          hrefForCategory={(name) =>
-            withBase(`/${lang}/album/category/${encodeURIComponent(name.toLowerCase())}`)}
-        />
-      )}
+      <CategoryPills
+        lang={lang}
+        categories={categoryCounts}
+        active={category}
+        allHref={albumHref}
+        allLabel={words.all}
+        totalCount={allEntries.length}
+        hrefForCategory={categoryHref}
+      />
 
-      <div class="filter-view" data-home-view hidden={Boolean(category)}>
+      <div class="filter-view" data-album-view aria-live="polite">
         <div class="masonry">
-          {homeItems.map((item) =>
-            'count' in item ? (
+          {cards.map(({ item, filter, inAll }) => {
+            const attributes = {
+              'data-category': filter,
+              'data-in-all': inAll ? '' : undefined,
+              hidden: category ? filter !== category : !inAll,
+            };
+            return 'members' in item ? (
               <a
                 class="photo-card portfolio-card"
-                href={withBase(`/${lang}/album/portfolio/${encodeURIComponent(item.id)}`)}
+                {...attributes}
+                href={withBase(`/${lang}/album/${item.type}/${encodeURIComponent(item.id)}`)}
                 aria-label={item.title}
               >
                 <img
@@ -713,7 +683,7 @@ const largeImage = detail
                   width={item.width}
                   height={item.height}
                   loading="lazy"
-                  transition:name={`portfolio-${item.id}`}
+                  transition:name={`${item.type}-${item.id}`}
                 />
                 <span class="caption">
                   <span class="caption-main">
@@ -733,6 +703,7 @@ const largeImage = detail
             ) : (
               <a
                 class="photo-card"
+                {...attributes}
                 href={srcForEntry(item)}
                 transition:name={`image-${item.id}`}
               >
@@ -754,49 +725,10 @@ const largeImage = detail
                   </span>
                 </span>
               </a>
-            )
-          )}
+            );
+          })}
         </div>
-      </div>
-
-      <div
-        class="filter-view"
-        data-category-view
-        hidden={!category}
-        aria-live="polite"
-      >
-        <div class="masonry">
-          {categoryEntries.map((item) => (
-            <a
-              class="photo-card"
-              data-filter-card
-              data-category={item.category.toLowerCase()}
-              hidden={Boolean(category) && item.category.toLowerCase() !== category?.toLowerCase()}
-              href={srcForEntry(item)}
-              transition:name={`image-${item.id}`}
-            >
-              {item.kind === 'video' ? (
-                <video src={item.src} muted playsinline preload="metadata" />
-              ) : (
-                <img
-                  {...previewFor(item)} decoding="async"
-                  alt={item.title}
-                  width={item.width}
-                  height={item.height}
-                  loading="lazy"
-                />
-              )}
-              <span class="caption">
-                <span class="caption-main">
-                  <b>{item.title}</b>
-                  {item.description && <small>{item.description}</small>}
-                </span>
-              </span>
-            </a>
-          ))}
-        </div>
-
-        <p class="filter-empty" data-filter-empty hidden>{words.empty}</p>
+        <p class="filter-empty" data-filter-empty hidden={!category || cards.some(card => card.filter === category)}>{words.empty}</p>
       </div>
     </div>
   )}
@@ -966,14 +898,10 @@ const largeImage = detail
 
       if (targetUrl.origin !== location.origin) return;
 
-      const homeView = document.querySelector<HTMLElement>('[data-home-view]');
-      const categoryView = document.querySelector<HTMLElement>('[data-category-view]');
-
-      const sourceView = link.closest('[data-home-view]') && !homeView?.hidden
-        ? 'home'
-        : link.closest('[data-category-view]') && !categoryView?.hidden
-          ? 'category'
-          : 'other';
+      const listing = link.closest<HTMLElement>('[data-album-filter]');
+      const sourceView = !listing ? 'other'
+        : listing.dataset.activeCategory && link.hasAttribute('data-in-all')
+          ? 'category' : 'home';
 
       const disableSharedElement = sourceView !== 'category';
 
@@ -1078,7 +1006,7 @@ const largeImage = detail
         ) {
           if (saved.sourceView === 'home') {
             const view = navigation.newDocument.querySelector<HTMLElement>(
-              '[data-home-view]'
+              '[data-album-view]'
             );
 
             const anchor = [
@@ -1355,174 +1283,63 @@ const largeImage = detail
 
   function setupAlbumFilters() {
     const root = document.querySelector<HTMLElement>('[data-album-filter]');
-
-    if (!root || root.dataset.ready === 'true') return;
-
+    if (!root || root.dataset.ready) return;
     root.dataset.ready = 'true';
 
-    const links = [
-      ...root.querySelectorAll<HTMLAnchorElement>(
-        '.archive-categories .category-pill'
-      )
-    ];
-
-    const homeView = root.querySelector<HTMLElement>('[data-home-view]');
-    const categoryView = root.querySelector<HTMLElement>('[data-category-view]');
-
-    const cards = [
-      ...root.querySelectorAll<HTMLElement>('[data-filter-card]')
-    ];
-
+    const links = [...root.querySelectorAll<HTMLAnchorElement>('.category-pill')];
+    const view = root.querySelector<HTMLElement>('[data-album-view]')!;
+    const cards = [...view.querySelectorAll<HTMLElement>('.photo-card')];
     const empty = root.querySelector<HTMLElement>('[data-filter-empty]');
-
-    const reduceMotion = window.matchMedia(
-      '(prefers-reduced-motion: reduce)'
-    ).matches;
-
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const frames = [{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(8px)' }];
     let version = 0;
 
-    async function setCategory(
-      category: string,
-      animate: boolean,
-      updateUrl: boolean
-    ) {
+    const setCategory = async (selected: HTMLAnchorElement, updateUrl: boolean) => {
+      const category = selected.dataset.category ?? '';
+      if (updateUrl && category === root.dataset.activeCategory) return;
       const currentVersion = ++version;
+      const motion = updateUrl && !reduceMotion.matches;
+      root.dataset.activeCategory = category;
 
-      const targetView = category ? categoryView : homeView;
-      const previousView = category ? homeView : categoryView;
-
-      if (!targetView || !previousView) return;
-
-      const motion = animate && !reduceMotion;
-
-      const sameCategoryView = Boolean(category) &&
-        Boolean(categoryView && !categoryView.hidden);
-
-      links.forEach((link) => {
-        const active = (
-          link.dataset.category || ''
-        ).toLowerCase() === category.toLowerCase();
-
-        link.classList.toggle('is-active', active);
-
-        if (active) link.setAttribute('aria-current', 'page');
+      for (const link of links) {
+        link.classList.toggle('is-active', link === selected);
+        if (link === selected) link.setAttribute('aria-current', 'page');
         else link.removeAttribute('aria-current');
-      });
-
-      if (updateUrl) {
-        const selectedLink = links.find(
-          (link) => (
-            link.dataset.category || ''
-          ).toLowerCase() === category.toLowerCase()
-        );
-
-        const url = category
-          ? selectedLink?.href
-          : links.find((link) => !link.dataset.category)?.href;
-
-        if (url) {
-          const currentState = history.state &&
-            typeof history.state === 'object'
-            ? history.state
-            : {};
-
-          history.pushState(
-            {
-              ...currentState,
-              scrollX: window.scrollX,
-              scrollY: window.scrollY
-            },
-            '',
-            url
-          );
-        }
       }
 
-      const fadingView = !previousView.hidden
-        ? previousView
-        : sameCategoryView
-          ? categoryView
-          : null;
+      if (updateUrl) {
+        history.pushState({ ...history.state, scrollX: window.scrollX, scrollY: window.scrollY }, '', selected.href);
+      }
 
-      if (motion && fadingView) {
-        fadingView.getAnimations().forEach((animation) => animation.cancel());
-
-        await fadingView.animate(
-          [
-            { opacity: 1, transform: 'translateY(0)' },
-            { opacity: 0, transform: 'translateY(8px)' }
-          ],
-          {
-            duration: 120,
-            easing: 'ease-out'
-          }
-        ).finished.catch(() => {});
-
+      view.getAnimations().forEach(animation => animation.cancel());
+      if (motion) {
+        await view.animate(frames, { duration: 120, easing: 'ease-out' }).finished.catch(() => {});
         if (currentVersion !== version) return;
       }
 
-      cards.forEach((card) => {
-        card.hidden = Boolean(category) &&
-          card.dataset.category !== category.toLowerCase();
+      for (const card of cards) {
+        card.hidden = category ? card.dataset.category !== category : !card.hasAttribute('data-in-all');
+      }
+      if (empty) empty.hidden = !category || cards.some(card => !card.hidden);
+      refreshMasonry(view);
+      if (motion) view.animate(frames, { duration: 180, easing: 'ease-out', direction: 'reverse' });
+    };
+
+    for (const link of links) {
+      if (link.classList.contains('is-active')) link.setAttribute('aria-current', 'page');
+      link.addEventListener('click', event => {
+        if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        setCategory(link, true);
       });
-
-      if (empty) {
-        empty.hidden = !category || cards.some((card) => !card.hidden);
-      }
-
-      if (previousView.hidden && !targetView.hidden) {
-        if (motion && sameCategoryView) {
-          targetView.animate(
-            [
-              { opacity: 0, transform: 'translateY(8px)' },
-              { opacity: 1, transform: 'translateY(0)' }
-            ],
-            {
-              duration: 180,
-              easing: 'ease-out'
-            }
-          );
-        }
-
-        refreshMasonry(targetView);
-        return;
-      }
-
-      previousView.hidden = true;
-      targetView.hidden = false;
-
-      refreshMasonry(targetView);
-
-      if (motion) {
-        targetView.animate(
-          [
-            { opacity: 0, transform: 'translateY(8px)' },
-            { opacity: 1, transform: 'translateY(0)' }
-          ],
-          {
-            duration: 180,
-            easing: 'ease-out'
-          }
-        );
-      }
     }
 
-    links.forEach((link) => {
-      link.addEventListener('click', (event) => {
-        event.preventDefault();
-        setCategory(link.dataset.category || '', true, true);
-      });
-    });
-
-    window.addEventListener('popstate', () => {
-      const selected = links.find(
-        (link) => new URL(link.href).pathname === location.pathname
-      );
-
-      setCategory(selected?.dataset.category || '', false, false);
-    });
-
-    setCategory(root.dataset.activeCategory || '', false, false);
+    const onPopState = () => {
+      const selected = links.find(link => link.pathname === location.pathname);
+      if (selected) setCategory(selected, false);
+    };
+    window.addEventListener('popstate', onPopState);
+    document.addEventListener('astro:before-swap', () => window.removeEventListener('popstate', onPopState), { once: true });
   }
 
   setupAlbumFilters();
@@ -1706,13 +1523,11 @@ const largeImage = detail
   .detail-info {
     position: sticky;
     top: 2rem;
-    padding-top: 1rem;
     min-width: 0;
   }
 
   .detail-info h1 {
-    margin: 0 0 .5rem;
-    font-size: clamp(1.8rem, 3vw, 2.5rem);
+    line-height: 1.15;
     font-weight: 350;
     letter-spacing: .02em;
   }
@@ -1879,8 +1694,9 @@ const largeImage = detail
 
   .portfolio-title {
     margin: 0 0 1.25rem;
-    font-size: clamp(1.8rem, 3vw, 2.6rem);
-    font-weight: 350;
+    line-height: 1.05;
+    font-size: clamp(1.5rem, 2.4vw, 2.4rem);
+    font-weight: 400;
     text-align: center;
   }
 
@@ -1950,10 +1766,14 @@ const largeImage = detail
   .portfolio-prose :global(p) { margin: 0 0 1.3em; }
   .portfolio-prose :global(img) { display: block; max-width: 100%; height: auto; margin-inline: auto; }
 
+  .detail-info h1,
   .portfolio-info h2 {
     margin: 0 0 .5rem;
-    font-size: clamp(1.6rem, 2.6vw, 2.2rem);
-    font-weight: 350;
+    font-size: clamp(1.25rem, 1.8vw, 1.8rem);
+  }
+
+  .portfolio-info h2 {
+    font-weight: 390;
   }
 
   .portfolio-info h3 {

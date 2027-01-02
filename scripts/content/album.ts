@@ -1,4 +1,6 @@
-type AlbumLanguage = 'zh' | 'en' | 'ja';
+export type AlbumLanguage = 'zh' | 'en' | 'ja';
+export const PORTFOLIO_TYPE = 'portfolio';
+export const PORTFOLIO_FILE = `${PORTFOLIO_TYPE}.md`;
 type PhotoRecord = Record<string, any>;
 export type AlbumRecordGroup = [directory: string, records: [string, PhotoRecord][]];
 
@@ -31,7 +33,7 @@ export interface AlbumEntry {
 }
 
 export interface AlbumPortfolio {
-  type: 'portfolio';
+  type: typeof PORTFOLIO_TYPE;
   id: string;
   folder: string;
   title: string;
@@ -48,8 +50,16 @@ export interface AlbumPortfolio {
 
 export const ALBUM_CONTENT_ROOT = '@content/album/';
 
+export function albumFolder(file: string) {
+  return file.substring(0, file.lastIndexOf('/'));
+}
+
+export function albumSlug(name: string) {
+  return name.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
+}
+
 export function albumId(file: string) {
-  return file.replace(/\.[^.]+$/, '').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
+  return albumSlug(file.replace(/\.[^./]+$/, ''));
 }
 
 /** Titles and legacy descriptions use [en, zh, ja]; text uses [zh, en, ja]. */
@@ -148,7 +158,7 @@ export function createAlbumReader(options: {
       const file = path.slice(ALBUM_CONTENT_ROOT.length);
       if (result.has(file) || hidden.has(file)) continue;
       const name = file.split('/').at(-1) ?? file;
-      const directory = file.includes('/') ? file.split('/')[0] : '';
+      const directory = albumFolder(file);
       result.set(file, {
         id: albumId(file), file, src: href(url), kind: /\.(mp4|webm|mov|m4v)$/i.test(file) ? 'video' : 'photo',
         ...getImageDimensions(file),
